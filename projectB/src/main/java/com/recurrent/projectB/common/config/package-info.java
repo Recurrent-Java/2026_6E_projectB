@@ -1,0 +1,1 @@
+package com.recurrent.projectB.common.config;
