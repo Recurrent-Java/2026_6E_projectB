@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/shop :: head}"></th:block>
+  <title>ページが見つかりませんでした｜47 SWEETS MARKET</title>
+</head>
+<body>
+  <div th:replace="~{fragments/shop :: header('')}"></div>
+  <main>
+    <div class="wrap">
+      <section class="err-page card">
+        <p class="err-code">404</p>
+        <h1 class="err-title">ページが見つかりませんでした</h1>
+        <p class="err-msg">お探しのページは移動したか、削除された可能性があります。<br>URLに間違いがないかご確認ください。</p>
+        <div class="err-acts">
+          <a class="btn btn-main" th:href="@{/}" href="#">トップへ戻る</a>
+          <a class="btn btn-line" th:href="@{/product}" href="#">スイーツを探す</a>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer th:replace="~{fragments/shop :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,32 @@
+/* =====================================================================
+   管理画面共通レイアウト（横幅 1280px 固定）
+   ===================================================================== */
+body {
+  min-width: 1280px;
+  font-family: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+}
+
+/* ---------- 全体（左：サイドバー／右：本文） ---------- */
+.adm { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
+.adm-side {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 18px 12px; background: var(--ink); color: #FBEEDD;
+}
+.adm-main { min-width: 0; padding-bottom: 40px; }
+
+/* ---------- 上部バー ---------- */
+.adm-top {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 14px 24px; background: var(--surface); border-bottom: 1px solid var(--line);
+}
+.adm-ttl { font-size: 16px; font-weight: 700; }
+.adm-who { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+.adm-who form { margin: 0; }
+
+/* ---------- 本文 ---------- */
+.adm-body { padding: 24px; }
+.adm-body h1 { margin-bottom: 16px; font-size: 22px; font-weight: 900; }
+
+/* ---------- ログイン画面 ---------- */
+.adm-login { display: grid; place-items: center; min-height: 100vh; padding: 16px; background: var(--sub); }
+.adm-login .card { width: 420px; padding: 32px; }
