@@ -1,9 +1,9 @@
 package com.recurrent.projectB.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
 
-@Repository
-public class ProductRepository implements JpaRepository<T, ID> {
+import com.recurrent.projectB.entity.Product;
+
+public interface ProductRepository extends JpaRepository<Product, Integer> {
 
 }

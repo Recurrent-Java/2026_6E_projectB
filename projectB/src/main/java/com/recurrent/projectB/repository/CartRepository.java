@@ -5,18 +5,18 @@ import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import com.recurrent.projectB.entity.Carts;
+import com.recurrent.projectB.entity.Cart;
 
-public interface CartRepository extends JpaRepository<Carts, Integer> {
+public interface CartRepository extends JpaRepository<Cart, Integer> {
 
     // 会員IDからカート一覧を取得
-    List<Carts> findByUserUserId(Integer userId);
+    List<Cart> findByUserUserId(Integer userId);
 
     // 会員IDと商品IDからカート情報を取得
-    Optional<Carts> findByUserUserIdAndProductProductId(
+    Optional<Cart> findByUserUserIdAndProductProductId(
             Integer userId, Integer productId);
 
     // カートIDと会員IDからカート情報を取得
-    Optional<Carts> findByCartIdAndUserUserId(
+    Optional<Cart> findByCartIdAndUserUserId(
             Integer cartId, Integer userId);
 }

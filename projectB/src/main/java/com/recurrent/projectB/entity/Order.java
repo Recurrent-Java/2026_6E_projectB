@@ -32,7 +32,7 @@ public class Order {
     // 会員
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
-    private Users user;
+    private User user;
 
     // 注文日
     @Column(name = "ordered_at", nullable = false)

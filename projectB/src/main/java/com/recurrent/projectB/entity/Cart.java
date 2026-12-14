@@ -37,7 +37,7 @@ public class Cart {
     // 商品
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "product_id", nullable = false)
-    private Products product;
+    private Product product;
 
     // 個数
     @Column(name = "quantity", nullable = false)
