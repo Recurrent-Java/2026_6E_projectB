@@ -2,8 +2,8 @@ package com.recurrent.projectB.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import com.recurrent.projectB.entity.Vote;
+import com.recurrent.projectB.entity.Votes;
 
-public interface VoteRepository extends JpaRepository<Vote, Integer> {
+public interface VotesRepository extends JpaRepository<Votes, Integer> {
 
 }
