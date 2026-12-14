@@ -11,7 +11,7 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "votes")
-public class Vote {
+public class Votes {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
