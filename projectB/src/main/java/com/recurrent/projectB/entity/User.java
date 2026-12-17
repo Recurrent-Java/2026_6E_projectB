@@ -32,7 +32,7 @@ public class User {
     @Column(name = "email", nullable = false, length = 255, unique = true)
     private String email;
 
-    @Column(name = "phone_number", nullable = false, length = 20)
+    @Column(name = "phone_number", nullable = true, length = 20)
     private String phoneNumber;
 
     @Column(name = "postal_code", nullable = false, length = 10)
@@ -50,9 +50,13 @@ public class User {
     @Column(name = "status", nullable = false, length = 20)
     private String status = STATUS_ACTIVE;
 
-    @Column(name = "created_at", insertable = false, updatable = false)
+    @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    @Column(name = "updated_at", insertable = false, updatable = false)
+    @Column(name = "updated_at", nullable = false, insertable = false, updatable = false)
     private LocalDateTime updatedAt;
+
+    @Column(name = "withdrawn_at", nullable = true)
+    private LocalDateTime withdrawnAt;
+
 }

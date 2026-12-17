@@ -16,11 +16,13 @@ import lombok.Setter;
 @Setter
 public class Category {
 	
+	// ID
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "category_id")
 	private Integer categoryId;
 	
+	// カテゴリ名
 	@Column(name = "name", nullable = false, length = 100)
 	private String name;
 
