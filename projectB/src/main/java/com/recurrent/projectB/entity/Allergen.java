@@ -15,15 +15,25 @@ import lombok.Setter;
 @Getter
 @Setter
 public class Allergen {
-	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "allergen_id")
-	private Integer allergenId;
-	
-	@Column(name = "name", nullable = false, length =50)
-	private String name;
-	
-	@Column(name = "code", nullable = false, length = 50, unique =true)
-	private String code;
+
+    // アレルギーID
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "allergen_id")
+    private Integer allergenId;
+
+    // アレルギー品目名
+    @Column(name = "name", nullable = false, length = 50)
+    private String name;
+
+    // 英語コード
+    @Column(name = "code", nullable = false, length = 50, unique = true)
+    private String code;
+
+    // 特定原材料区分
+    // 1：特定原材料
+    // 2：特定原材料に準ずるもの
+    @Column(name = "allergen_type", nullable = false)
+    private Integer allergenType;
 
 }

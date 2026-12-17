@@ -16,11 +16,13 @@ import lombok.Setter;
 @Setter
 public class Region {
 	
+	// 地方ID
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "region_id")
 	private Integer regionId;
 	
+	// 地方名
 	@Column(name = "name", nullable = false, length = 50)
 	private String name;
 

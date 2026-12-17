@@ -1,11 +1,14 @@
 package com.recurrent.projectB.repository;
 
+import java.util.List;
+
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
 
 import com.recurrent.projectB.entity.Category;
 
-@Repository
 public interface CategoryRepository extends JpaRepository<Category, Integer> {
+
+    // カテゴリ一覧をカテゴリIDの昇順で取得
+    List<Category> findAllByOrderByCategoryIdAsc();
 
 }
