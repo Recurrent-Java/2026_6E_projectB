@@ -10,8 +10,8 @@ import com.recurrent.projectB.entity.Cart;
 
 public interface CartRepository extends JpaRepository<Cart, Integer> {
 
-    // 会員IDからカート一覧を取得
-    @EntityGraph(attributePaths = "product")
+    // 会員IDから商品情報・都道府県情報を含むカート一覧を取得
+    @EntityGraph(attributePaths = { "product", "product.prefecture" })
     List<Cart> findByUserUserId(Integer userId);
 
     // 会員IDと商品IDからカート情報を取得

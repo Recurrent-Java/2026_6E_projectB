@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>ご注文内容の確認</title>
+    <th:block th:replace="~{fragments/shop :: head}"></th:block>
+    <link rel="stylesheet" th:href="@{/shop/css/cart.css}">
+    <link rel="stylesheet" th:href="@{/shop/css/order.css}">
+</head>
+
+<body>
+
+    <header th:replace="~{fragments/shop :: header('')}"></header>
+
+    <main class="wrap order-page">
+
+        <!-- パンくずリスト -->
+        <nav th:replace="~{fragments/shop :: crumb1('ご注文内容の確認')}"></nav>
+
+        <!-- 購入ステップ -->
+        <div class="checkout-steps">
+            <div class="checkout-step">1. カート</div>
+            <div class="checkout-step active">2. ご注文内容の確認</div>
+            <div class="checkout-step">3. 完了</div>
+        </div>
+
+        <!-- エラーメッセージ -->
+        <div th:if="${errorMessage != null}"
+             th:text="${errorMessage}"
+             class="msg msg-ng">
+        </div>
+
+        <form th:action="@{/orders/complete}"
+              th:object="${orderForm}"
+              method="post">
+
+            <div class="order-layout">
+
+                <!-- 左側：注文情報 -->
+                <div class="order-content">
+
+                    <!-- ご注文商品 -->
+                    <section class="card pad order-section">
+
+                        <div class="order-section-heading">
+
+                            <h2>ご注文商品</h2>
+
+                            <a th:href="@{/cart}"
+                               class="btn btn-line btn-sm">
+                                数量を変更する
+                            </a>
+
+                        </div>
+
+                        <div th:each="cart : ${cartList}"
+                             class="order-item">
+
+                            <!-- 商品画像 -->
+                            <img th:src="${cart.product.imageUrl}"
+                                 th:alt="${cart.product.name}"
+                                 class="order-item-image">
+
+                            <!-- 商品情報 -->
+                            <div class="order-item-info">
+
+                                <div class="cart-prefecture"
+                                     th:text="${cart.product.prefecture.name}">
+                                </div>
+
+                                <div class="order-item-name"
+                                     th:text="${cart.product.name}">
+                                </div>
+
+                                <div class="cart-product-meta">
+
+                                    <span th:text="${'¥' +
+                                        #numbers.formatInteger(
+                                        cart.product.price, 1, 'COMMA')}">
+                                    </span>
+
+                                    <span>（税込）／ 数量：</span>
+
+                                    <span th:text="${cart.quantity}"></span>
+
+                                </div>
+
+                            </div>
+
+                            <!-- 商品ごとの小計 -->
+                            <strong class="order-item-price"
+                                    th:text="${'¥' +
+                                    #numbers.formatInteger(
+                                    cart.product.price.longValue()
+                                    * cart.quantity, 1, 'COMMA')}">
+                            </strong>
+
+                        </div>
+
+                    </section>
+
+                    <!-- お届け先 -->
+                    <section class="card pad order-section">
+
+                        <h2>お届け先</h2>
+
+                        <div class="order-address-grid">
+
+                            <!-- お名前 -->
+                            <div class="field">
+
+                                <label for="shippingName">
+                                    お名前
+                                    <span class="req">必須</span>
+                                </label>
+
+                                <input type="text"
+                                       th:field="*{shippingName}"
+                                       class="input"
+                                       maxlength="100"
+                                       required>
+
+                                <div th:errors="*{shippingName}"
+                                     class="err">
+                                </div>
+
+                            </div>
+
+                            <!-- 電話番号 -->
+                            <div class="field">
+
+                                <label for="shippingPhoneNumber">
+                                    電話番号
+                                    <span class="req">必須</span>
+                                </label>
+
+                                <input type="tel"
+                                       th:field="*{shippingPhoneNumber}"
+                                       class="input"
+                                       maxlength="20"
+                                       required>
+
+                                <div th:errors="*{shippingPhoneNumber}"
+                                     class="err">
+                                </div>
+
+                            </div>
+
+                            <!-- 郵便番号 -->
+                            <div class="field">
+
+                                <label for="shippingPostalCode">
+                                    郵便番号
+                                    <span class="req">必須</span>
+                                </label>
+
+                                <input type="text"
+                                       th:field="*{shippingPostalCode}"
+                                       class="input"
+                                       maxlength="8"
+                                       placeholder="810-0000"
+                                       required>
+
+                                <div th:errors="*{shippingPostalCode}"
+                                     class="err">
+                                </div>
+
+                            </div>
+
+                            <!-- 住所 -->
+                            <div class="field order-address-full">
+
+                                <label for="shippingAddress">
+                                    住所
+                                    <span class="req">必須</span>
+                                </label>
+
+                                <input type="text"
+                                       th:field="*{shippingAddress}"
+                                       class="input"
+                                       maxlength="255"
+                                       required>
+
+                                <div th:errors="*{shippingAddress}"
+                                     class="err">
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                    <!-- お支払い方法 -->
+                    <section class="card pad order-section">
+
+                        <h2>お支払い方法</h2>
+
+                        <div class="order-payment-list">
+
+                            <label class="order-payment-option">
+
+                                <input type="radio"
+                                       th:field="*{paymentMethod}"
+                                       value="クレジットカード"
+                                       required>
+
+                                <span>クレジットカード</span>
+
+                            </label>
+
+                            <label class="order-payment-option">
+
+                                <input type="radio"
+                                       th:field="*{paymentMethod}"
+                                       value="代金引換">
+
+                                <span>代金引換</span>
+
+                            </label>
+
+                            <label class="order-payment-option">
+
+                                <input type="radio"
+                                       th:field="*{paymentMethod}"
+                                       value="コンビニ後払い">
+
+                                <span>コンビニ後払い</span>
+
+                            </label>
+
+                        </div>
+
+                        <div th:errors="*{paymentMethod}"
+                             class="err">
+                        </div>
+
+                    </section>
+
+                </div>
+
+                <!-- 右側：注文金額 -->
+                <aside class="card pad order-summary">
+
+                    <h2>ご注文内容</h2>
+
+                    <!-- 商品点数 -->
+                    <div class="cart-summary-row">
+
+                        <span>商品点数</span>
+
+                        <strong th:text="${totalQuantity + '点'}">
+                        </strong>
+
+                    </div>
+
+                    <!-- 小計 -->
+                    <div class="cart-summary-row">
+
+                        <span>小計</span>
+
+                        <strong th:text="${'¥' +
+                            #numbers.formatInteger(
+                            totalPrice, 1, 'COMMA')}">
+                        </strong>
+
+                    </div>
+
+                    <!-- 送料案内 -->
+                    <div class="cart-shipping-notice">
+                        送料込みの価格です！
+                    </div>
+
+                    <!-- 支払い合計 -->
+                    <div class="cart-summary-total">
+
+                        <span>支払い合計</span>
+
+                        <strong th:text="${'¥' +
+                            #numbers.formatInteger(
+                            totalPrice, 1, 'COMMA')}">
+                        </strong>
+
+                    </div>
+
+					<!-- 獲得予定投票券 -->
+					<div class="order-ticket">
+
+					    <p>獲得予定の投票券</p>
+
+					    <strong th:text="${earnedTickets + '枚'}"></strong>
+
+					    <p>※ 商品発送後に付与されます。</p>
+
+					</div>
+
+                    <!-- キャンセルに関する注意事項 -->
+                    <div class="order-cancel-notice">
+
+                        <strong>キャンセルについて</strong>
+
+                        <p>
+                            ご注文のキャンセルは発送前まで可能です。
+                            発送後のキャンセルはできません。
+                        </p>
+
+                    </div>
+
+                    <!-- 注文確定ボタン -->
+                    <button type="submit"
+                            class="btn btn-main btn-block">
+                        注文を確定する
+                    </button>
+
+                    <!-- カートへ戻る -->
+                    <a th:href="@{/cart}"
+                       class="btn btn-line btn-block">
+                        カートに戻る
+                    </a>
+
+                </aside>
+
+            </div>
+
+        </form>
+
+    </main>
+
+    <footer th:replace="~{fragments/shop :: footer}"></footer>
+
+</body>
+
+</html>

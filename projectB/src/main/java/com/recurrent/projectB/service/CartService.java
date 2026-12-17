@@ -126,4 +126,21 @@ public class CartService {
         // カート内の商品を削除
         cartRepository.delete(cart);
     }
+
+    // カート内の商品点数を計算する
+    public long getTotalQuantity(List<Cart> cartList) {
+
+        return cartList.stream()
+                .mapToLong(cart -> cart.getQuantity())
+                .sum();
+    }
+
+    // カート内の合計金額を計算する
+    public long getTotalPrice(List<Cart> cartList) {
+
+        return cartList.stream()
+                .mapToLong(cart -> (long) cart.getProduct().getPrice()
+                        * cart.getQuantity())
+                .sum();
+    }
 }

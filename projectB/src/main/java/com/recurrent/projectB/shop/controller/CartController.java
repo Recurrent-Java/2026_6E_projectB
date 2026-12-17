@@ -1,5 +1,7 @@
 package com.recurrent.projectB.shop.controller;
 
+import java.util.List;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -8,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.recurrent.projectB.entity.Cart;
 import com.recurrent.projectB.service.CartService;
 
 import lombok.RequiredArgsConstructor;
@@ -44,15 +47,24 @@ public class CartController {
         return "redirect:/cart";
     }
 
-    // カート一覧表示
+    // カート一覧画面を表示する
     @GetMapping
     public String showCart(Model model) {
 
-        // TODO ローカル動作確認用
+        // 仮の会員ID（ログイン連携後に変更）
         Integer userId = 1;
 
-        model.addAttribute("cartList",
-                cartService.getCartList(userId));
+        // カート一覧を取得
+        List<Cart> cartList = cartService.getCartList(userId);
+
+        // 商品点数と合計金額を計算
+        long totalQuantity = cartService.getTotalQuantity(cartList);
+        long totalPrice = cartService.getTotalPrice(cartList);
+
+        // 画面にデータを渡す
+        model.addAttribute("cartList", cartList);
+        model.addAttribute("totalQuantity", totalQuantity);
+        model.addAttribute("totalPrice", totalPrice);
 
         return "shop/cart";
     }
@@ -103,4 +115,5 @@ public class CartController {
 
         return "redirect:/cart";
     }
+
 }
