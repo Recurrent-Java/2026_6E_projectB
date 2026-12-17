@@ -1,79 +1,155 @@
 <!DOCTYPE html>
 <html lang="ja" xmlns:th="http://www.thymeleaf.org">
 
-<head>
-    <th:block th:replace="~{fragments/shop :: head}"></th:block>
-    <title>カート｜47 SWEETS MARKET</title>
+<head th:replace="~{fragments/shop :: head('カート')}">
 </head>
 
 <body>
 
-    <div th:replace="~{fragments/shop :: header('')}"></div>
+    <header th:replace="~{fragments/shop :: header('')}"></header>
 
-    <main>
-        <div class="wrap">
+    <main class="wrap">
 
-            <nav th:replace="~{fragments/shop :: crumb1('カート')}"></nav>
+        <!-- パンくずリスト -->
+        <div th:replace="~{fragments/shop :: crumb1('カート')}"></div>
 
-            <h1>ショッピングカート</h1>
+        <h1 class="mb-16">ショッピングカート</h1>
 
-            <!-- 成功メッセージ -->
-            <p th:if="${successMessage != null}"
-               th:text="${successMessage}">
-            </p>
+        <!-- 成功メッセージ -->
+        <div th:if="${successMessage != null}"
+             th:text="${successMessage}"
+             class="msg msg-ok">
+        </div>
 
-            <!-- エラーメッセージ -->
-            <p th:if="${errorMessage != null}"
-               th:text="${errorMessage}">
-            </p>
+        <!-- エラーメッセージ -->
+        <div th:if="${errorMessage != null}"
+             th:text="${errorMessage}"
+             class="msg msg-ng">
+        </div>
 
-            <!-- カートが空の場合 -->
-            <div th:if="${#lists.isEmpty(cartList)}">
+        <!-- カートが空の場合 -->
+        <div th:if="${#lists.isEmpty(cartList)}"
+             class="card pad center">
 
-                <p>カートに商品が入っていません。</p>
+            <p>カートに商品が入っていません。</p>
 
-                <a th:href="@{/product}">商品一覧へ</a>
-
-            </div>
-
-            <!-- カートに商品がある場合 -->
-            <div th:unless="${#lists.isEmpty(cartList)}">
-
-                <table>
-                    <thead>
-                        <tr>
-                            <th>商品名</th>
-                            <th>単価</th>
-                            <th>数量</th>
-                            <th>小計</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        <tr th:each="cart : ${cartList}">
-
-                            <td th:text="${cart.product.name}"></td>
-
-                            <td th:text="|${#numbers.formatInteger(cart.product.price, 1, 'COMMA')}円|"></td>
-
-                            <td th:text="${cart.quantity}"></td>
-
-                            <td th:text="|${#numbers.formatInteger(cart.product.price * 1L * cart.quantity, 1, 'COMMA')}円|"></td>
-
-                        </tr>
-                    </tbody>
-                </table>
-
-                <p>※全商品送料込みの価格です。</p>
-
-                <a th:href="@{/product}">買い物を続ける</a>
-
+            <div class="mt-24">
+                <a th:href="@{/}" class="btn btn-main">
+                    買い物を続ける
+                </a>
             </div>
 
         </div>
+
+        <!-- カートに商品がある場合 -->
+        <div th:unless="${#lists.isEmpty(cartList)}"
+             class="card pad">
+
+            <table class="table">
+
+                <thead>
+                    <tr>
+                        <th>商品名</th>
+                        <th>単価</th>
+                        <th>数量</th>
+                        <th>小計</th>
+						<th>操作</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="cart : ${cartList}">
+
+                        <!-- 商品名 -->
+                        <td th:text="${cart.product.name}"></td>
+
+                        <!-- 単価 -->
+                        <td th:text="${#numbers.formatInteger(
+                            cart.product.price, 1, 'COMMA')} + '円'">
+                        </td>
+
+                        <!-- 数量変更 -->
+                        <td>
+                            <form th:action="@{/cart/update}"
+                                  method="post"
+                                  class="cart-quantity-form">
+
+                                <input type="hidden"
+                                       name="cartId"
+                                       th:value="${cart.cartId}">
+
+                                <input type="number"
+                                       name="quantity"
+                                       th:value="${cart.quantity}"
+                                       class="input cart-quantity"
+                                       min="1"
+                                       required>
+
+                                <button type="submit"
+                                        class="btn btn-line btn-sm">
+                                    変更
+                                </button>
+
+                            </form>
+                        </td>
+
+						<!-- 小計 -->
+						<td th:text="${#numbers.formatInteger(
+						    cart.product.price * cart.quantity,
+						    1, 'COMMA')} + '円'">
+						</td>
+
+						<!-- 商品削除 -->
+						<td>
+						    <form th:action="@{/cart/delete}" method="post"
+						          onsubmit="return confirm('この商品を削除しますか？');">
+
+						        <input type="hidden"
+						               name="cartId"
+						               th:value="${cart.cartId}">
+
+						        <button type="submit"
+						                class="btn btn-ng btn-sm">
+						            削除
+						        </button>
+
+						    </form>
+						</td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+            <!-- 買い物を続ける -->
+            <div class="mt-24">
+                <a th:href="@{/}" class="btn btn-line">
+                    買い物を続ける
+                </a>
+            </div>
+
+        </div>
+
     </main>
 
     <footer th:replace="~{fragments/shop :: footer}"></footer>
 
+    <!-- カート専用CSS -->
+    <style>
+        .cart-quantity-form {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+        }
+
+        .cart-quantity {
+            width: 80px;
+        }
+    </style>
+
 </body>
+
 </html>
