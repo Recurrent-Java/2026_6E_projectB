@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+
+  <!-- 共通head -->
+  <th:block th:replace="~{fragments/shop :: head}">
+    <link rel="stylesheet" href="../../../static/common/css/common.css">
+    <link rel="stylesheet" href="../../../static/shop/css/layout.css">
+  </th:block>
+
+  <title>人気ランキング｜47 SWEETS MARKET</title>
+
+  <!-- ランキング専用CSS -->
+  <link rel="stylesheet" th:href="@{/shop/css/ranking.css}"
+        href="../../../static/shop/css/ranking.css">
+
+  <!-- 投票共通CSS -->
+  <link rel="stylesheet" th:href="@{/shop/css/vote.css}"
+        href="../../../static/shop/css/vote.css">
+</head>
+
+<body>
+
+  <!-- 共通ヘッダー -->
+  <div th:replace="~{fragments/shop :: header('ranking')}"></div>
+
+  <main>
+
+    <div class="wrap">
+
+      <!-- パンくずリスト -->
+      <nav th:replace="~{fragments/shop :: crumb1('人気ランキング')}"
+           class="crumb">
+        ホーム ＞ 人気ランキング
+      </nav>
+
+      <!-- タイトル -->
+      <div class="ranking-heading">
+        <h1>人気ランキング</h1>
+        <p>みんなの投票で決まる、推しのご当地スイーツ。</p>
+      </div>
+
+      <!-- 投票のしくみ -->
+      <section class="ranking-guide">
+
+        <div>
+          <h2>投票のしくみ</h2>
+
+          <p>
+            商品の発送時に、購入した商品1点につき投票券が1枚もらえます。
+            投票券1枚で1票、好きなスイーツに投票して、
+            日本一のご当地スイーツを決めよう！
+          </p>
+        </div>
+
+        <!-- 未ログイン -->
+        <a th:if="${loginName == null}"
+           th:href="@{/login}"
+           class="btn btn-main ranking-login">
+          ログインして投票
+        </a>
+
+        <!-- ログイン中 -->
+        <div th:if="${loginName != null}"
+             class="ranking-ticket"
+             hidden th:attr="hidden=${null}">
+          あなたの投票券：
+          <strong th:text="${ticketCount ?: 0}">2</strong>枚
+        </div>
+
+      </section>
+
+      <!-- 人気ランキング一覧 -->
+      <div class="ranking-grid">
+
+        <!-- 商品カード -->
+        <article class="ranking-card"
+                 th:each="item : ${rankings}">
+
+          <!-- 商品画像 -->
+          <a class="ranking-image"
+             th:href="@{/products/{id}(id=${item.productId})}">
+
+            <img th:if="${item.imageUrl != null}"
+                 th:src="@{${item.imageUrl}}"
+                 th:alt="${item.productName}"
+                 alt="商品画像"
+                 loading="lazy">
+
+            <!-- 順位 -->
+            <span class="ranking-number"
+                  th:attr="data-rank=${item.rankNo}"
+                  data-rank="1"
+                  th:text="|${item.rankNo}位|">
+              1位
+            </span>
+
+          </a>
+
+          <!-- 商品情報 -->
+          <div class="ranking-info">
+
+            <!-- 都道府県 -->
+            <p class="ranking-prefecture">
+              <span aria-hidden="true">●</span>
+              <span th:text="${item.prefectureName}">
+                福岡県
+              </span>
+            </p>
+
+            <!-- 商品名 -->
+            <h2 class="ranking-name">
+              <a th:href="@{/products/{id}(id=${item.productId})}"
+                 th:text="${item.productName}">
+                あまおう苺のバターサンド
+              </a>
+            </h2>
+
+            <!-- アレルギー情報 -->
+            <span class="ranking-allergy"
+                  th:if="${item.allergyStatus == '未確認'}">
+              アレルギー情報 未確認
+            </span>
+
+            <div class="ranking-bottom">
+
+              <!-- 累計投票数 -->
+              <span class="ranking-count"
+                    th:text="|${item.voteCount}票|">
+                512票
+              </span>
+
+              <!-- 未ログイン -->
+              <a th:if="${loginName == null}"
+                 th:href="@{/login}"
+                 class="btn btn-pink ranking-vote">
+                ♡ 投票
+              </a>
+
+              <!-- ログイン中 -->
+              <form th:if="${loginName != null}"
+                    th:action="@{/vote}"
+                    method="post"
+                    class="ranking-form"
+                    hidden th:attr="hidden=${null}">
+
+                <input type="hidden"
+                       name="productId"
+                       th:value="${item.productId}">
+
+                <button type="submit"
+                        class="btn btn-pink ranking-vote"
+                        th:disabled="${ticketCount == null or ticketCount <= 0}">
+                  ♡ 投票
+                </button>
+
+              </form>
+
+              <!-- 商品価格 -->
+              <div class="ranking-price">
+                <span>税込</span>
+                <strong th:text="|¥${#numbers.formatInteger(item.price, 1, 'COMMA')}|">
+                  ¥1,680
+                </strong>
+              </div>
+
+            </div>
+
+          </div>
+
+        </article>
+
+      </div>
+
+      <!-- ランキング対象商品がない場合 -->
+      <p class="ranking-empty"
+         th:if="${#lists.isEmpty(rankings)}"
+         hidden th:attr="hidden=${null}">
+        現在、ランキング対象の商品はありません。
+      </p>
+
+    </div>
+
+  </main>
+
+  <!-- 投票結果メッセージ -->
+  <div th:replace="~{fragments/vote :: message}"></div>
+
+  <!-- 共通フッター -->
+  <footer th:replace="~{fragments/shop :: footer}"></footer>
+
+  <!-- ブラウザでの表示確認用（Thymeleaf実行時は削除） -->
+  <script th:remove="all">
+    const products = [
+      ['福岡県', 'あまおう苺のバターサンド', 512, 1680],
+      ['北海道', '北海道ミルクバターサンド', 468, 1890],
+      ['青森県', '津軽りんごのアップルパイ', 437, 2480],
+      ['和歌山県', '有田みかんのマーマレードケーキ', 279, 1780]
+    ];
+
+    const grid = document.querySelector('.ranking-grid');
+    const template = document.querySelector('.ranking-card');
+
+    grid.replaceChildren();
+
+    products.forEach((product, index) => {
+
+      const card = template.cloneNode(true);
+
+      const rank = card.querySelector('.ranking-number');
+
+      rank.textContent = (index + 1) + '位';
+      rank.dataset.rank = index + 1;
+
+      card.querySelector('.ranking-prefecture span:last-child')
+          .textContent = product[0];
+
+      card.querySelector('.ranking-name a')
+          .textContent = product[1];
+
+      card.querySelector('.ranking-count')
+          .textContent = product[2] + '票';
+
+      card.querySelector('.ranking-price strong')
+          .textContent = '¥' + product[3].toLocaleString('ja-JP');
+
+      card.querySelector('img').remove();
+
+      card.querySelector('.ranking-allergy').hidden = index !== 3;
+
+      grid.appendChild(card);
+    });
+  </script>
+
+</body>
+</html>
