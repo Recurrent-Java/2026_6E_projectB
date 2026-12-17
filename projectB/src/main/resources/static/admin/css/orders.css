@@ -1,0 +1,111 @@
+/* =====================================================================
+   管理画面 注文管理（D担当）
+   ===================================================================== */
+
+/* ---------- 注文状況の絞り込み ---------- */
+.order-filter {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 16px;
+}
+
+.order-tabs {
+  display: inline-flex; align-items: stretch;
+  border: 2px solid #FF6500; border-radius: 30px;
+  background: var(--surface); overflow: hidden;
+}
+
+.order-tabs button {
+  padding: 10px 18px;
+  background: transparent; color: var(--ink);
+  border: none; border-radius: 24px;
+  font-family: inherit; font-size: 14px; font-weight: 700;
+  white-space: nowrap; cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.order-tabs button:hover { background: #FFF0E5; }
+
+.order-tabs button.active {
+  background: #FF6500; color: #FFFFFF;
+}
+
+.order-tabs button:focus-visible {
+  outline: 2px solid var(--ink); outline-offset: -3px;
+}
+
+.order-limit {
+  font-size: 12px; color: #806B5C;
+}
+
+
+/* ---------- 注文一覧テーブル ---------- */
+.order-table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--line); border-radius: 12px;
+  overflow-x: auto;
+}
+
+.order-table {
+  width: 100%; border-collapse: collapse;
+  font-size: 13px; color: var(--ink);
+}
+
+.order-table th,
+.order-table td {
+  padding: 12px; text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--line);
+}
+
+.order-table th {
+  background: #FAF1E3;
+  font-size: 13px; font-weight: 700;
+  white-space: nowrap;
+}
+
+.order-table tbody tr:last-child td { border-bottom: none; }
+.order-table tbody tr:hover { background: #FFF8F0; }
+
+
+/* ---------- 各列の横幅 ---------- */
+.order-table th:nth-child(1) { width: 8%; }
+.order-table th:nth-child(2) { width: 13%; }
+.order-table th:nth-child(3) { width: 9%; }
+.order-table th:nth-child(4) { width: 26%; }
+.order-table th:nth-child(5) { width: 8%; }
+.order-table th:nth-child(6) { width: 22%; }
+.order-table th:nth-child(7) { width: 14%; }
+
+.order-table td:nth-child(1),
+.order-table td:nth-child(2),
+.order-table td:nth-child(3) { white-space: nowrap; }
+
+
+/* ---------- 商品・合計金額 ---------- */
+.order-products { line-height: 1.6; }
+
+.order-table .order-price {
+  text-align: right; white-space: nowrap;
+}
+
+
+/* ---------- 注文状況プルダウン ---------- */
+.order-status {
+  width: 100%; min-width: 120px;
+  padding: 8px 10px;
+  background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 8px;
+  font-family: inherit; font-size: 13px;
+  cursor: pointer;
+}
+
+.order-status:focus {
+  outline: 2px solid #FF6500; outline-offset: 1px;
+}
+
+
+/* ---------- 注文が0件の場合 ---------- */
+.order-empty {
+  padding: 40px 24px; text-align: center;
+  font-size: 14px; color: #806B5C;
+}

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+
+<!--
+  投票共通部品（D担当）
+
+  商品詳細画面での使い方
+
+  ランキング表示
+    <div th:replace="~{fragments/vote :: ranking}"></div>
+
+  投票欄
+    <div th:replace="~{fragments/vote :: voteBox}"></div>
+
+  投票結果メッセージ
+    <div th:replace="~{fragments/vote :: message}"></div>
+
+  Controller から Model に入れる値
+    product      … 商品情報
+    loginName    … ログイン中の会員名
+    ticketCount  … 投票券の残数
+    ranking      … 人気ランキング順位
+    voteCount    … 累計投票数
+    voteMessage  … 投票成功メッセージ
+    voteError    … 投票エラーメッセージ
+-->
+
+<!-- ===== 人気ランキング表示 ===== -->
+<div th:fragment="ranking">
+
+  <div class="vote-ranking"
+       th:if="${product.salesStatus == '販売中'}">
+
+    <span aria-hidden="true">♛</span>
+
+    人気ランキング
+
+    <span th:text="${ranking != null ? ranking + '位' : '順位未確定'}">
+      1位
+    </span>
+
+    ／
+
+    <span th:text="|${voteCount ?: 0}票|">
+      512票
+    </span>
+
+  </div>
+
+</div>
+
+
+<!-- ===== 商品投票欄 ===== -->
+<div th:fragment="voteBox">
+
+  <!-- 販売中の商品だけ表示 -->
+  <div class="vote-box"
+       th:if="${product.salesStatus == '販売中'}">
+
+    <div class="vote-info">
+
+      <p class="vote-title">
+        このスイーツが好きなら投票しよう！
+      </p>
+
+      <!-- 未ログイン -->
+      <p class="vote-ticket"
+         th:if="${loginName == null}">
+        投票には会員ログインが必要です。
+      </p>
+
+      <!-- ログイン中 -->
+      <p class="vote-ticket"
+         th:if="${loginName != null}">
+        あなたの投票券：
+        <span th:text="${ticketCount ?: 0}">2</span>枚
+      </p>
+
+    </div>
+
+    <!-- 未ログインの場合 -->
+    <a th:if="${loginName == null}"
+       th:href="@{/login}"
+       class="btn btn-accent vote-btn">
+      投票する
+    </a>
+
+    <!-- ログイン中の場合 -->
+    <form th:if="${loginName != null}"
+          th:action="@{/vote}"
+          method="post"
+          class="vote-form">
+
+      <input type="hidden"
+             name="productId"
+             th:value="${product.productId}">
+
+      <button type="submit"
+              class="btn btn-accent vote-btn"
+              th:disabled="${ticketCount == null or ticketCount <= 0}">
+        投票する
+      </button>
+
+    </form>
+
+  </div>
+
+</div>
+
+
+<!-- ===== 投票結果メッセージ ===== -->
+<div th:fragment="message">
+
+  <!-- 投票成功 -->
+  <div class="vote-message"
+       th:if="${voteMessage != null}"
+       th:text="${voteMessage}"
+       role="status">
+    投票ありがとうございます！
+  </div>
+
+  <!-- 投票エラー -->
+  <div class="vote-message vote-error"
+       th:if="${voteError != null}"
+       th:text="${voteError}"
+       role="alert">
+    投票券が不足しています。
+  </div>
+
+</div>
+
+</html>

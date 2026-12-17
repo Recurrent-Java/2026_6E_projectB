@@ -1,0 +1,205 @@
+/* =====================================================================
+   人気ランキング（D担当）
+   ===================================================================== */
+
+/* ---------- タイトル ---------- */
+.ranking-heading { margin-bottom: 24px; }
+
+.ranking-heading h1 {
+  font-size: 28px; font-weight: 900;
+  color: var(--ink);
+}
+
+.ranking-heading p {
+  margin-top: 6px;
+  font-size: 14px; color: var(--ink-2);
+}
+
+
+/* ---------- 投票のしくみ ---------- */
+.ranking-guide {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 24px; margin-bottom: 24px; padding: 20px 24px;
+  background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--r-lg);
+}
+
+.ranking-guide h2 {
+  margin-bottom: 6px;
+  font-size: 15px; font-weight: 700;
+}
+
+.ranking-guide p {
+  font-size: 13px; color: var(--ink-2);
+  line-height: 1.8;
+}
+
+.ranking-login {
+  flex-shrink: 0; white-space: nowrap;
+  font-size: 14px;
+}
+
+.ranking-ticket {
+  flex-shrink: 0; padding: 12px 20px;
+  background: var(--sub); border-radius: 30px;
+  font-size: 14px; font-weight: 700;
+}
+
+.ranking-ticket strong {
+  font-size: 20px; color: var(--main-deep);
+}
+
+
+/* ---------- ランキング一覧 ---------- */
+.ranking-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+
+/* ---------- 商品カード ---------- */
+.ranking-card {
+  display: flex; flex-direction: column;
+  min-width: 0; overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--r-lg);
+}
+
+
+/* ---------- 商品画像 ---------- */
+.ranking-image {
+  display: block; position: relative;
+  aspect-ratio: 4 / 3; overflow: hidden;
+  background: var(--muted-bg);
+}
+
+.ranking-image img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s;
+}
+
+.ranking-image:hover img { transform: scale(1.05); }
+
+
+/* ---------- 順位 ---------- */
+.ranking-number {
+  position: absolute; top: 10px; left: 10px;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 40px; padding: 4px 10px;
+  background: var(--accent); color: var(--ink);
+  border-radius: 20px;
+  font-size: 14px; font-weight: 900;
+}
+
+.ranking-number[data-rank="1"] { background: #FFD43B; }
+.ranking-number[data-rank="2"] { background: #E4E4E4; }
+.ranking-number[data-rank="3"] { background: #E9BC91; }
+
+
+/* ---------- 商品情報 ---------- */
+.ranking-info {
+  display: flex; flex-direction: column;
+  flex: 1; padding: 14px;
+}
+
+.ranking-prefecture {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 12px; font-weight: 700;
+  color: var(--main-deep);
+}
+
+.ranking-prefecture span:first-child { font-size: 9px; }
+
+.ranking-name {
+  margin-top: 8px; margin-bottom: 12px;
+  font-size: 15px; font-weight: 700;
+  line-height: 1.5;
+}
+
+.ranking-name a:hover { color: var(--main-deep); }
+
+
+/* ---------- アレルギー情報 ---------- */
+.ranking-allergy {
+  align-self: flex-start; padding: 3px 8px;
+  margin-bottom: 10px;
+  background: var(--sub); color: var(--ink);
+  border-radius: var(--r-sm);
+  font-size: 11px; font-weight: 700;
+}
+
+
+/* ---------- 投票数・投票ボタン・価格 ---------- */
+.ranking-bottom {
+  display: flex; align-items: center; flex-wrap: wrap;
+  gap: 8px; margin-top: auto;
+}
+
+.ranking-count {
+  font-size: 12px; font-weight: 700;
+  color: var(--ink-2); white-space: nowrap;
+}
+
+.ranking-form { margin: 0; }
+
+.ranking-vote {
+  padding: 3px 11px; white-space: nowrap;
+  font-size: 12px; font-weight: 700;
+}
+
+.ranking-vote:hover:not(:disabled) { background: #FFF0F5; }
+
+.ranking-vote:disabled {
+  background: #EEEEEE; border-color: #CCCCCC;
+  color: #777777; cursor: not-allowed;
+}
+
+
+/* ---------- 商品価格 ---------- */
+.ranking-price {
+  display: flex; align-items: baseline; gap: 5px;
+  margin-left: auto; white-space: nowrap;
+}
+
+.ranking-price span {
+  font-size: 10px; color: var(--ink-2);
+}
+
+.ranking-price strong {
+  font-size: 18px; font-weight: 900;
+  color: var(--main-deep);
+}
+
+
+/* ---------- ランキング対象商品なし ---------- */
+.ranking-empty {
+  padding: 60px 20px; text-align: center;
+  color: var(--ink-2);
+}
+
+
+/* ---------- タブレット対応 ---------- */
+@media (max-width: 1000px) {
+  .ranking-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+
+/* ---------- スマートフォン対応 ---------- */
+@media (max-width: 760px) {
+  .ranking-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .ranking-guide {
+    flex-direction: column; align-items: flex-start;
+    gap: 12px; padding: 16px;
+  }
+
+  .ranking-heading h1 { font-size: 24px; }
+  .ranking-info { padding: 10px; }
+  .ranking-name { font-size: 14px; }
+  .ranking-price strong { font-size: 16px; }
+}
