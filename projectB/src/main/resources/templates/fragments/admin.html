@@ -10,7 +10,7 @@
     </head>
     <body>
       <div class="adm">
-        <aside th:replace="~{fragments/admin :: sidebar('products')}"></aside>
+        <aside th:replace="~{fragments/admin-sidebar :: sidebar('products')}"></aside>
         <div class="adm-main">
           <div th:replace="~{fragments/admin :: topbar('商品管理')}"></div>
           <div class="adm-body">
@@ -34,6 +34,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
   <link rel="stylesheet" th:href="@{/common/css/common.css}" href="../../static/common/css/common.css">
   <link rel="stylesheet" th:href="@{/admin/css/layout.css}" href="../../static/admin/css/layout.css">
+	<link rel="stylesheet" th:href="@{/admin/css/admin-sidebar.css}" href="../../static/admin/css/admin-sidebar.css">
 </th:block>
 
 <!-- ===== 上部バー（画面名・ログイン中の管理者・ログアウト） ===== -->
@@ -47,67 +48,5 @@
   </div>
 </div>
 
-<!-- ===== 管理画面サイドバー（D担当） ===== -->
-<aside th:fragment="sidebar(activeMenu)" class="adm-side">
-
-  <!-- ロゴ -->
-  <div class="adm-side-logo">
-    <div>47 SWEETS 管理画面</div>
-    <span>ADMIN</span>
-  </div>
-
-  <!-- メニュー -->
-  <nav class="adm-side-menu" aria-label="管理メニュー">
-
-    <!-- ダッシュボード -->
-    <a th:href="@{/admin}"
-       th:classappend="${activeMenu == 'dashboard'} ? 'active' : ''">
-      ダッシュボード
-    </a>
-
-    <!-- 商品管理 -->
-    <a th:href="@{/admin/products}"
-       th:classappend="${activeMenu == 'products'} ? 'active' : ''">
-      商品管理
-    </a>
-
-    <!-- 会員一覧 -->
-    <a th:href="@{/admin/users}"
-       th:classappend="${activeMenu == 'users'} ? 'active' : ''">
-      会員一覧
-    </a>
-
-    <!-- 注文管理 -->
-    <a th:href="@{/admin/orders}"
-       th:classappend="${activeMenu == 'orders'} ? 'active' : ''">
-      注文管理
-    </a>
-
-    <!-- お問い合わせ管理 -->
-    <a th:href="@{/admin/inquiries}"
-       th:classappend="${activeMenu == 'inquiries'} ? 'active' : ''">
-      お問い合わせ管理
-
-      <span class="adm-side-badge"
-            th:if="${inquiryCount != null and inquiryCount > 0}"
-            th:text="${inquiryCount}">
-        3
-      </span>
-    </a>
-
-    <!-- 管理者登録 -->
-    <a th:href="@{/admin/register}"
-       th:classappend="${activeMenu == 'register'} ? 'active' : ''">
-      管理者登録
-    </a>
-
-    <!-- ショップを表示 -->
-    <a th:href="@{/}" target="_blank" rel="noopener">
-      ショップを表示 ↗
-    </a>
-
-  </nav>
-
-</aside>
 
 </html>

@@ -31,32 +31,4 @@ body {
 .adm-login { display: grid; place-items: center; min-height: 100vh; padding: 16px; background: var(--sub); }
 .adm-login .card { width: 420px; padding: 32px; }
 
-/* ---------- サイドバー（D担当） ---------- */
-.adm-side-logo {
-  padding: 8px 20px; margin-bottom: 20px;
-  font-size: 14px; font-weight: 700; color: #FFFFFF;
-}
-.adm-side-logo span {
-  display: block; margin-top: 3px;
-  font-size: 11px; font-weight: 700; color: var(--accent);
-}
 
-.adm-side-menu { display: flex; flex-direction: column; gap: 4px; }
-.adm-side-menu a {
-  display: flex; align-items: center; justify-content: space-between;
-  min-height: 44px; padding: 8px 14px; box-sizing: border-box;
-  font-size: 14px; font-weight: 700; color: #FBEEDD;
-  text-decoration: none; border-radius: 10px;
-  transition: background-color 0.2s;
-}
-.adm-side-menu a:hover,
-.adm-side-menu a:focus-visible { background: #542706; color: #FFFFFF; }
-.adm-side-menu a.active { background: #683A06; color: var(--accent); }
-
-/* ---------- 未対応お問い合わせ件数 ---------- */
-.adm-side-badge {
-  display: inline-flex; align-items: center; justify-content: center;
-  min-width: 20px; height: 20px; padding: 0 5px;
-  background: #FF6500; color: #FFFFFF; border-radius: 20px;
-  font-size: 11px; font-weight: 700; box-sizing: border-box;
-}
