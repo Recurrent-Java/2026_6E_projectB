@@ -51,7 +51,7 @@ public class CartService {
                         "商品が見つかりません。"));
 
         // 販売ステータスチェック
-        if (!"販売中".equals(product.getSaleStatus())) {
+        if (!"販売中".equals(product.getSalesStatus())) {
             throw new IllegalStateException(
                     "現在、この商品は購入できません。");
         }
