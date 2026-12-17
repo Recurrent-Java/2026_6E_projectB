@@ -1,0 +1,356 @@
+
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <th:block th:replace="~{fragments/shop :: head}"></th:block>
+    <title>新規会員登録｜47 SWEETS MARKET</title>
+    <style>
+        .register-form {
+            max-width: 680px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        .form-group input {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .required {
+            color: #d9534f;
+            font-size: 0.85em;
+            margin-left: 6px;
+        }
+
+        .form-error {
+            color: #d9534f;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .terms-box {
+            height: 220px;
+            overflow-y: auto;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            padding: 16px;
+            line-height: 1.8;
+            background: #fff;
+            margin-bottom: 16px;
+        }
+
+        .terms-box h3 {
+            margin-top: 16px;
+            margin-bottom: 6px;
+        }
+
+        .terms-agreement {
+            margin: 16px 0;
+        }
+
+        .terms-agreement label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .terms-agreement input {
+            width: auto;
+        }
+
+        .terms-note {
+            color: #777;
+            font-size: 0.85em;
+        }
+
+        .register-submit {
+            text-align: center;
+            margin-top: 28px;
+        }
+
+        .register-submit button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+
+<body>
+
+<header th:replace="~{fragments/shop :: header('')}"></header>
+
+<main class="wrap">
+
+    <div th:replace="~{fragments/shop :: crumb1('新規会員登録')}"></div>
+
+    <h1 class="mb-16">新規会員登録</h1>
+
+    <div class="register-form card pad">
+
+        <p>以下の情報を入力してください。</p>
+
+        <form th:action="@{/register}"
+              th:object="${userRegisterForm}"
+              method="post">
+
+            <!-- 氏名 -->
+            <div class="form-group">
+                <label for="name">
+                    氏名<span class="required">必須</span>
+                </label>
+                <input type="text" id="name"
+                       th:field="*{name}"
+                       class="input"
+                       maxlength="100"
+                       required>
+                <p class="form-error"
+                   th:errors="*{name}"></p>
+            </div>
+
+            <!-- メールアドレス -->
+            <div class="form-group">
+                <label for="email">
+                    メールアドレス<span class="required">必須</span>
+                </label>
+                <input type="email" id="email"
+                       th:field="*{email}"
+                       class="input"
+                       maxlength="255"
+                       required>
+                <p class="form-error"
+                   th:errors="*{email}"></p>
+            </div>
+
+            <!-- 電話番号 -->
+            <div class="form-group">
+                <label for="phoneNumber">
+                    電話番号（任意）
+                </label>
+                <input type="tel" id="phoneNumber"
+                       th:field="*{phoneNumber}"
+                       class="input"
+                       maxlength="20">
+                <p class="form-error"
+                   th:errors="*{phoneNumber}"></p>
+            </div>
+
+            <!-- 郵便番号 -->
+            <div class="form-group">
+                <label for="postalCode">
+                    郵便番号<span class="required">必須</span>
+                </label>
+                <input type="text" id="postalCode"
+                       th:field="*{postalCode}"
+                       class="input"
+                       maxlength="8"
+                       placeholder="例：8120011"
+                       required>
+                <p class="form-error"
+                   th:errors="*{postalCode}"></p>
+            </div>
+
+            <!-- 住所 -->
+            <div class="form-group">
+                <label for="address">
+                    住所<span class="required">必須</span>
+                </label>
+                <input type="text" id="address"
+                       th:field="*{address}"
+                       class="input"
+                       maxlength="255"
+                       required>
+                <p class="form-error"
+                   th:errors="*{address}"></p>
+            </div>
+
+            <!-- パスワード -->
+            <div class="form-group">
+                <label for="password">
+                    パスワード<span class="required">必須</span>
+                </label>
+                <input type="password" id="password"
+                       th:field="*{password}"
+                       class="input"
+                       required>
+                <p class="terms-note">
+                    8文字以上で、英大文字・英小文字・数字を含めてください。
+                </p>
+                <p class="form-error"
+                   th:errors="*{password}"></p>
+            </div>
+
+            <!-- パスワード確認 -->
+            <div class="form-group">
+                <label for="passwordConfirm">
+                    パスワード（確認用）<span class="required">必須</span>
+                </label>
+                <input type="password" id="passwordConfirm"
+                       th:field="*{passwordConfirm}"
+                       class="input"
+                       required>
+                <p class="form-error"
+                   th:errors="*{passwordConfirm}"></p>
+                <p class="form-error"
+                   th:if="${#fields.hasErrors('passwordMatching')}"
+                   th:errors="*{passwordMatching}"></p>
+            </div>
+
+            <!-- 利用規約 -->
+            <h2>利用規約</h2>
+
+            <div class="terms-box" id="termsBox">
+
+                <h3>第1条（適用）</h3>
+                <p>
+                    本規約は、47 SWEETS MARKET（以下「当サイト」といいます）が
+                    提供するサービスの利用条件を定めるものです。
+                    会員は、本規約に同意したうえでサービスを利用するものとします。
+                </p>
+
+                <h3>第2条（会員登録）</h3>
+                <p>
+                    利用者は、当サイトが定める方法に従って会員登録を行うものとします。
+                    登録情報には正確かつ最新の情報を入力してください。
+                    虚偽の情報による登録は禁止します。
+                </p>
+
+                <h3>第3条（アカウントの管理）</h3>
+                <p>
+                    会員は、自身のメールアドレスおよびパスワードを適切に管理するものとします。
+                    アカウントを第三者に譲渡、貸与または共有することは禁止します。
+                    アカウントの不正利用が疑われる場合は、速やかに当サイトへ連絡してください。
+                </p>
+
+                <h3>第4条（商品の購入）</h3>
+                <p>
+                    会員は、当サイトが指定する方法に従って商品を注文できます。
+                    注文内容、支払方法および配送に関する条件は、
+                    注文手続き時に表示される内容に従うものとします。
+                </p>
+
+                <h3>第5条（禁止事項）</h3>
+                <p>
+                    会員は、虚偽の情報を登録する行為、
+                    他の利用者または第三者に迷惑をかける行為、
+                    不正アクセスまたはサービスの運営を妨害する行為、
+                    当サイトのコンテンツを無断で複製・転載する行為、
+                    その他当サイトが不適切と判断する行為を行ってはなりません。
+                </p>
+
+                <h3>第6条（サービスの変更・停止）</h3>
+                <p>
+                    当サイトは、システム保守、障害、その他やむを得ない事情により、
+                    サービスの内容を変更または一時停止することがあります。
+                </p>
+
+                <h3>第7条（退会）</h3>
+                <p>
+                    会員は、当サイトが定める手続きに従って退会できます。
+                    退会後は、会員向けサービスの一部または全部を利用できなくなります。
+                    未発送の注文などがある場合は、所定の確認・処理を行うものとします。
+                </p>
+
+                <h3>第8条（個人情報の取り扱い）</h3>
+                <p>
+                    当サイトは、会員の個人情報を適切に取り扱い、
+                    サービスの提供および運営に必要な範囲で利用します。
+                    詳細は当サイトのプライバシーポリシーに定めます。
+                </p>
+
+                <h3>第9条（規約の変更）</h3>
+                <p>
+                    当サイトは、必要に応じて本規約を変更することがあります。
+                    変更後の規約は、当サイト上に掲載した時点から適用されるものとします。
+                </p>
+
+                <h3>第10条（お問い合わせ）</h3>
+                <p>
+                    本規約およびサービスに関するお問い合わせは、
+                    当サイトのお問い合わせ窓口からご連絡ください。
+                </p>
+
+                <p>制定日：2026年12月17日</p>
+                <p class="terms-note">
+                    ※本規約は開発・動作確認用の仮文面です。
+                </p>
+
+            </div>
+
+            <p class="terms-note" id="scrollMessage">
+                利用規約を最後までスクロールしてください。
+            </p>
+
+            <!-- 同意チェック -->
+            <div class="terms-agreement">
+                <label for="agreedToTerms">
+                    <input type="checkbox"
+                           id="agreedToTerms"
+                           th:field="*{agreedToTerms}"
+                           disabled>
+                    利用規約に同意する
+                </label>
+
+                <p class="form-error"
+                   th:errors="*{agreedToTerms}"></p>
+            </div>
+
+            <!-- 登録ボタン -->
+            <div class="register-submit">
+                <button type="submit"
+                        id="registerButton"
+                        class="btn btn-main"
+                        disabled>
+                    会員登録する
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+</main>
+
+<footer th:replace="~{fragments/shop :: footer}"></footer>
+
+<script>
+    const termsBox = document.getElementById("termsBox");
+    const agreedToTerms = document.getElementById("agreedToTerms");
+    const registerButton = document.getElementById("registerButton");
+    const scrollMessage = document.getElementById("scrollMessage");
+
+    // 規約の最下部までスクロールしたか確認
+    function checkTermsScroll() {
+        const reachedBottom =
+            termsBox.scrollTop + termsBox.clientHeight
+            >= termsBox.scrollHeight - 5;
+
+        if (reachedBottom) {
+            agreedToTerms.disabled = false;
+            scrollMessage.textContent =
+                "最後まで確認しました。同意する場合はチェックしてください。";
+        }
+    }
+
+    // スクロール時に確認
+    termsBox.addEventListener("scroll", checkTermsScroll);
+
+    // 初期表示時にも確認（規約が画面内に収まる場合）
+    checkTermsScroll();
+
+    // 同意チェックの有無で登録ボタンを制御
+    agreedToTerms.addEventListener("change", function() {
+        registerButton.disabled = !agreedToTerms.checked;
+    });
+</script>
+
+</body>
+</html>
