@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/shop :: head}"></th:block>
+  <link rel="stylesheet" th:href="@{/shop/css/map.css}" href="../../../static/shop/css/map.css">
+  <link rel="stylesheet" th:href="@{/shop/css/top.css}" href="../../../static/shop/css/top.css">
+  <title>ふぉーてぃーせぶん♡すい〜つ｜47 SWEETS MARKET</title>
+</head>
+<body>
+  <div th:replace="~{fragments/shop :: header('')}"></div>
+
+  <main>
+    <!-- ===== サイトの紹介 ===== -->
+    <section class="concept">
+      <div class="wrap concept-in">
+        <div class="concept-txt">
+          <p class="concept-kicker">全国47都道府県のご当地スイーツ 通販サイト</p>
+          <h1>ひとくちで、<br>旅するしあわせ。</h1>
+          <p class="concept-lead">ふぉーてぃーせぶん♡すい〜つは、全国47都道府県のご当地スイーツを1つのサイトで探して、ご自宅にお取り寄せできる通販サイトです。購入するともらえる投票券で、お気に入りのスイーツを応援する人気投票にも参加できます。</p>
+          <ul class="concept-points">
+            <li>
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>
+              <b>地域から探せる</b><span>日本地図の6つの地方から選べます</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+              <b>種類・キーワードで探せる</b><span>アレルギーで除外して探せます</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8z"/></svg>
+              <b>スイーツソムリエが厳選</b><span>各都道府県の自慢の一品</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>
+              <b>ご当地スイーツ人気投票</b><span>購入した商品1個につき投票券1枚</span>
+            </li>
+          </ul>
+          <div class="concept-acts">
+            <a class="btn btn-main" th:href="@{/product}" href="#">スイーツを探す</a>
+            <a class="btn btn-line" th:href="@{/guide}" href="#">ご利用ガイド</a>
+          </div>
+        </div>
+        <div class="concept-img">
+          <img th:src="@{/shop/images/top/hero.jpg}" src="../../../static/shop/images/top/hero.jpg" alt="ご当地スイーツのイメージ">
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 日本地図（左）／ランキング・新着・おすすめ（右） ===== -->
+    <section class="top-main">
+      <div class="wrap top-main-in">
+        <div class="map-card map-card--top" id="top-map" aria-labelledby="map-ttl">
+          <div class="map-copy">
+            <p class="eyebrow">AREA MAP</p>
+            <h2 id="map-ttl">地域から<br>スイーツを探す</h2>
+            <p>日本を6つの地方に分け、色で塗り分けています。<br>気になる地方を選ぶと、その地方の都道府県から探せます。</p>
+          </div>
+          <div th:replace="~{fragments/japan-map :: map(null)}"></div>
+        </div>
+
+        <aside class="top-side" aria-label="人気投票ランキング・新着スイーツ・おすすめスイーツ">
+
+          <!-- 人気投票ランキング -->
+          <section class="ts ts--rank">
+            <div class="ts-head">
+              <h2>人気投票ランキング<small>RANKING</small></h2>
+              <a class="ts-more" th:href="@{/ranking}" href="#">ランキングを見る<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></a>
+            </div>
+            <div class="ts-list">
+              <article class="tc tc--rank" th:each="p : ${ranking}">
+                <a class="tc-img" th:href="@{/product/{id}(id=${p.productId})}" href="#">
+                  <img th:if="${p.imageUrl != null}" th:src="@{${p.imageUrl}}" th:alt="${p.name}" loading="lazy">
+                  <span class="tc-rank" th:classappend="${p.rank <= 3} ? |r${p.rank}|" th:text="${p.rank}">1</span>
+                </a>
+                <div class="tc-bd">
+                  <div class="tc-meta"><span class="pin"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><th:block th:text="${p.prefectureName}">北海道</th:block></span></div>
+                  <a class="tc-name" th:href="@{/product/{id}(id=${p.productId})}" href="#" th:text="${p.name}">商品名</a>
+                  <div class="tc-foot">
+                    <span class="tc-votes" th:text="|${#numbers.formatInteger(p.votes, 1, 'COMMA')}票|">0票</span>
+                    <p class="pc-price"><small>税込・送料込</small><th:block th:text="|${#numbers.formatInteger(p.price, 1, 'COMMA')}円|">0円</th:block></p>
+                  </div>
+                </div>
+              </article>
+              <p class="ts-empty" th:if="${#lists.isEmpty(ranking)}">まだ投票がありません。</p>
+            </div>
+          </section>
+
+          <!-- 新着スイーツ -->
+          <section class="ts ts--new">
+            <div class="ts-head">
+              <h2>新着スイーツ<small>NEW ARRIVALS</small></h2>
+              <a class="ts-more" th:href="@{/product}" href="#">新着をすべて見る<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></a>
+            </div>
+            <div class="ts-list">
+              <article class="tc tc--new" th:each="p : ${newArrivals}">
+                <a class="tc-img" th:href="@{/product/{id}(id=${p.productId})}" href="#">
+                  <img th:if="${p.imageUrl != null}" th:src="@{${p.imageUrl}}" th:alt="${p.name}" loading="lazy">
+                </a>
+                <div class="tc-bd">
+                  <div class="tc-meta"><span class="tc-new">NEW</span><span class="pin"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><th:block th:text="${p.prefectureName}">北海道</th:block></span></div>
+                  <a class="tc-name" th:href="@{/product/{id}(id=${p.productId})}" href="#" th:text="${p.name}">商品名</a>
+                  <div class="tc-foot">
+                    <p class="pc-price"><small>税込・送料込</small><th:block th:text="|${#numbers.formatInteger(p.price, 1, 'COMMA')}円|">0円</th:block></p>
+                  </div>
+                </div>
+              </article>
+              <p class="ts-empty" th:if="${#lists.isEmpty(newArrivals)}">現在、販売中の商品はありません。</p>
+            </div>
+          </section>
+
+          <!-- おすすめスイーツ -->
+          <section class="ts ts--rec">
+            <div class="ts-head">
+              <h2>おすすめスイーツ<small>スイーツソムリエが厳選</small></h2>
+              <a class="ts-more" th:href="@{/product}" href="#">おすすめをすべて見る<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></a>
+            </div>
+            <div class="ts-list">
+              <article class="tc tc--rec" th:each="p : ${recommended}">
+                <a class="tc-img" th:href="@{/product/{id}(id=${p.productId})}" href="#">
+                  <img th:if="${p.imageUrl != null}" th:src="@{${p.imageUrl}}" th:alt="${p.name}" loading="lazy">
+                </a>
+                <div class="tc-bd">
+                  <div class="tc-meta"><span class="pin"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><th:block th:text="${p.prefectureName}">北海道</th:block></span></div>
+                  <a class="tc-name" th:href="@{/product/{id}(id=${p.productId})}" href="#" th:text="${p.name}">商品名</a>
+                </div>
+                <div class="tc-price-r">
+                  <p class="pc-price"><small>税込・送料込</small><th:block th:text="|${#numbers.formatInteger(p.price, 1, 'COMMA')}円|">0円</th:block></p>
+                </div>
+              </article>
+              <p class="ts-empty" th:if="${#lists.isEmpty(recommended)}">現在、おすすめの商品はありません。</p>
+            </div>
+          </section>
+
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer th:replace="~{fragments/shop :: footer}"></footer>
+</body>
+</html>

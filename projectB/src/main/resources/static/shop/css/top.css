@@ -1,0 +1,120 @@
+/* =====================================================================
+   トップページ
+   ===================================================================== */
+main { padding-bottom: 0; }
+
+/* ---------- サイトの紹介 ---------- */
+.concept { background: linear-gradient(115deg, #FDEEBA 0%, #FFF4E4 55%, var(--base) 100%); border-bottom: 1px solid var(--line); }
+.concept-in { display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center; padding-top: 44px; padding-bottom: 48px; }
+.concept-kicker {
+  display: inline-block; margin: 0 0 14px; padding: 2px 14px;
+  border: 2px solid var(--main); border-radius: 999px; background: #fff;
+  color: var(--main-deep); font-size: 13px; font-weight: 700;
+}
+.concept h1 { color: var(--ink); font-size: 46px; font-weight: 900; line-height: 1.25; letter-spacing: .03em; }
+.concept-lead { max-width: 36em; margin: 16px 0 20px; color: #5a2e12; font-size: 16px; }
+.concept-points { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 24px; padding: 0; list-style: none; }
+.concept-points li {
+  display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center;
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: #fff;
+}
+.concept-points svg { grid-row: span 2; color: var(--main-deep); }
+.concept-points b { font-size: 14px; font-weight: 900; line-height: 1.35; }
+.concept-points span { color: var(--ink-2); font-size: 12px; line-height: 1.4; }
+.concept-acts { display: flex; flex-wrap: wrap; gap: 12px; }
+.concept-img { position: relative; min-height: 380px; border-radius: 24px; overflow: hidden; background: var(--muted-bg); }
+.concept-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------- 2段目：左＝日本地図／右＝ランキング・新着・おすすめ ---------- */
+.top-main { padding: 64px 0 80px; }
+.top-main-in { display: grid; grid-template-columns: minmax(0, 65fr) minmax(0, 35fr); gap: 32px; align-items: stretch; }
+
+.map-card--top { display: flex; flex-direction: column; padding: 36px 32px 28px; overflow: hidden; scroll-margin-top: 16px; }
+.map-card--top .map-copy { margin: 0 0 4px; }
+.map-card--top .map-copy h2 { margin-bottom: 12px; font-size: 28px; }
+.map-card--top .map-copy p:not(.eyebrow) { font-size: 14px; line-height: 1.8; }
+.map-card--top .jpmap { width: 122%; margin: auto 0 auto -15%; }
+.map-card--top .jpmap .jp-lbl { padding: 7px 14px 7px 11px; gap: 8px; }
+.map-card--top .jpmap .jp-lbl b { font-size: 14px; }
+.map-card--top .jpmap .jp-lbl span { font-size: 11px; }
+
+.top-side { display: flex; flex-direction: column; gap: 28px; }
+.ts-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.ts-head h2 { margin: 0; color: var(--ink); font-size: 18px; font-weight: 900; line-height: 1.3; letter-spacing: .04em; }
+.ts-head h2 small { display: block; margin-top: 2px; color: var(--main-deep); font-size: 10px; font-weight: 700; letter-spacing: .22em; }
+.ts-more {
+  display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0; white-space: nowrap;
+  padding: 4px 10px 4px 12px; border: 1px solid var(--ink); border-radius: 999px;
+  color: var(--ink); font-size: 12px; font-weight: 700; transition: background .2s, color .2s;
+}
+.ts-more:hover { background: var(--ink); color: #fff; }
+.ts-list { display: flex; flex-direction: column; gap: 10px; }
+.ts-empty { padding: 14px; border: 1px dashed var(--line); border-radius: 14px; color: var(--ink-2); font-size: 13px; text-align: center; }
+
+/* ---------- 横長の商品カード ---------- */
+.tc {
+  display: grid; grid-template-columns: var(--img) minmax(0, 1fr); gap: 12px; align-items: stretch;
+  padding: var(--pad); border: 1px solid var(--line); border-radius: 14px; background: var(--surface);
+  transition: transform .15s;
+}
+.tc:hover { transform: translateY(-2px); }
+.tc-img { position: relative; display: block; align-self: center; width: var(--img); height: var(--img); border-radius: 10px; overflow: hidden; background: var(--muted-bg); }
+.tc-img img { width: 100%; height: 100%; object-fit: cover; }
+.tc-bd { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tc-meta { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.pin { display: inline-flex; align-items: center; gap: 4px; color: var(--main-deep); font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pin svg { width: 12px; height: 12px; }
+.tc-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--ink); font-size: 13px; font-weight: 900; line-height: 1.4; }
+.tc-name:hover { color: var(--main-deep); }
+.tc-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; margin-top: auto; }
+.pc-price { margin: 0 0 0 auto; color: var(--main-deep); font-size: 15px; font-weight: 900; line-height: 1.2; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pc-price small { margin-right: 3px; color: var(--ink-2); font-size: 10px; font-weight: 700; }
+
+/* 人気投票ランキング：いちばん目立たせる */
+.tc--rank { --img: 78px; --pad: 10px; border-color: #EED9BC; box-shadow: 0 2px 0 rgba(63, 22, 3, .04), 0 8px 22px rgba(63, 22, 3, .08); }
+.tc--rank .tc-name { font-size: 13.5px; }
+.tc--rank .pc-price { font-size: 16px; }
+.tc-rank {
+  position: absolute; top: 5px; left: 5px; display: grid; place-items: center;
+  width: 24px; height: 24px; border-radius: 50%; background: #fff; color: var(--ink);
+  font-size: 12px; font-weight: 900; box-shadow: 0 2px 6px rgba(63, 22, 3, .18);
+}
+.tc-rank.r1 { background: var(--accent); }
+.tc-rank.r2 { background: #DFE3E8; }
+.tc-rank.r3 { background: #F0C29A; }
+.tc-votes { color: var(--ink-2); font-size: 11px; font-weight: 700; white-space: nowrap; }
+
+/* 新着 */
+.tc--new { --img: 64px; --pad: 9px; }
+.tc-new { flex-shrink: 0; padding: 1px 7px; border-radius: 999px; background: #E0517C; color: #fff; font-size: 9.5px; font-weight: 900; line-height: 1.5; letter-spacing: .08em; }
+
+/* おすすめ：いちばんコンパクト（価格は右下） */
+.tc--rec { --img: 54px; --pad: 8px; grid-template-columns: var(--img) minmax(0, 1fr) auto; background: #FFFDF9; }
+.tc--rec .tc-bd { justify-content: center; }
+.tc--rec .tc-name { font-size: 12.5px; }
+.tc-price-r { display: flex; align-items: flex-end; padding: 0 4px 2px 0; }
+.tc--rec .pc-price { font-size: 14px; }
+
+/* ---------- 画面幅に合わせた調整 ---------- */
+@media (max-width: 1100px) {
+  .top-main-in { grid-template-columns: minmax(0, 60fr) minmax(0, 40fr); gap: 24px; }
+}
+@media (max-width: 960px) {
+  .concept-in { grid-template-columns: 1fr; gap: 24px; padding-top: 28px; padding-bottom: 32px; }
+  .concept h1 { font-size: 36px; }
+  .concept-img { min-height: 240px; }
+  .top-main { padding: 44px 0 56px; }
+  .top-main-in { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .map-card--top { padding: 28px 20px 20px; }
+}
+@media (max-width: 640px) {
+  .concept h1 { font-size: 30px; }
+  .concept-lead { font-size: 14px; }
+  .concept-points { grid-template-columns: 1fr; }
+  .top-main { padding: 32px 0 44px; }
+  .map-card--top { padding: 22px 12px 14px; }
+  .map-card--top .map-copy h2 { font-size: 22px; }
+  .map-card--top .jpmap .jp-lbl { padding: 3px 8px 3px 6px; gap: 4px; }
+  .map-card--top .jpmap .jp-lbl b { font-size: 11px; }
+  .map-card--top .jpmap .jp-lbl span { display: none; }
+}
