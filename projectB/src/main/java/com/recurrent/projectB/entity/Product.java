@@ -60,7 +60,7 @@ public class Product {
 
     // 販売ステータス（初期値：販売中）
     @Column(name = "sales_status", nullable = false, length = 20)
-    private String salesStatus = "販売中";
+    private String saleStatus = "販売中";
 
     // 登録日
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -123,8 +123,8 @@ public class Product {
         updatedAt = now;
 
         // 販売ステータスの初期値を設定
-        if (salesStatus == null) {
-            salesStatus = "販売中";
+        if (saleStatus == null) {
+            saleStatus = "販売中";
         }
 
         // アレルギー確認状況の初期値を設定
