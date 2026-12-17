@@ -10,7 +10,7 @@
     </head>
     <body>
       <div class="adm">
-        <aside class="adm-side">（サイドバー）</aside>
+        <aside th:replace="~{fragments/admin-sidebar :: sidebar('products')}"></aside>
         <div class="adm-main">
           <div th:replace="~{fragments/admin :: topbar('商品管理')}"></div>
           <div class="adm-body">
@@ -34,6 +34,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
   <link rel="stylesheet" th:href="@{/common/css/common.css}" href="../../static/common/css/common.css">
   <link rel="stylesheet" th:href="@{/admin/css/layout.css}" href="../../static/admin/css/layout.css">
+	<link rel="stylesheet" th:href="@{/admin/css/admin-sidebar.css}" href="../../static/admin/css/admin-sidebar.css">
 </th:block>
 
 <!-- ===== 上部バー（画面名・ログイン中の管理者・ログアウト） ===== -->
@@ -46,5 +47,6 @@
     </form>
   </div>
 </div>
+
 
 </html>

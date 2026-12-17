@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+
+<!--
+  管理画面共通サイドバー（D担当）
+
+  使い方（各画面のHTML）
+    <aside th:replace="~{fragments/admin-sidebar :: sidebar('orders')}"></aside>
+
+  activeMenu に指定する値
+    dashboard  … ダッシュボード
+    products   … 商品管理
+    users      … 会員一覧
+    orders     … 注文管理
+    inquiries  … お問い合わせ管理
+    register   … 管理者登録
+
+  Controller から Model に入れる値
+    inquiryCount … 未対応お問い合わせ件数
+-->
+
+<!-- ===== 管理画面サイドバー ===== -->
+<aside th:fragment="sidebar(activeMenu)" class="adm-side">
+
+  <!-- ロゴ -->
+  <div class="adm-side-logo">
+    <div>47 SWEETS 管理画面</div>
+    <span>ADMIN</span>
+  </div>
+
+  <!-- メニュー -->
+  <nav class="adm-side-menu" aria-label="管理メニュー">
+
+    <!-- ダッシュボード -->
+    <a th:href="@{/admin}"
+       th:classappend="${activeMenu == 'dashboard'} ? 'active' : ''">
+      ダッシュボード
+    </a>
+
+    <!-- 商品管理 -->
+    <a th:href="@{/admin/products}"
+       th:classappend="${activeMenu == 'products'} ? 'active' : ''">
+      商品管理
+    </a>
+
+    <!-- 会員一覧 -->
+    <a th:href="@{/admin/users}"
+       th:classappend="${activeMenu == 'users'} ? 'active' : ''">
+      会員一覧
+    </a>
+
+    <!-- 注文管理 -->
+    <a th:href="@{/admin/orders}"
+       th:classappend="${activeMenu == 'orders'} ? 'active' : ''">
+      注文管理
+    </a>
+
+    <!-- お問い合わせ管理 -->
+    <a th:href="@{/admin/inquiries}"
+       th:classappend="${activeMenu == 'inquiries'} ? 'active' : ''">
+      お問い合わせ管理
+
+      <span class="adm-side-badge"
+            th:if="${inquiryCount != null and inquiryCount > 0}"
+            th:text="${inquiryCount}">
+        3
+      </span>
+    </a>
+
+    <!-- 管理者登録 -->
+    <a th:href="@{/admin/register}"
+       th:classappend="${activeMenu == 'register'} ? 'active' : ''">
+      管理者登録
+    </a>
+
+    <!-- ショップを表示 -->
+    <a th:href="@{/}" target="_blank" rel="noopener">
+      ショップを表示 ↗
+    </a>
+
+  </nav>
+
+</aside>
+
+</html>
