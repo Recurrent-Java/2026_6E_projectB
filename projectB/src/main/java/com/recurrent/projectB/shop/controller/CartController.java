@@ -56,4 +56,51 @@ public class CartController {
 
         return "shop/cart";
     }
+
+    // カート内の商品数量を変更する
+    @PostMapping("/update")
+    public String updateQuantity(@RequestParam Integer cartId,
+            @RequestParam Integer quantity,
+            RedirectAttributes redirectAttributes) {
+
+        // 仮の会員ID（ログイン連携後に変更）
+        Integer userId = 1;
+
+        try {
+            cartService.updateQuantity(userId, cartId, quantity);
+
+            redirectAttributes.addFlashAttribute(
+                    "successMessage", "数量を変更しました。");
+
+        } catch (IllegalArgumentException | IllegalStateException e) {
+
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage", e.getMessage());
+        }
+
+        return "redirect:/cart";
+    }
+
+    // カート内の商品を削除する
+    @PostMapping("/delete")
+    public String deleteCart(@RequestParam Integer cartId,
+            RedirectAttributes redirectAttributes) {
+
+        // 仮の会員ID（ログイン連携後に変更）
+        Integer userId = 1;
+
+        try {
+            cartService.deleteCart(userId, cartId);
+
+            redirectAttributes.addFlashAttribute(
+                    "successMessage", "商品を削除しました。");
+
+        } catch (IllegalArgumentException | IllegalStateException e) {
+
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage", e.getMessage());
+        }
+
+        return "redirect:/cart";
+    }
 }

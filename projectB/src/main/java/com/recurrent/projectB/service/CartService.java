@@ -51,7 +51,7 @@ public class CartService {
                         "商品が見つかりません。"));
 
         // 販売ステータスチェック
-        if (!"販売中".equals(product.getSaleStatus())) {
+        if (!"販売中".equals(product.getSalesStatus())) {
             throw new IllegalStateException(
                     "現在、この商品は購入できません。");
         }
@@ -87,5 +87,43 @@ public class CartService {
     public List<Cart> getCartList(Integer userId) {
 
         return cartRepository.findByUserUserId(userId);
+    }
+
+    // カート内の商品数量を変更する
+    @Transactional
+    public void updateQuantity(Integer userId, Integer cartId,
+            Integer quantity) {
+
+        // 数量チェック
+        if (quantity == null || quantity <= 0) {
+            throw new IllegalArgumentException(
+                    "数量は1以上を指定してください。");
+        }
+
+        // ログイン会員本人のカート情報を取得
+        Cart cart = cartRepository
+                .findByCartIdAndUserUserId(cartId, userId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "カート情報が見つかりません。"));
+
+        // 数量を変更
+        cart.setQuantity(quantity);
+
+        // 保存
+        cartRepository.save(cart);
+    }
+
+    // カート内の商品を削除する
+    @Transactional
+    public void deleteCart(Integer userId, Integer cartId) {
+
+        // ログイン会員本人のカート情報を取得
+        Cart cart = cartRepository
+                .findByCartIdAndUserUserId(cartId, userId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "カート情報が見つかりません。"));
+
+        // カート内の商品を削除
+        cartRepository.delete(cart);
     }
 }
