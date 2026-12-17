@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/shop :: head}"></th:block>
+  <link rel="stylesheet" th:href="@{/shop/css/map.css}" href="../../../static/shop/css/map.css">
+  <link rel="stylesheet" th:href="@{/shop/css/area.css}" href="../../../static/shop/css/area.css">
+  <title th:text="|${region.name}地方のスイーツ｜47 SWEETS MARKET|">地方のスイーツ｜47 SWEETS MARKET</title>
+</head>
+<body>
+  <div th:replace="~{fragments/shop :: header('area')}"></div>
+
+  <main>
+    <div class="wrap">
+      <nav th:replace="~{fragments/shop :: crumb2('地域からスイーツを探す', '/#top-map', |${region.name}地方|)}"></nav>
+
+      <div class="area-layout">
+        <!-- 左：都道府県を選ぶ -->
+        <section class="area-main" aria-labelledby="area-ttl">
+          <div class="area-head">
+            <div>
+              <p class="eyebrow">AREA</p>
+              <h1 id="area-ttl">
+                <i class="rg-dot" th:classappend="|rg-${region.regionId - 1}|" aria-hidden="true"></i>
+                <th:block th:text="|${region.name}地方のスイーツ|">地方のスイーツ</th:block>
+              </h1>
+              <p class="area-lead">都道府県を選ぶと、その都道府県のスイーツ一覧が見られます。</p>
+            </div>
+            <span class="area-count" th:text="|${region.productCount}商品|">0商品</span>
+          </div>
+
+          <ul class="pref-grid">
+            <li th:each="pf : ${prefectures}">
+              <a class="pref-card" th:classappend="${pf.productCount == 0} ? 'is-empty'"
+                 th:href="@{/product/prefecture/{id}(id=${pf.prefectureId})}" href="#">
+                <b th:text="${pf.name}">都道府県</b>
+                <span th:text="${pf.productCount > 0} ? |${pf.productCount}商品| : '準備中'">0商品</span>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+              </a>
+            </li>
+          </ul>
+        </section>
+
+        <!-- 右：ほかの地方を選ぶ -->
+        <aside class="area-side" aria-labelledby="area-other-ttl">
+          <h2 id="area-other-ttl">ほかの地方から探す</h2>
+          <div class="map-card map-card--mini">
+            <div th:replace="~{fragments/japan-map :: map(${region.regionId})}"></div>
+          </div>
+          <ul class="rg-legend">
+            <li th:each="r : ${regions}">
+              <a th:href="@{/area/{id}(id=${r.regionId})}" href="#"
+                 th:classappend="${r.regionId == region.regionId} ? 'on'"
+                 th:attrappend="aria-current=${r.regionId == region.regionId} ? 'true'">
+                <i class="rg-dot" th:classappend="|rg-${r.regionId - 1}|" aria-hidden="true"></i>
+                <b th:text="|${r.name}地方|">地方</b>
+                <small th:text="|${r.productCount}商品|">0商品</small>
+                <em th:if="${r.regionId == region.regionId}">表示中</em>
+              </a>
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer th:replace="~{fragments/shop :: footer}"></footer>
+</body>
+</html>

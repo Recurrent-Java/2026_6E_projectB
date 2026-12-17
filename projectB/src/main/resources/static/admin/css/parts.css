@@ -1,0 +1,77 @@
+/* =====================================================================
+   管理画面 共通パーツ（検索バー・一覧表・ステータス・入力フォーム・件数カード・確認ダイアログ）
+   fragments/admin.html の head で全画面に読み込まれる
+   ===================================================================== */
+
+/* ---------- 検索・絞り込みのバー ----------
+   <form class="toolbar">
+     <input class="input" ...> <select class="select" ...> <button class="btn btn-main btn-sm">検索</button>
+     <span class="grow"></span>
+     <a class="btn btn-line btn-sm">新規登録</a>
+   </form>
+   ------------------------------------------------------------- */
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 16px; }
+.toolbar .grow { flex: 1; }
+.toolbar .input, .toolbar .select { width: auto; min-width: 180px; padding: 7px 12px; }
+
+/* ---------- 一覧表 ----------
+   <div class="tbl-wrap"><table class="tbl"> ... </table></div>
+   金額・数量のセルは class="num" で右そろえ
+   ------------------------------------------------------------- */
+.tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
+table.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.tbl th, table.tbl td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+table.tbl th { position: sticky; top: 0; background: var(--muted-bg); font-weight: 700; }
+table.tbl tr:last-child td { border-bottom: 0; }
+table.tbl tbody tr:hover td { background: #FFFBF6; }
+table.tbl td.num, table.tbl th.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.tbl td.wrap { white-space: normal; min-width: 200px; }
+table.tbl img { width: 54px; height: 40px; border-radius: 6px; object-fit: cover; }
+table.tbl .linkish { color: var(--main-deep); font-weight: 700; text-decoration: underline; }
+/* 削除済み・退会済みの行 */
+table.tbl tr.row-del td { background: #FAF7F3; color: #9A8A7D; }
+table.tbl tr.row-del img { filter: grayscale(1); opacity: .6; }
+.tbl-count { margin-bottom: 8px; color: var(--ink-2); font-size: 13px; font-weight: 700; }
+
+/* ---------- ステータス ----------
+   st-0：未対応・注文受付　st-1：対応中・発送準備中　st-2：対応済み・発送済み・販売中　st-3：キャンセル・販売停止・退会済み
+   ------------------------------------------------------------- */
+.st { display: inline-block; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.st-0 { background: #FFE1CF; color: #8A2C00; }
+.st-1 { background: #FFF1B8; color: #6B4E00; }
+.st-2 { background: #D6ECC9; color: #21592F; }
+.st-3 { background: #EBE6E1; color: #6B5A4E; }
+
+/* ---------- 入力フォーム（2列） ----------
+   <div class="form-grid">
+     <div class="field">…</div> <div class="field">…</div>
+     <div class="field full">…</div>   ← 横いっぱい
+   </div>
+   ------------------------------------------------------------- */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; align-items: start; }
+.form-grid .full { grid-column: 1 / -1; }
+.form-acts { display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+
+/* ---------- 詳細の表示（項目名と値） ---------- */
+table.spec { width: 100%; border-collapse: collapse; background: var(--surface); }
+table.spec th, table.spec td { padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 14px; text-align: left; vertical-align: top; }
+table.spec th { width: 170px; background: var(--muted-bg); font-weight: 700; }
+
+/* ---------- 件数カード ---------- */
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+.kpi { display: block; padding: 16px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
+.kpi span { color: var(--ink-2); font-size: 12px; font-weight: 700; }
+.kpi b { display: block; font-size: 26px; font-weight: 900; font-variant-numeric: tabular-nums; }
+
+/* ---------- 確認ダイアログ（削除・再認証など） ----------
+   <div class="modal-bg" hidden><div class="modal"> … <div class="acts">ボタン</div></div></div>
+   ------------------------------------------------------------- */
+.modal-bg { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(30, 12, 2, .5); }
+.modal-bg[hidden] { display: none; }
+.modal { width: 100%; max-width: 420px; padding: 24px; border-radius: var(--r-lg); background: var(--surface); text-align: center; }
+.modal p { font-weight: 700; }
+.modal .field { text-align: left; }
+.modal .acts { display: flex; justify-content: center; gap: 10px; margin-top: 16px; }
+
+/* ---------- 0件 ---------- */
+.empty { padding: 40px 16px; color: var(--ink-2); text-align: center; }
