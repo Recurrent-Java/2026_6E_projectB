@@ -139,7 +139,16 @@ public class InquiryController {
 
         User user = inquiryService.getActiveUser(userId);
 
-        // 氏名・メールアドレスを画面に渡す
+        // 共通ヘッダー用
+        if (!model.containsAttribute("loginName")) {
+            model.addAttribute("loginName", user.getName());
+        }
+
+        if (!model.containsAttribute("ticketCount")) {
+            model.addAttribute("ticketCount", user.getVotingTickets());
+        }
+
+        // お問い合わせ画面用
         model.addAttribute("memberName", user.getName());
         model.addAttribute("memberEmail", user.getEmail());
 
