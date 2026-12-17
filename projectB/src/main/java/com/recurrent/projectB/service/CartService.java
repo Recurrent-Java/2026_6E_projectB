@@ -1,5 +1,6 @@
 package com.recurrent.projectB.service;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
@@ -79,5 +80,12 @@ public class CartService {
 
         // カート情報保存
         cartRepository.save(cart);
+    }
+
+    // カート一覧取得
+    @Transactional(readOnly = true)
+    public List<Cart> getCartList(Integer userId) {
+
+        return cartRepository.findByUserUserId(userId);
     }
 }
