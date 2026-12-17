@@ -5,6 +5,8 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.recurrent.projectB.entity.Product;
+import com.recurrent.projectB.entity.ProductAllergen;
+import com.recurrent.projectB.repository.ProductAllergenRepository;
 import com.recurrent.projectB.repository.ProductRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -16,12 +18,17 @@ public class ProductService {
     // 商品RepositoryのDI
     private final ProductRepository productRepository;
 
+    // 商品アレルギーRepositoryのDI
+    private final ProductAllergenRepository productAllergenRepository;
+
+
     // 販売中の商品一覧を取得
     public List<Product> findAllProducts() {
 
         return productRepository.findBySalesStatus("販売中");
 
     }
+
 
     // 地方IDから販売中の商品一覧を取得
     public List<Product> findProductsByRegionId(Integer regionId) {
@@ -32,6 +39,7 @@ public class ProductService {
 
     }
 
+
     // 都道府県IDから販売中の商品一覧を取得
     public List<Product> findProductsByPrefectureId(Integer prefectureId) {
 
@@ -41,6 +49,7 @@ public class ProductService {
 
     }
 
+
     // カテゴリIDから販売中の商品一覧を取得
     public List<Product> findProductsByCategoryId(Integer categoryId) {
 
@@ -49,6 +58,7 @@ public class ProductService {
                         categoryId, "販売中");
 
     }
+
 
     // キーワードから販売中の商品を検索
     public List<Product> searchProducts(String keyword) {
@@ -65,6 +75,7 @@ public class ProductService {
 
     }
 
+
     // 販売中のおすすめ商品一覧を取得
     public List<Product> findRecommendedProducts() {
 
@@ -72,6 +83,7 @@ public class ProductService {
                 .findByIsRecommendedTrueAndSalesStatus("販売中");
 
     }
+
 
     // 販売中の新着商品を3件取得
     public List<Product> findNewProducts() {
@@ -82,6 +94,7 @@ public class ProductService {
 
     }
 
+
     // 商品IDから販売中の商品詳細を取得
     public Product findProductById(Integer productId) {
 
@@ -90,6 +103,7 @@ public class ProductService {
                 .orElse(null);
 
     }
+
 
     // 指定したアレルギー品目を含まない商品を取得
     public List<Product> findProductsExcludingAllergens(
@@ -106,6 +120,15 @@ public class ProductService {
         // 指定されたアレルギー品目を除外して検索
         return productRepository
                 .findProductsExcludingAllergens(allergenIds);
+
+    }
+
+
+    // 商品IDからアレルギー情報を取得
+    public List<ProductAllergen> findProductAllergens(Integer productId) {
+
+        return productAllergenRepository
+                .findByProduct_ProductId(productId);
 
     }
 
