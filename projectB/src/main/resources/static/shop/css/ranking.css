@@ -203,3 +203,72 @@
   .ranking-name { font-size: 14px; }
   .ranking-price strong { font-size: 16px; }
 }
+
+/* =====================================================================
+   マイページ 投票券（D担当）
+   ===================================================================== */
+
+/* ---------- 投票券画面 ---------- */
+.ticket-content {
+  padding: 24px; min-width: 0;
+}
+
+.ticket-content h1 {
+  margin-bottom: 14px;
+  font-size: 22px; font-weight: 900;
+  color: var(--ink);
+}
+
+
+/* ---------- 投票券残枚数 ---------- */
+.ticket-balance {
+  padding: 20px 24px;
+  background: linear-gradient(120deg, var(--accent), #FFE27A);
+  color: #3F1603;
+  border-radius: var(--r-lg);
+}
+
+.ticket-balance p {
+  margin: 0; font-size: 16px;
+}
+
+.ticket-count {
+  display: flex; align-items: baseline;
+  gap: 8px; margin-top: 4px;
+}
+
+.ticket-count strong {
+  font-size: 44px; font-weight: 900;
+  line-height: 1;
+}
+
+.ticket-count span { font-size: 16px; }
+
+
+/* ---------- 投票券の説明 ---------- */
+.ticket-description {
+  margin: 16px 0 14px; padding-left: 40px;
+  font-size: 14px; color: var(--ink-2);
+  line-height: 1.8;
+}
+
+.ticket-description p { margin: 0; }
+
+
+/* ---------- ランキングへのリンク ---------- */
+.ticket-link {
+  padding: 12px 28px;
+  font-size: 16px; font-weight: 700;
+}
+
+
+/* ---------- スマートフォン対応 ---------- */
+@media (max-width: 760px) {
+  .ticket-content { padding: 18px; }
+  .ticket-balance { padding: 18px; }
+  .ticket-description { padding-left: 0; }
+
+  .ticket-link {
+    width: 100%; justify-content: center;
+  }
+}
