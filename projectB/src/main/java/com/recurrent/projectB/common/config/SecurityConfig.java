@@ -42,7 +42,7 @@ public class SecurityConfig {
             .securityMatcher("/admin/**")
             .authenticationManager(authenticationManager(adminUds, encoder))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/admin/login").permitAll()
+                .requestMatchers("/admin/login", "/admin/css/**").permitAll()
                 .anyRequest().hasRole("ADMIN"))
             .formLogin(form -> form
                 .loginPage("/admin/login")
