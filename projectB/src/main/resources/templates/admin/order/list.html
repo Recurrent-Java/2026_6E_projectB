@@ -2,257 +2,294 @@
 <html lang="ja" xmlns:th="http://www.thymeleaf.org">
 
 <head>
-  <meta charset="UTF-8">
+	<meta charset="UTF-8">
 
-  <!-- 共通head -->
-  <th:block th:replace="~{fragments/admin :: head}">
-    <link rel="stylesheet" href="../../../static/common/css/common.css">
-    <link rel="stylesheet" href="../../../static/admin/css/layout.css">
-    <link rel="stylesheet" href="../../../static/admin/css/sidebar.css">
-  </th:block>
+	<!-- 共通head -->
+	<th:block th:replace="~{fragments/admin :: head}">
+		<link rel="stylesheet" href="../../../static/common/css/common.css">
+		<link rel="stylesheet" href="../../../static/admin/css/layout.css">
+		<link rel="stylesheet" href="../../../static/admin/css/sidebar.css">
+	</th:block>
 
-  <title>注文管理｜47 SWEETS 管理画面</title>
+	<title>注文管理｜47 SWEETS 管理画面</title>
 
-  <link rel="stylesheet" th:href="@{/admin/css/order.css}"
-        href="../../../static/admin/css/order.css">
+	<link rel="stylesheet" th:href="@{/admin/css/order.css}" href="../../../static/admin/css/order.css">
 </head>
 
 <body>
 
-  <div class="adm">
+	<div class="adm">
 
-    <!-- サイドバー -->
-    <aside th:replace="~{fragments/admin-sidebar :: sidebar('orders')}"
-           class="adm-side">
+		<!-- サイドバー -->
+		<aside th:replace="~{fragments/admin-sidebar :: sidebar('orders')}" class="adm-side">
 
-      <!-- ブラウザ表示確認用 -->
-      <div class="adm-side-logo">
-        <div>47 SWEETS 管理画面</div>
-        <span>ADMIN</span>
-      </div>
+			<!-- ブラウザ表示確認用 -->
+			<div class="adm-side-logo">
+				<div>47 SWEETS 管理画面</div>
+				<span>ADMIN</span>
+			</div>
 
-      <nav class="adm-side-menu">
-        <a>ダッシュボード</a>
-        <a>商品管理</a>
-        <a>会員一覧</a>
-        <a class="active">注文管理</a>
-        <a>お問い合わせ管理
-          <span class="adm-side-badge">3</span>
-        </a>
-        <a>管理者登録</a>
-        <a>ショップを表示 ↗</a>
-      </nav>
+			<nav class="adm-side-menu">
+				<a>ダッシュボード</a>
+				<a>商品管理</a>
+				<a>会員一覧</a>
+				<a class="active">注文管理</a>
+				<a>お問い合わせ管理
+					<span class="adm-side-badge">3</span>
+				</a>
+				<a>管理者登録</a>
+				<a>ショップを表示 ↗</a>
+			</nav>
 
-    </aside>
+		</aside>
 
-    <!-- メイン画面 -->
-    <div class="adm-main">
+		<!-- メイン画面 -->
+		<div class="adm-main">
 
-      <!-- 上部バー -->
-      <div th:replace="~{fragments/admin :: topbar('注文管理')}"
-           class="adm-top">
+			<!-- 上部バー -->
+			<div th:replace="~{fragments/admin :: topbar('注文管理')}" class="adm-top">
 
-        <b class="adm-ttl">注文管理</b>
+				<b class="adm-ttl">注文管理</b>
 
-        <div class="adm-who">
-          <span>ログイン中：<b>admin</b></span>
-          <button type="button" class="btn btn-line btn-sm">
-            ログアウト
-          </button>
-        </div>
+				<div class="adm-who">
+					<span>ログイン中：<b>admin</b></span>
+					<button type="button" class="btn btn-line btn-sm">
+						ログアウト
+					</button>
+				</div>
 
-      </div>
+			</div>
 
-      <!-- 注文管理 -->
-      <main class="adm-body">
+			<!-- 注文管理 -->
+			<main class="adm-body">
 
-        <h1>注文管理</h1>
+				<h1>注文管理</h1>
 
-        <!-- 注文状況別の絞り込み -->
-        <div class="order-filter">
+				<!-- 注文状況の更新結果 -->
+				<p th:if="${successMessage}" th:text="${successMessage}" class="order-success" role="status">
+				</p>
 
-          <div class="order-tabs" role="group" aria-label="注文状況">
+				<p th:if="${errorMessage}" th:text="${errorMessage}" class="order-error" role="alert">
+				</p>
 
-            <button type="button" class="active" data-status="">
-              すべて
-            </button>
+				<!-- 注文状況別の絞り込み -->
+				<div class="order-filter">
 
-            <button type="button" data-status="注文受付">
-              注文受付（<span>0</span>）
-            </button>
+					<div class="order-tabs" role="group" aria-label="注文状況">
 
-            <button type="button" data-status="発送準備中">
-              発送準備中（<span>0</span>）
-            </button>
-
-            <button type="button" data-status="発送済み">
-              発送済み（<span>0</span>）
-            </button>
-
-						<button type="button" data-status="キャンセル">
-						  キャンセル済み（<span>0</span>）
+						<button type="button" class="active" data-status="">
+							すべて
 						</button>
 
-          </div>
+						<button type="button" data-status="注文受付">
+							注文受付（<span>0</span>）
+						</button>
 
-          <span class="order-limit">最新100件を表示</span>
+						<button type="button" data-status="発送準備中">
+							発送準備中（<span>0</span>）
+						</button>
 
-        </div>
+						<button type="button" data-status="発送済み">
+							発送済み（<span>0</span>）
+						</button>
 
-        <!-- 注文一覧 -->
-        <div class="order-table-wrap">
+						<button type="button" data-status="キャンセル">
+							キャンセル済み（<span>0</span>）
+						</button>
 
-          <table class="order-table">
+					</div>
 
-            <thead>
-              <tr>
-                <th>注文番号</th>
-                <th>注文日時</th>
-                <th>会員</th>
-                <th>商品</th>
-                <th class="order-price">合計</th>
-                <th>お届け先</th>
-                <th>状況</th>
-              </tr>
-            </thead>
+					<span class="order-limit">最新100件を表示</span>
+
+				</div>
+
+				<!-- 注文一覧 -->
+				<div class="order-table-wrap">
+
+					<table class="order-table">
+
+						<thead>
+							<tr>
+								<th>注文番号</th>
+								<th>注文日時</th>
+								<th>会員</th>
+								<th>商品</th>
+								<th class="order-price">合計</th>
+								<th>お届け先</th>
+								<th>状況</th>
+							</tr>
+						</thead>
 
 						<tbody id="orderList">
 
-						  <!-- 注文一覧 -->
-						  <tr th:each="order : ${orders}">
+							<!-- 注文一覧 -->
+							<tr th:each="order : ${orders}">
 
-						    <!-- 注文番号 -->
-						    <td th:text="${order.orderId}"></td>
+								<!-- 注文番号 -->
+								<td th:text="${order.orderId}"></td>
 
-						    <!-- 注文日時 -->
-						    <td th:text="${#temporals.format(
+								<!-- 注文日時 -->
+								<td th:text="${#temporals.format(
 						        order.orderedAt, 'yyyy/MM/dd HH:mm')}"></td>
 
-						    <!-- 会員名 -->
-						    <td th:text="${order.memberName}"></td>
+								<!-- 会員名 -->
+								<td th:text="${order.memberName}"></td>
 
-						    <!-- 商品名・数量 -->
-						    <td class="order-products">
-						      <div th:each="product : ${order.products}"
-						           th:text="${product}">
-						      </div>
-						    </td>
+								<!-- 商品名・数量 -->
+								<td class="order-products">
+									<div th:each="product : ${order.products}" th:text="${product}">
+									</div>
+								</td>
 
-						    <!-- 合計金額 -->
-						    <td class="order-price"
-						        th:text="${'¥' + #numbers.formatInteger(
+								<!-- 合計金額 -->
+								<td class="order-price" th:text="${'¥' + #numbers.formatInteger(
 						        order.totalAmount, 1, 'COMMA')}">
-						    </td>
+								</td>
 
-						    <!-- お届け先 -->
-						    <td th:text="${'〒' + order.shippingPostalCode
+								<!-- お届け先 -->
+								<td th:text="${'〒' + order.shippingPostalCode
 						        + ' ' + order.shippingAddress}">
-						    </td>
+								</td>
 
-						    <!-- 注文状況 -->
-						    <td>
-						      <select class="order-status"
-						              th:aria-label="${'注文' + order.orderId + 'の状況'}"
-						              disabled>
+								<!-- 注文状況 -->
+								<td>
+									<form th:action="@{/admin/order/status}" method="post">
 
-						        <option value="注文受付"
-						                th:selected="${order.shippingStatus == '注文受付'}">
-						          注文受付
-						        </option>
+										<!-- 注文番号 -->
+										<input type="hidden" name="orderId" th:value="${order.orderId}">
 
-						        <option value="発送準備中"
-						                th:selected="${order.shippingStatus == '発送準備中'}">
-						          発送準備中
-						        </option>
+										<!-- 注文状況の変更 -->
+										<select class="order-status" name="status" th:aria-label="${'注文' + order.orderId + 'の状況'}"
+											th:data-current="${order.shippingStatus}" th:disabled="${order.shippingStatus == '発送済み'
+								                    or order.shippingStatus == 'キャンセル'}">
 
-						        <option value="発送済み"
-						                th:selected="${order.shippingStatus == '発送済み'}">
-						          発送済み
-						        </option>
+											<option value="注文受付" th:if="${order.shippingStatus == '注文受付'}"
+												th:selected="${order.shippingStatus == '注文受付'}">
+												注文受付
+											</option>
 
-						        <option value="キャンセル"
-						                th:selected="${order.shippingStatus == 'キャンセル'}">
-						          キャンセル済み
-						        </option>
+											<option value="発送準備中" th:if="${order.shippingStatus == '注文受付'
+								                        or order.shippingStatus == '発送準備中'}" th:selected="${order.shippingStatus == '発送準備中'}">
+												発送準備中
+											</option>
 
-						      </select>
-						    </td>
+											<option value="発送済み" th:if="${order.shippingStatus == '発送準備中'
+								                        or order.shippingStatus == '発送済み'}" th:selected="${order.shippingStatus == '発送済み'}">
+												発送済み
+											</option>
 
-						  </tr>
+											<option value="キャンセル" th:if="${order.shippingStatus != '発送済み'}"
+												th:selected="${order.shippingStatus == 'キャンセル'}">
+												キャンセル済み
+											</option>
+
+										</select>
+									</form>
+								</td>
+
+							</tr>
 
 						</tbody>
 
-          </table>
+					</table>
 
-          <p id="orderEmpty" class="order-empty" hidden>
-            該当する注文はありません。
-          </p>
+					<p id="orderEmpty" class="order-empty" hidden>
+						該当する注文はありません。
+					</p>
 
-        </div>
+				</div>
 
-      </main>
+			</main>
 
-    </div>
+		</div>
 
-  </div>
+	</div>
 
-  <!-- 表示確認用：注文状況の絞り込み -->
-  <script>
-    const tabs = document.querySelectorAll('.order-tabs button');
-    const rows = document.querySelectorAll('#orderList tr');
+	<!-- 表示確認用：注文状況の絞り込み -->
+	<script>
+		const tabs = document.querySelectorAll('.order-tabs button');
+		const rows = document.querySelectorAll('#orderList tr');
 
-    let currentStatus = '';
+		let currentStatus = '';
 
-    function updateOrders() {
+		function updateOrders() {
 
-      let displayCount = 0;
+			let displayCount = 0;
 
-      // ステータス別の件数を表示
-      tabs.forEach(tab => {
+			// ステータス別の件数を表示
+			tabs.forEach(tab => {
 
-        const status = tab.dataset.status;
-        const count = tab.querySelector('span');
+				const status = tab.dataset.status;
+				const count = tab.querySelector('span');
 
-        tab.classList.toggle('active', status === currentStatus);
-        tab.setAttribute('aria-pressed', status === currentStatus);
+				tab.classList.toggle('active', status === currentStatus);
+				tab.setAttribute('aria-pressed', status === currentStatus);
 
-        if (count) {
-          count.textContent = Array.from(rows).filter(row =>
-            row.querySelector('.order-status').value === status
-          ).length;
-        }
-      });
+				if (count) {
+					count.textContent = Array.from(rows).filter(row =>
+						row.querySelector('.order-status').value === status
+					).length;
+				}
+			});
 
-      // 選択したステータスの注文を表示
-      rows.forEach(row => {
+			// 選択したステータスの注文を表示
+			rows.forEach(row => {
 
-        const status = row.querySelector('.order-status').value;
-        const match = currentStatus === '' || currentStatus === status;
+				const status = row.querySelector('.order-status').value;
+				const match = currentStatus === '' || currentStatus === status;
 
-        row.hidden = !match || displayCount >= 100;
+				row.hidden = !match || displayCount >= 100;
 
-        if (!row.hidden) displayCount++;
-      });
+				if (!row.hidden) displayCount++;
+			});
 
-      document.getElementById('orderEmpty').hidden = displayCount > 0;
-    }
+			document.getElementById('orderEmpty').hidden = displayCount > 0;
+		}
 
-    // 絞り込みタブのクリック
-    tabs.forEach(tab => {
-      tab.addEventListener('click', () => {
-        currentStatus = tab.dataset.status;
-        updateOrders();
-      });
-    });
+		// 絞り込みタブのクリック
+		tabs.forEach(tab => {
+			tab.addEventListener('click', () => {
+				currentStatus = tab.dataset.status;
+				updateOrders();
+			});
+		});
 
-    // 注文状況の変更
-    document.querySelectorAll('.order-status').forEach(select => {
-      select.addEventListener('change', updateOrders);
-    });
+		// 注文状況の変更
+		document.querySelectorAll('.order-status').forEach(select => {
 
-    // 初期表示
-    updateOrders();
-  </script>
+			select.addEventListener('change', () => {
+
+				const current = select.dataset.current;
+				const next = select.value;
+
+				let message = '注文状況を「' + next + '」に変更しますか？';
+
+				// 発送時の確認
+				if (next === '発送済み') {
+					message = '発送済みに変更しますか？\n'
+						+ '購入数量分の投票券が付与されます。\n'
+						+ '変更後は元に戻せません。';
+				}
+
+				// キャンセル時の確認
+				if (next === 'キャンセル') {
+					message = 'この注文をキャンセルしますか？\n'
+						+ '変更後は元に戻せません。';
+				}
+
+				// 確認後に送信
+				if (confirm(message)) {
+					select.form.requestSubmit();
+				} else {
+					select.value = current;
+				}
+			});
+		});
+
+		// 初期表示
+		updateOrders();
+	</script>
 
 </body>
+
 </html>
