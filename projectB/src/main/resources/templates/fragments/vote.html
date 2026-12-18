@@ -102,6 +102,39 @@
 
 <!-- ===== 投票結果メッセージ ===== -->
 <div th:fragment="message">
+	<!-- ===== 未ログイン時の投票案内 ===== -->
+	<dialog id="voteLoginDialog"
+	        class="vote-dialog"
+	        th:if="${loginName == null}"
+	        aria-labelledby="voteLoginTitle"
+	        aria-describedby="voteLoginText">
+
+	    <p id="voteLoginTitle" class="vote-question">
+	        人気投票は、会員のお客様がご利用いただけます。
+	    </p>
+
+	    <p id="voteLoginText" class="vote-balance">
+	        会員登録は無料です。<br>
+	        ログイン画面から新規会員登録もできます。
+	    </p>
+
+	    <div class="vote-dialog-actions">
+
+	        <button type="button"
+	                id="voteLoginCancel"
+	                class="vote-dialog-cancel"
+	                autofocus>
+	            閉じる
+	        </button>
+
+	        <a th:href="@{/login}"
+	           class="vote-dialog-confirm">
+	            ログインする
+	        </a>
+
+	    </div>
+
+	</dialog>
 	<!-- ===== 投票確認ポップアップ ===== -->
 	<dialog id="voteDialog"
 	        class="vote-dialog"

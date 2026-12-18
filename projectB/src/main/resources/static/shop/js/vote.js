@@ -2,10 +2,42 @@
 
 (() => {
 
-    // ポップアップを取得
+    // ===== 未ログイン時の投票案内 =====
+    const loginDialog =
+        document.getElementById('voteLoginDialog');
+
+    if (loginDialog) {
+
+        // ランキング・商品詳細の投票ボタンを取得
+        const loginButtons =
+            document.querySelectorAll(
+                'a.ranking-vote, a.vote-btn'
+            );
+
+        loginButtons.forEach(button => {
+
+            button.addEventListener('click', event => {
+
+                // ログイン画面への直接遷移を停止
+                event.preventDefault();
+
+                // ログイン案内を表示
+                loginDialog.showModal();
+            });
+        });
+
+        // 閉じるボタン
+        document.getElementById('voteLoginCancel')
+            .addEventListener('click', () => {
+                loginDialog.close();
+            });
+
+        return;
+    }
+
+    // ===== ログイン中の投票確認 =====
     const dialog = document.getElementById('voteDialog');
 
-    // 未ログインの場合は処理しない
     if (!dialog) return;
 
     // 投票券残枚数
