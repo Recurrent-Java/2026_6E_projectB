@@ -36,7 +36,6 @@ public class CartController {
         Integer userId = getCurrentUserId();
 
         try {
-
             cartService.addCart(userId, productId, quantity);
 
             redirectAttributes.addFlashAttribute(
@@ -70,7 +69,7 @@ public class CartController {
         model.addAttribute("totalQuantity", totalQuantity);
         model.addAttribute("totalPrice", totalPrice);
 
-        return "shop/cart";
+        return "shop/cart/index";
     }
 
     // カート内の商品数量を変更する
@@ -84,7 +83,6 @@ public class CartController {
         Integer userId = getCurrentUserId();
 
         try {
-
             cartService.updateQuantity(userId, cartId, quantity);
 
             redirectAttributes.addFlashAttribute(
@@ -109,7 +107,6 @@ public class CartController {
         Integer userId = getCurrentUserId();
 
         try {
-
             cartService.deleteCart(userId, cartId);
 
             redirectAttributes.addFlashAttribute(
