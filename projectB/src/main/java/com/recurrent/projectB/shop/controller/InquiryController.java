@@ -1,5 +1,7 @@
 package com.recurrent.projectB.shop.controller;
 
+import java.util.List;
+
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
@@ -151,7 +153,16 @@ public class InquiryController {
         // お問い合わせ画面用
         model.addAttribute("memberName", user.getName());
         model.addAttribute("memberEmail", user.getEmail());
-
+        
+        // お問い合わせ種別一覧
+        model.addAttribute("inquiryTypes", List.of(
+            "商品について",
+            "ご注文・配送について",
+            "会員登録・ログインについて",
+            "投票・ランキングについて",
+            "その他"
+        ));
+        
         // 投票券残枚数
         model.addAttribute("votingTickets", user.getVotingTickets());
 
