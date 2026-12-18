@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>ご利用ガイド</title>
+    <th:block th:replace="~{fragments/shop :: head}"></th:block>
+    <link rel="stylesheet" th:href="@{/shop/css/info.css}">
+</head>
+
+<body>
+
+    <header th:replace="~{fragments/shop :: header('')}"></header>
+
+    <main class="wrap info-page">
+
+        <!-- パンくずリスト -->
+        <nav th:replace="~{fragments/shop :: crumb1('ご利用ガイド')}"></nav>
+
+        <!-- ページタイトル -->
+        <div class="info-title">
+            <h1>ご利用ガイド</h1>
+            <p>
+                お買い物の方法、お支払い、配送、
+                キャンセル・返品などのご案内です。
+            </p>
+        </div>
+
+        <div class="card pad doc-page">
+
+            <!-- 目次 -->
+            <nav class="doc-toc" aria-label="ご利用ガイドの目次">
+                <a href="#g-start">はじめての方へ</a>
+                <a href="#g-flow">お買い物の流れ</a>
+                <a href="#g-pay">お支払い方法</a>
+                <a href="#g-ship">送料・配送</a>
+                <a href="#g-cancel">ご注文のキャンセル</a>
+                <a href="#g-return">返品・交換</a>
+                <a href="#g-vote">投票券・人気投票</a>
+                <a href="#g-alg">アレルギー情報</a>
+                <a href="#g-contact">お問い合わせ</a>
+            </nav>
+
+            <!-- はじめての方へ -->
+            <section id="g-start" class="doc-sec">
+
+                <h2>はじめての方へ</h2>
+
+                <p>
+                    商品を探す・見るのは、
+                    どなたでもご利用いただけます。
+                    商品のご購入・人気投票・お問い合わせは、
+                    会員のお客様がご利用いただけます。
+                    会員登録は無料です。
+                </p>
+
+                <div class="doc-acts" th:if="${loginName == null}">
+
+                    <a th:href="@{/register}"
+                       class="btn btn-main">
+                        新規会員登録（無料）
+                    </a>
+
+                    <a th:href="@{/login}"
+                       class="btn btn-line">
+                        ログイン
+                    </a>
+
+                </div>
+
+            </section>
+
+            <!-- お買い物の流れ -->
+            <section id="g-flow" class="doc-sec">
+
+                <h2>お買い物の流れ</h2>
+
+                <ol class="doc-flow">
+
+                    <li>
+                        <span class="df-no">1</span>
+                        <div>
+                            <b>スイーツを探す</b>
+                            <p>
+                                地域（日本地図）・スイーツの種類・
+                                キーワードから探せます。
+                            </p>
+                        </div>
+                    </li>
+
+                    <li>
+                        <span class="df-no">2</span>
+                        <div>
+                            <b>カートに入れる</b>
+                            <p>
+                                数量を選んで商品をカートに入れます。
+                            </p>
+                        </div>
+                    </li>
+
+                    <li>
+                        <span class="df-no">3</span>
+                        <div>
+                            <b>ご注文手続き</b>
+                            <p>
+                                お届け先と支払い方法を選んで、
+                                ご注文を確定します。
+                            </p>
+                        </div>
+                    </li>
+
+                    <li>
+                        <span class="df-no">4</span>
+                        <div>
+                            <b>ご注文の確認</b>
+                            <p>
+                                マイページの注文履歴で、
+                                ご注文の状況を確認できます。
+                            </p>
+                        </div>
+                    </li>
+
+                    <li>
+                        <span class="df-no">5</span>
+                        <div>
+                            <b>お届け</b>
+                            <p>
+                                お届けの目安は、
+                                各商品ページをご確認ください。
+                            </p>
+                        </div>
+                    </li>
+
+                    <li>
+                        <span class="df-no">6</span>
+                        <div>
+                            <b>投票券のお渡し</b>
+                            <p>
+                                商品の発送後に、購入した商品
+                                1個につき1枚の投票券をお付けします。
+                            </p>
+                        </div>
+                    </li>
+
+                </ol>
+
+            </section>
+
+            <!-- お支払い方法 -->
+            <section id="g-pay" class="doc-sec">
+
+                <h2>お支払い方法</h2>
+
+                <p>
+                    ご注文手続きの画面で、
+                    次の3つから選べます。
+                    支払い手数料はかかりません。
+                </p>
+
+                <table class="doc-tbl">
+                    <tbody>
+
+                        <tr>
+                            <th scope="row">クレジットカード</th>
+                            <td>
+                                ご注文時にお支払い方法として選びます。
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th scope="row">代金引換</th>
+                            <td>
+                                商品をお受け取りの際に、
+                                配達員へお支払いいただく方法です。
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th scope="row">コンビニ後払い</th>
+                            <td>
+                                商品の到着後に、
+                                コンビニエンスストアで
+                                お支払いいただく方法です。
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
+
+                <p class="doc-note">
+                    ※本サイトでは、選んだ支払い方法を記録するのみで、
+                    実際の決済・請求は行いません。
+                    カード番号などの入力はありません。
+                </p>
+
+            </section>
+
+            <!-- 送料・配送 -->
+            <section id="g-ship" class="doc-sec">
+
+                <h2>送料・配送</h2>
+
+                <table class="doc-tbl">
+                    <tbody>
+
+                        <tr>
+                            <th scope="row">送料</th>
+                            <td>
+                                全商品<strong>送料込みの価格</strong>です。
+                                ご注文時に、別に送料はかかりません。
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th scope="row">お届けの目安</th>
+                            <td>
+                                各商品ページをご確認ください。
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th scope="row">配送方法</th>
+                            <td>
+                                商品ごとの保存方法
+                                （常温・冷蔵・冷凍）に
+                                合わせた便でお届けします。
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th scope="row">配送状況の確認</th>
+                            <td>
+                                マイページの注文履歴で確認できます。
+                                <br>
+                                注文受付 → 発送準備中 → 発送済み
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
+
+            </section>
+
+            <!-- ご注文のキャンセル -->
+            <section id="g-cancel" class="doc-sec">
+
+                <h2>ご注文のキャンセル</h2>
+
+                <ul class="doc-ul">
+
+                    <li>
+                        ご注文の状況が「注文受付」「発送準備中」の間は、
+                        マイページの注文履歴からキャンセルできます。
+                    </li>
+
+                    <li>
+                        商品の発送後（「発送済み」になった後）は、
+                        キャンセルできません。
+                    </li>
+
+                    <li>
+                        キャンセルしたご注文は、元に戻せません。
+                        また、そのご注文の投票券は付与されません。
+                    </li>
+
+                </ul>
+
+            </section>
+
+            <!-- 返品・交換 -->
+            <section id="g-return" class="doc-sec">
+
+                <h2>返品・交換</h2>
+
+                <ul class="doc-ul">
+
+                    <li>
+                        食品のため、お客様のご都合による
+                        返品・交換はお受けできません。
+                    </li>
+
+                    <li>
+                        商品の破損・品質の不良・
+                        ご注文と違う商品が届いた場合は、
+                        商品の到着後お早めに、
+                        マイページのお問い合わせフォームから
+                        ご連絡ください。
+                        お問い合わせの種類は
+                        「ご注文・配送について」を選び、
+                        注文番号を入力してください。
+                    </li>
+
+                </ul>
+
+            </section>
+
+            <!-- 投票券・人気投票 -->
+            <section id="g-vote" class="doc-sec">
+
+                <h2>投票券・人気投票</h2>
+
+                <ul class="doc-ul">
+
+                    <li>
+                        商品の発送後に、購入した商品
+                        1個につき1枚の投票券をお付けします。
+                        キャンセルしたご注文には付与されません。
+                    </li>
+
+                    <li>
+                        投票1回につき、投票券を1枚使います。
+                        同じ商品に何回でも投票できます。
+                        投票後の取り消しはできません。
+                    </li>
+
+                    <li>
+                        ご当地スイーツ人気投票ランキングは、
+                        累計の投票数で順位が決まります。
+                        同じ票数の商品は同じ順位です。
+                    </li>
+
+                </ul>
+
+                <p>
+                    <a th:href="@{/ranking}" class="doc-link">
+                        ご当地スイーツ人気投票ランキングを見る
+                    </a>
+                </p>
+
+            </section>
+
+            <!-- アレルギー情報 -->
+            <section id="g-alg" class="doc-sec">
+
+                <h2>アレルギー情報</h2>
+
+                <ul class="doc-ul">
+
+                    <li>
+                        各商品ページで、原材料とアレルギー情報
+                        （特定原材料8品目など）を確認できます。
+                    </li>
+
+                    <li>
+                        アレルギー情報が確認できていない商品には
+                        「アレルギー情報 未確認」と表示し、
+                        アレルギーで除外する検索の対象から外しています。
+                    </li>
+
+                    <li>
+                        アレルギーのある方は、
+                        購入前に製造者へご確認ください。
+                    </li>
+
+                </ul>
+
+            </section>
+
+            <!-- お問い合わせ -->
+            <section id="g-contact" class="doc-sec">
+
+                <h2>お問い合わせ</h2>
+
+                <p>
+                    よくいただくご質問は
+                    <a th:href="@{/faq}" class="doc-link">
+                        よくあるお問い合わせ
+                    </a>
+                    にまとめています。
+                    解決しない場合は、
+                    マイページのお問い合わせフォームから
+                    ご連絡ください。
+                </p>
+
+                <div class="doc-acts">
+
+                    <a th:href="@{/faq}"
+                       class="btn btn-line">
+                        よくあるお問い合わせ
+                    </a>
+
+                    <a th:href="@{/inquiry}"
+                       class="btn btn-main">
+                        お問い合わせフォーム
+                    </a>
+
+                </div>
+
+            </section>
+
+            <!-- 演習用サイトの注意事項 -->
+            <p class="doc-demo">
+                ※本サイトは職業訓練のチーム開発で制作した
+                演習用のサイトです。
+                実際の商品の販売・配送・代金の請求は行いません。
+            </p>
+
+        </div>
+
+    </main>
+
+    <footer th:replace="~{fragments/shop :: footer}"></footer>
+
+</body>
+
+</html>

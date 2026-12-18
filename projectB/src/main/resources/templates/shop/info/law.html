@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>特定商取引法に基づく表記</title>
+    <th:block th:replace="~{fragments/shop :: head}"></th:block>
+    <link rel="stylesheet" th:href="@{/shop/css/info.css}">
+</head>
+
+<body>
+
+    <header th:replace="~{fragments/shop :: header('')}"></header>
+
+    <main class="wrap info-page">
+
+        <!-- パンくずリスト -->
+        <nav th:replace="~{fragments/shop :: crumb1('特定商取引法に基づく表記')}"></nav>
+
+        <!-- ページタイトル -->
+        <div class="info-title">
+
+            <h1>特定商取引法に基づく表記</h1>
+
+        </div>
+
+        <!-- 特定商取引法に基づく表記本文 -->
+        <div class="card pad doc-page">
+
+            <h2>47 SWEETS MARKET（開発用仮文面）</h2>
+
+            <p>
+                当サイトにおける販売条件などについて、
+                以下のとおりご案内します。
+            </p>
+
+            <!-- 事業者情報 -->
+            <section class="doc-sec">
+
+                <h2>事業者情報</h2>
+
+                <table class="doc-tbl">
+                    <tbody>
+
+                        <tr>
+                            <th scope="row">販売事業者</th>
+                            <td>
+                                47 SWEETS MARKET
+                                （開発用の架空店舗）
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th scope="row">運営責任者</th>
+                            <td>未設定（開発用）</td>
+                        </tr>
+
+                        <tr>
+                            <th scope="row">所在地</th>
+                            <td>未設定（開発用）</td>
+                        </tr>
+
+                        <tr>
+                            <th scope="row">電話番号</th>
+                            <td>未設定（開発用）</td>
+                        </tr>
+
+                        <tr>
+                            <th scope="row">メールアドレス</th>
+                            <td>未設定（開発用）</td>
+                        </tr>
+
+                        <tr>
+                            <th scope="row">お問い合わせ</th>
+                            <td>
+                                <a th:href="@{/inquiry}"
+                                   class="doc-link">
+                                    お問い合わせフォーム
+                                </a>
+                                からご連絡ください。
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
+
+            </section>
+
+            <!-- 販売条件 -->
+            <section class="doc-sec">
+
+                <h2>販売条件</h2>
+
+                <table class="doc-tbl">
+                    <tbody>
+
+                        <tr>
+                            <th scope="row">販売価格</th>
+                            <td>
+                                各商品ページに表示された価格
+                                （消費税・送料込み）とします。
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th scope="row">商品代金以外の必要料金</th>
+                            <td>
+                                送料は商品価格に含まれています。
+                                別途送料はかかりません。
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th scope="row">販売数量</th>
+                            <td>
+                                販売中の商品について、
+                                購入数量の上限は設けていません。
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th scope="row">注文方法</th>
+                            <td>
+                                会員登録およびログイン後、
+                                商品をカートに追加し、
+                                注文手続きを行ってください。
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
+
+            </section>
+
+            <!-- お支払いについて -->
+            <section class="doc-sec">
+
+                <h2>お支払いについて</h2>
+
+                <table class="doc-tbl">
+                    <tbody>
+
+                        <tr>
+                            <th scope="row">お支払い方法</th>
+                            <td>
+                                <ul class="doc-ul">
+
+                                    <li>クレジットカード</li>
+
+                                    <li>代金引換</li>
+
+                                    <li>コンビニ後払い</li>
+
+                                </ul>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th scope="row">お支払い時期</th>
+                            <td>
+                                <ul class="doc-ul">
+
+                                    <li>
+                                        クレジットカード：
+                                        ご注文時
+                                    </li>
+
+                                    <li>
+                                        代金引換：
+                                        商品のお受け取り時
+                                    </li>
+
+                                    <li>
+                                        コンビニ後払い：
+                                        商品の到着後
+                                    </li>
+
+                                </ul>
+
+                                <p class="doc-note">
+                                    ※上記は想定する支払方法の案内です。
+                                    当サイトでは実際の決済・請求は
+                                    行いません。
+                                </p>
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
+
+            </section>
+
+            <!-- 配送について -->
+            <section class="doc-sec">
+
+                <h2>配送について</h2>
+
+                <table class="doc-tbl">
+                    <tbody>
+
+                        <tr>
+                            <th scope="row">送料</th>
+                            <td>
+                                全商品送料込みの価格です。
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th scope="row">商品のお届け時期</th>
+                            <td>
+                                商品ごとに異なります。
+                                各商品ページに記載された
+                                お届けの目安をご確認ください。
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th scope="row">配送方法</th>
+                            <td>
+                                商品に応じた配送方法
+                                （常温・冷蔵・冷凍）となります。
+                                詳細は各商品ページをご確認ください。
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th scope="row">配送状況の確認</th>
+                            <td>
+                                マイページの注文履歴から
+                                ご確認いただけます。
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
+
+            </section>
+
+            <!-- キャンセル・返品・交換について -->
+            <section class="doc-sec">
+
+                <h2>キャンセル・返品・交換について</h2>
+
+                <table class="doc-tbl">
+                    <tbody>
+
+                        <tr>
+                            <th scope="row">注文のキャンセル</th>
+                            <td>
+                                注文状況が「注文受付」
+                                または「発送準備中」の場合は、
+                                マイページの注文履歴から
+                                キャンセルできます。
+
+                                <br>
+
+                                発送済みの注文は
+                                キャンセルできません。
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th scope="row">お客様都合の返品・交換</th>
+                            <td>
+                                食品という商品の性質上、
+                                お客様のご都合による返品・交換は
+                                お受けできません。
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th scope="row">不良品・誤配送</th>
+                            <td>
+                                商品の破損、品質の不良、
+                                ご注文と異なる商品が届いた場合は、
+                                商品到着後お早めに
+                                お問い合わせフォームから
+                                ご連絡ください。
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
+
+            </section>
+
+            <!-- 関連ページ -->
+            <section class="doc-sec">
+
+                <h2>関連ページ</h2>
+
+                <div class="doc-acts">
+
+                    <a th:href="@{/guide}"
+                       class="btn btn-line">
+                        ご利用ガイド
+                    </a>
+
+                    <a th:href="@{/terms}"
+                       class="btn btn-line">
+                        利用規約
+                    </a>
+
+                    <a th:href="@{/privacy}"
+                       class="btn btn-line">
+                        プライバシーポリシー
+                    </a>
+
+                </div>
+
+            </section>
+
+            <!-- 開発用仮文面の注意事項 -->
+            <p class="doc-demo">
+                ※本ページは職業訓練のチーム開発における
+                開発・動作確認用の仮文面です。
+                実際の商品の販売、決済、配送は行いません。
+                実際のサービス提供に使用する正式な
+                特定商取引法に基づく表記ではありません。
+            </p>
+
+        </div>
+
+    </main>
+
+    <footer th:replace="~{fragments/shop :: footer}"></footer>
+
+</body>
+
+</html>

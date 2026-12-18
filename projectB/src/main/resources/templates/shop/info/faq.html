@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>よくあるお問い合わせ</title>
+    <th:block th:replace="~{fragments/shop :: head}"></th:block>
+    <link rel="stylesheet" th:href="@{/shop/css/info.css}">
+</head>
+
+<body>
+
+    <header th:replace="~{fragments/shop :: header('')}"></header>
+
+    <main class="wrap info-page">
+
+        <!-- パンくずリスト -->
+        <nav th:replace="~{fragments/shop :: crumb1('よくあるお問い合わせ')}"></nav>
+
+        <!-- ページタイトル -->
+        <div class="info-title">
+
+            <h1>よくあるお問い合わせ</h1>
+
+            <p>
+                お客様からよくいただくご質問と、その回答です。
+                解決しない場合は、お問い合わせフォームから
+                ご連絡ください。
+            </p>
+
+        </div>
+
+        <div class="faq-layout">
+
+            <!-- 左側：よくある質問 -->
+            <section class="card pad faq-list">
+
+                <!-- 会員登録 -->
+                <details class="faq-item">
+
+                    <summary>Q. 会員登録は必要ですか？</summary>
+
+                    <p>
+                        A. 商品を探す・見るのは、
+                        どなたでもご利用いただけます。
+                        カートへの追加・購入・人気投票・お問い合わせは、
+                        会員のお客様（会員登録は無料）が
+                        ご利用いただけます。
+                    </p>
+
+                </details>
+
+                <!-- 送料 -->
+                <details class="faq-item">
+
+                    <summary>Q. 送料はいくらですか？</summary>
+
+                    <p>
+                        A. 送料は商品価格に含まれています
+                        （常温便・クール便とも）。
+                        ご注文時に、別に送料はかかりません。
+                    </p>
+
+                </details>
+
+                <!-- 投票券 -->
+                <details class="faq-item">
+
+                    <summary>Q. 投票券はどうやってもらえますか？</summary>
+
+                    <p>
+                        A. 商品を購入すると、購入した商品1個につき
+                        投票券を1枚、商品の発送後にお付けします。
+                        1票ごとに投票券を1枚使います。
+                    </p>
+
+                </details>
+
+                <!-- アレルギー情報 -->
+                <details class="faq-item">
+
+                    <summary>Q. アレルギー情報はどこで確認できますか？</summary>
+
+                    <p>
+                        A. 各商品ページの「原材料・アレルギー」タブで、
+                        特定原材料8品目とそれに準ずる20品目の
+                        該当状況を確認できます。
+                    </p>
+
+                </details>
+
+                <!-- パスワード再設定 -->
+                <details class="faq-item">
+
+                    <summary>Q. パスワードを忘れました</summary>
+
+                    <p>
+                        A. ログイン画面の「パスワードをお忘れの方」
+                        から再設定できます。
+                    </p>
+
+                </details>
+
+            </section>
+
+            <!-- 右側：お問い合わせ案内 -->
+            <aside class="card pad faq-contact">
+
+                <p class="faq-contact-title">
+                    わからないことがあれば、
+                    <br>
+                    お気軽にお問い合わせください。
+                </p>
+
+                <!-- ログイン済みの場合 -->
+                <div th:if="${loginName != null}">
+
+                    <a th:href="@{/inquiry}"
+                       class="btn btn-main btn-block">
+                        お問い合わせフォームへ
+                    </a>
+
+                </div>
+
+                <!-- 未ログインの場合 -->
+                <div th:if="${loginName == null}">
+
+                    <p class="faq-contact-note">
+                        お問い合わせは、会員のお客様の
+                        マイページから受け付けています。
+                    </p>
+
+                    <a th:href="@{/login}"
+                       class="btn btn-main btn-block">
+                        ログインしてお問い合わせ
+                    </a>
+
+                </div>
+
+            </aside>
+
+        </div>
+
+    </main>
+
+    <footer th:replace="~{fragments/shop :: footer}"></footer>
+
+</body>
+
+</html>
