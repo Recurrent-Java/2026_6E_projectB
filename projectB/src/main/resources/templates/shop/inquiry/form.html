@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="https://www.thymeleaf.org">
+
+<head>
+   <th:block th:replace="~{fragments/shop :: head}"></th:block>
+
+   <title>お問い合わせ｜47 SWEETS MARKET</title>
+
+   <!-- マイページ共通サイドバー -->
+   <link rel="stylesheet" th:href="@{/shop/css/mypage-sidebar.css}">
+
+   <!-- お問い合わせ専用CSS -->
+   <link rel="stylesheet" th:href="@{/shop/css/inquiry.css}">
+</head>
+
+<body class="inquiry-page">
+
+   <!-- 共通ヘッダー -->
+   <div th:replace="~{fragments/shop :: header('')}"></div>
+
+   <main>
+      <div class="wrap">
+         <!-- パンくずリスト -->
+         <nav th:replace="~{fragments/shop :: crumb2('マイページ', '/mypage', 'お問い合わせ')}"></nav>
+
+         <div class="mypage-layout">
+
+            <!-- マイページサイドバー -->
+            <aside th:replace="~{fragments/mypage-sidebar :: sidebar('inquiry')}"></aside>
+
+
+            <!-- お問い合わせフォーム -->
+            <section class="card pad inquiry-panel">
+               <h1>お問い合わせ</h1>
+
+               <!-- お問い合わせ案内 -->
+               <div class="inquiry-notice">
+                  <p>商品や注文について、お気軽にお問い合わせください。</p>
+                  <p>
+                     よくあるご質問は
+                     <a th:href="@{/guide}">ご利用ガイド</a>
+                     にもまとめています。
+                  </p>
+               </div>
+
+               <!-- お問い合わせ入力フォーム -->
+               <form th:action="@{/inquiry/register}" th:object="${inquiryForm}" method="post" novalidate>
+
+                  <!-- 全体エラーメッセージ -->
+                  <div class="msg msg-ng" th:if="${#fields.hasGlobalErrors()}">
+
+                     <p th:each="error : ${#fields.globalErrors()}" th:text="${error}">
+                     </p>
+
+                  </div>
+
+                  <div class="inquiry-fields">
+
+                     <!-- お名前 -->
+                     <div class="field">
+                        <label for="memberName">
+                           お名前<span class="req">必須</span>
+                        </label>
+
+                        <input type="text" id="memberName" class="input" th:value="${memberName}" readonly>
+
+                     </div>
+            </section>
+         </div>
+      </div>
+   </main>
+
+   <!-- 共通フッター -->
+   <footer th:replace="~{fragments/shop :: footer}"></footer>
+</body>
+
+</html>

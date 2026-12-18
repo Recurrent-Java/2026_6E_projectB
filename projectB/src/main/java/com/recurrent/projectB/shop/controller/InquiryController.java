@@ -53,7 +53,7 @@ public class InquiryController {
         // 画面表示に必要な情報を設定
         setFormModel(userId, model);
 
-        return "shop/inquiry";
+        return "shop/inquiry/form";
     }
 
     // ========================================
@@ -75,7 +75,7 @@ public class InquiryController {
 
             setFormModel(userId, model);
 
-            return "shop/inquiry";
+            return "shop/inquiry/form";
         }
 
         Integer inquiryId;
@@ -94,7 +94,7 @@ public class InquiryController {
 
             setFormModel(userId, model);
 
-            return "shop/inquiry";
+            return "shop/inquiry/form";
         }
 
         // 表示用お問い合わせ番号を設定
@@ -128,7 +128,7 @@ public class InquiryController {
             return "redirect:/inquiry";
         }
 
-        return "shop/inquiry-complete";
+        return "shop/inquiry/complete";
     }
 
     // ========================================
