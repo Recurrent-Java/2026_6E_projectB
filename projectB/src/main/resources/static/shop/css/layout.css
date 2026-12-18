@@ -23,20 +23,6 @@ header.site { background: var(--base); border-bottom: 1px solid var(--line); }
 .logo b { display: block; font-size: clamp(24px, 2.6vw, 34px); font-weight: 900; line-height: 1.15; letter-spacing: .03em; }
 .logo small { display: block; margin-top: 4px; color: var(--main-deep); font-size: clamp(11px, 1.05vw, 14px); font-weight: 700; letter-spacing: .3em; }
 
-/* 検索 */
-.search {
-  flex: 1; display: flex; min-width: 220px; max-width: 440px; margin-left: auto;
-  background: var(--surface); border: 2px solid var(--line); border-radius: 999px; overflow: hidden;
-}
-.search input { flex: 1; min-width: 0; padding: 9px 16px; border: 0; background: transparent; outline: none; }
-.search input::-webkit-search-cancel-button { display: none; }
-.search button {
-  display: grid; place-items: center; padding: 0 16px;
-  border: 0; background: var(--main-strong); color: #fff; cursor: pointer;
-}
-.search button svg { width: 18px; height: 18px; }
-.search:focus-within { border-color: var(--main); }
-
 /* 会員メニュー */
 .hd-actions { display: flex; align-items: center; gap: 2px; margin-left: auto; }
 .ic-btn {
@@ -183,8 +169,11 @@ footer.site::before {
   .hd { gap: 8px 10px; padding: 10px 14px; }
   .logo b { font-size: 22px; }
   .logo small { margin-top: 2px; font-size: 11px; letter-spacing: .24em; }
-  .search { order: 3; flex-basis: 100%; min-width: 0; max-width: none; }
   .ic-btn { min-width: 0; }
+  /* 未ログイン：ロゴとボタンを1行に並べる */
+  .hd:not(.hd--member) { flex-wrap: nowrap; }
+  .hd:not(.hd--member) .logo b { font-size: 17px; }
+  .hd:not(.hd--member) .hd-actions .ic-btn { padding: 6px; }
   .ic-btn .lbl { display: none; }
   .ic-btn svg { width: 22px; height: 22px; }
   .hd--member .hd-actions { width: 100%; margin-left: 0; justify-content: flex-end; }
@@ -202,5 +191,6 @@ footer.site::before {
 }
 @media (max-width: 380px) {
   .logo b { font-size: 19px; }
+  .hd:not(.hd--member) .logo b { font-size: 16px; }
   .hd--member .hd-user { max-width: 110px; }
 }
