@@ -1,0 +1,206 @@
+/* =====================================================================
+   ショップ共通レイアウト（ヘッダー・グローバルナビ・フッター・パンくず・エラー画面）
+   ===================================================================== */
+body {
+  font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", system-ui, sans-serif;
+}
+main { min-height: 60vh; padding-bottom: 56px; }
+
+/* ---------- お知らせ帯 ---------- */
+.topbar {
+  background: var(--sub); color: var(--ink);
+  text-align: center; font-size: 13px; font-weight: 700; padding: 6px 16px;
+}
+
+/* ---------- ヘッダー ---------- */
+header.site { background: var(--base); border-bottom: 1px solid var(--line); }
+.hd {
+  display: flex; align-items: center; gap: 24px;
+  max-width: 1180px; margin: 0 auto; padding: 14px 16px;
+}
+
+.logo { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.logo b { display: block; font-size: clamp(24px, 2.6vw, 34px); font-weight: 900; line-height: 1.15; letter-spacing: .03em; }
+.logo small { display: block; margin-top: 4px; color: var(--main-deep); font-size: clamp(11px, 1.05vw, 14px); font-weight: 700; letter-spacing: .3em; }
+
+/* 検索 */
+.search {
+  flex: 1; display: flex; min-width: 220px; max-width: 440px; margin-left: auto;
+  background: var(--surface); border: 2px solid var(--line); border-radius: 999px; overflow: hidden;
+}
+.search input { flex: 1; min-width: 0; padding: 9px 16px; border: 0; background: transparent; outline: none; }
+.search input::-webkit-search-cancel-button { display: none; }
+.search button {
+  display: grid; place-items: center; padding: 0 16px;
+  border: 0; background: var(--main-strong); color: #fff; cursor: pointer;
+}
+.search button svg { width: 18px; height: 18px; }
+.search:focus-within { border-color: var(--main); }
+
+/* 会員メニュー */
+.hd-actions { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+.ic-btn {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  min-width: 64px; padding: 6px 8px; border: 0; border-radius: 10px; background: none;
+  font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer;
+}
+.ic-btn:hover { background: var(--muted-bg); }
+.ic-btn svg { width: 24px; height: 24px; }
+.hd-logout { margin: 0; }
+.badge {
+  position: absolute; top: -2px; right: 6px;
+  min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px;
+  background: var(--main-strong); color: #fff; font-size: 11px; line-height: 18px; text-align: center;
+}
+.hd-sep { width: 1px; height: 32px; margin: 0 8px; background: var(--line); }
+
+/* ログイン中の氏名 */
+.hd-user {
+  display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 190px;
+  padding: 6px 14px 6px 8px; border: 1px solid #F3D98A; border-radius: 999px;
+  background: var(--sub); color: var(--ink); line-height: 1.25;
+}
+.hd-user:hover { background: #FCE6A0; }
+.hd-user-ic { display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; background: #fff; }
+.hd-user-ic svg { width: 20px; height: 20px; }
+.hd-user-tx { display: flex; flex-direction: column; min-width: 0; }
+.hd-user-st { display: inline-flex; align-items: center; gap: 4px; color: var(--ok); font-size: 10px; font-weight: 700; }
+.hd-user-st::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+.hd-user-nm { display: flex; align-items: baseline; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.hd-user-nm b { min-width: 0; margin-right: 1px; overflow: hidden; text-overflow: ellipsis; font-size: 15px; font-weight: 900; }
+
+/* ---------- グローバルナビ ---------- */
+nav.gnav { background: var(--main-strong); }
+nav.gnav ul {
+  display: flex; justify-content: center;
+  max-width: 1180px; margin: 0 auto; padding: 0 16px; list-style: none;
+}
+nav.gnav a {
+  display: flex; align-items: center; gap: 6px;
+  padding: 13px 26px; border-bottom: 4px solid transparent;
+  color: #fff; font-size: 15px; font-weight: 700; white-space: nowrap;
+}
+nav.gnav a:hover, nav.gnav a.on { border-bottom-color: var(--accent); background: rgba(255, 255, 255, .1); }
+.lb-sp { display: none; }
+
+/* ---------- グローバルナビのプルダウン（メガメニュー） ----------
+   PC：マウスを乗せると開く／スマホ・タブレット：タップで開閉（shop/js/header.js が .open を付ける） */
+nav.gnav { position: relative; z-index: 30; }
+.gn-item { position: static; }
+.gn-item:hover > a.gn-top, .gn-item.open > a.gn-top { border-bottom-color: var(--accent); background: rgba(255, 255, 255, .1); }
+.gn-arrow { display: inline-flex; transition: transform .2s; }
+.gn-item.open .gn-arrow { transform: rotate(180deg); }
+
+.mega {
+  display: none; position: absolute; left: 0; right: 0; top: 100%; z-index: 40;
+  max-height: calc(100vh - 140px); overflow-y: auto;
+  background: #FFF4E4; border-top: 3px solid var(--accent); box-shadow: 0 18px 30px rgba(63, 22, 3, .16);
+}
+@media (hover: hover) and (pointer: fine) {
+  .gn-item.has-sub:hover > .mega { display: block; }
+  .gn-item.has-sub:hover .gn-arrow { transform: rotate(180deg); }
+}
+.gn-item.has-sub:focus-within > .mega, .gn-item.open > .mega { display: block; }
+.mega-in { max-width: 1180px; margin: 0 auto; padding: 22px 16px 26px; }
+.mega-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.mega-head b { color: var(--ink); font-size: 17px; font-weight: 900; }
+
+/* ナビの白文字・下線の指定を、プルダウンの中では打ち消す */
+nav.gnav .mega a { display: block; padding: 0; border-bottom: 0; background: none; color: var(--ink); font-size: inherit; font-weight: 700; white-space: normal; }
+nav.gnav .mega .mega-head a { display: inline-flex; align-items: center; gap: 4px; color: var(--main-deep); font-size: 14px; }
+
+/* カード（写真＋名前＋商品数） */
+.mega-cats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 22px; }
+.mega-cats.mega-rg { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px 18px; }
+.mc-img { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 10px; background: var(--muted-bg); }
+.mc-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .25s; }
+.mc:hover .mc-img img { transform: scale(1.05); }
+.mc-lbl { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 2px; border-bottom: 1px solid #EAD3B5; font-size: 15px; }
+.mc-lbl small { display: block; color: var(--ink-2); font-size: 12px; font-weight: 500; }
+.mc-lbl svg { flex-shrink: 0; color: var(--main-deep); }
+.mc:hover .mc-lbl { color: var(--main-deep); }
+
+/* 地方の色の丸（色は map.css の .rg-0〜.rg-5 と同じ） */
+.mc-dot { position: absolute; left: 10px; bottom: 10px; width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 3px #fff; }
+.mc-dot.rg-0 { background: #A9C1D9; }
+.mc-dot.rg-1 { background: #ECD27F; }
+.mc-dot.rg-2 { background: #B7CB9C; }
+.mc-dot.rg-3 { background: #C7B7DC; }
+.mc-dot.rg-4 { background: #F2C08F; }
+.mc-dot.rg-5 { background: #93C9C2; }
+
+/* ---------- パンくず ---------- */
+.crumb { padding: 16px 0; color: var(--ink-2); font-size: 13px; }
+.crumb a:hover { text-decoration: underline; }
+.crumb span { color: var(--ink); }
+
+/* ---------- フッター ---------- */
+footer.site { position: relative; margin-top: 30px; background: #5A2A12; color: #FBEEDD; }
+footer.site::before {
+  content: ""; position: absolute; left: 0; right: 0; top: -18px; height: 20px;
+  background: radial-gradient(circle at 20px -2px, transparent 18px, #5A2A12 19px) repeat-x;
+  background-size: 40px 20px;
+}
+.ft {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  max-width: 1180px; margin: 0 auto; padding: 30px 16px 8px; text-align: center;
+}
+.ft .logo b { color: #fff; font-size: 22px; }
+.ft .logo small { color: var(--accent); font-size: 12px; }
+.ft-desc { font-size: 13px; opacity: .9; }
+.ft-links {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px;
+  max-width: 1180px; margin: 0 auto; padding: 4px 16px 14px; font-size: 13px;
+}
+.ft-links a { color: #fff; opacity: .9; }
+.ft-links a:hover { opacity: 1; text-decoration: underline; }
+.copy { padding: 6px 16px 20px; text-align: center; font-size: 12px; opacity: .75; }
+
+/* ---------- エラー画面 ---------- */
+.err-page { max-width: 640px; margin: 40px auto 0; padding: 40px 24px; text-align: center; }
+.err-code { color: var(--main-deep); font-size: 64px; font-weight: 900; line-height: 1; letter-spacing: .06em; }
+.err-title { margin-top: 12px; font-size: 24px; font-weight: 900; }
+.err-msg { margin-top: 12px; color: var(--ink-2); }
+.err-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
+
+/* ---------- 画面幅に合わせた調整 ---------- */
+@media (max-width: 1100px) {
+  nav.gnav a { padding: 13px 18px; }
+  .mega-cats.mega-rg { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 960px) {
+  .hd { flex-wrap: wrap; }
+  .logo b { font-size: clamp(22px, 3.6vw, 30px); }
+  .lb-pc { display: none; }
+  .lb-sp { display: inline; }
+  nav.gnav a { padding: 12px 16px; }
+  .mega-cats { gap: 12px; }
+  .mega-cats.mega-rg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .topbar { padding: 5px 12px; font-size: 12px; }
+  .tb-long { display: none; }
+  .hd { gap: 8px 10px; padding: 10px 14px; }
+  .logo b { font-size: 22px; }
+  .logo small { margin-top: 2px; font-size: 11px; letter-spacing: .24em; }
+  .search { order: 3; flex-basis: 100%; min-width: 0; max-width: none; }
+  .ic-btn { min-width: 0; }
+  .ic-btn .lbl { display: none; }
+  .ic-btn svg { width: 22px; height: 22px; }
+  .hd--member .hd-actions { width: 100%; margin-left: 0; justify-content: flex-end; }
+  .hd--member .hd-user { margin-right: auto; max-width: 150px; padding: 4px 12px 4px 5px; }
+  .hd--member .hd-sep { display: none; }
+  .hd-user-ic { width: 28px; height: 28px; }
+  .hd-user-ic svg { width: 17px; height: 17px; }
+  nav.gnav ul { display: grid; grid-template-columns: 1fr 1fr; padding: 0; }
+  nav.gnav a { justify-content: center; padding: 10px 6px; border-bottom-width: 3px; font-size: 13px; }
+  .mega-in { padding: 16px 16px 20px; }
+  .mega-cats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ft-links { gap: 8px 16px; font-size: 12px; }
+  .err-code { font-size: 48px; }
+  .err-title { font-size: 20px; }
+}
+@media (max-width: 380px) {
+  .logo b { font-size: 19px; }
+  .hd--member .hd-user { max-width: 110px; }
+}
