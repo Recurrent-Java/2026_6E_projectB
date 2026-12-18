@@ -42,6 +42,6 @@ public class RankingController {
                 });
 
         // 人気ランキング画面へ遷移
-        return "shop/ranking/list";
+        return "shop/ranking/index";
     }
 }

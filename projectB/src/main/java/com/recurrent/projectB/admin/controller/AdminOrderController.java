@@ -14,7 +14,7 @@ import lombok.RequiredArgsConstructor;
  * 管理者側の注文管理
  */
 @Controller
-@RequestMapping("/admin/orders")
+@RequestMapping("/admin/order")
 @RequiredArgsConstructor
 public class AdminOrderController {
 
@@ -37,6 +37,6 @@ public class AdminOrderController {
                 adminOrderService.getOrderList());
 
         // 注文一覧画面へ遷移
-        return "admin/orders/list";
+        return "admin/order/list";
     }
 }
