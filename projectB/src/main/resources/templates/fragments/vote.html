@@ -28,24 +28,23 @@
 <!-- ===== 人気ランキング表示 ===== -->
 <div th:fragment="ranking">
 
-  <div class="vote-ranking"
-       th:if="${product.salesStatus == '販売中'}">
+	<div class="vote-ranking" th:if="${product.salesStatus == '販売中'}">
 
-    <span aria-hidden="true">♛</span>
+		<span aria-hidden="true">♛</span>
 
-    人気ランキング
+		人気ランキング
 
-    <span th:text="${ranking != null ? ranking + '位' : '順位未確定'}">
-      1位
-    </span>
+		<span th:text="${ranking != null ? ranking + '位' : '順位未確定'}">
+			1位
+		</span>
 
-    ／
+		／
 
-    <span th:text="|${voteCount ?: 0}票|">
-      512票
-    </span>
+		<span th:text="|${voteCount ?: 0}票|">
+			512票
+		</span>
 
-  </div>
+	</div>
 
 </div>
 
@@ -53,79 +52,164 @@
 <!-- ===== 商品投票欄 ===== -->
 <div th:fragment="voteBox">
 
-  <!-- 販売中の商品だけ表示 -->
-  <div class="vote-box"
-       th:if="${product.salesStatus == '販売中'}">
+	<!-- 販売中の商品だけ表示 -->
+	<div class="vote-box" th:if="${product.salesStatus == '販売中'}">
 
-    <div class="vote-info">
+		<div class="vote-info">
 
-      <p class="vote-title">
-        このスイーツが好きなら投票しよう！
-      </p>
+			<p class="vote-title">
+				このスイーツが好きなら投票しよう！
+			</p>
 
-      <!-- 未ログイン -->
-      <p class="vote-ticket"
-         th:if="${loginName == null}">
-        投票には会員ログインが必要です。
-      </p>
+			<!-- 未ログイン -->
+			<p class="vote-ticket" th:if="${loginName == null}">
+				投票には会員ログインが必要です。
+			</p>
 
-      <!-- ログイン中 -->
-      <p class="vote-ticket"
-         th:if="${loginName != null}">
-        あなたの投票券：
-        <span th:text="${ticketCount ?: 0}">2</span>枚
-      </p>
+			<!-- ログイン中 -->
+			<p class="vote-ticket" th:if="${loginName != null}">
+				あなたの投票券：
+				<span th:text="${ticketCount ?: 0}">2</span>枚
+			</p>
 
-    </div>
+		</div>
 
-    <!-- 未ログインの場合 -->
-    <a th:if="${loginName == null}"
-       th:href="@{/login}"
-       class="btn btn-accent vote-btn">
-      投票する
-    </a>
+		<!-- 未ログインの場合 -->
+		<a th:if="${loginName == null}" th:href="@{/login}" class="btn btn-accent vote-btn">
+			投票する
+		</a>
 
-    <!-- ログイン中の場合 -->
-    <form th:if="${loginName != null}"
-          th:action="@{/vote}"
-          method="post"
-          class="vote-form">
+		<!-- ログイン中の場合 -->
+		<form th:if="${loginName != null}" th:action="@{/vote}" method="post" class="vote-form">
 
-      <input type="hidden"
-             name="productId"
-             th:value="${product.productId}">
+			<input type="hidden" name="productId" th:value="${product.productId}">
 
-      <button type="submit"
-              class="btn btn-accent vote-btn"
-              th:disabled="${ticketCount == null or ticketCount <= 0}">
-        投票する
-      </button>
+			<!-- 投票後に同じ商品詳細へ戻るための目印 -->
+			<input type="hidden" name="from" value="detail">
 
-    </form>
+			<!-- 投票確認ポップアップを開く -->
+			<button type="button" class="btn btn-accent vote-btn" th:data-vote-name="${product.name}" aria-haspopup="dialog"
+				disabled>
+				投票する
+			</button>
 
-  </div>
+		</form>
+
+	</div>
 
 </div>
 
 
 <!-- ===== 投票結果メッセージ ===== -->
 <div th:fragment="message">
+	<!-- ===== 未ログイン時の投票案内 ===== -->
+	<dialog id="voteLoginDialog"
+	        class="vote-dialog"
+	        th:if="${loginName == null}"
+	        aria-labelledby="voteLoginTitle"
+	        aria-describedby="voteLoginText">
 
-  <!-- 投票成功 -->
-  <div class="vote-message"
-       th:if="${voteMessage != null}"
-       th:text="${voteMessage}"
-       role="status">
-    投票ありがとうございます！
-  </div>
+	    <p id="voteLoginTitle" class="vote-question">
+	        人気投票は、会員のお客様がご利用いただけます。
+	    </p>
 
-  <!-- 投票エラー -->
-  <div class="vote-message vote-error"
-       th:if="${voteError != null}"
-       th:text="${voteError}"
-       role="alert">
-    投票券が不足しています。
-  </div>
+	    <p id="voteLoginText" class="vote-balance">
+	        会員登録は無料です。<br>
+	        ログイン画面から新規会員登録もできます。
+	    </p>
+
+	    <div class="vote-dialog-actions">
+
+	        <button type="button"
+	                id="voteLoginCancel"
+	                class="vote-dialog-cancel"
+	                autofocus>
+	            閉じる
+	        </button>
+
+	        <a th:href="@{/login}"
+	           class="vote-dialog-confirm">
+	            ログインする
+	        </a>
+
+	    </div>
+
+	</dialog>
+	<!-- ===== 投票確認ポップアップ ===== -->
+	<dialog id="voteDialog"
+	        class="vote-dialog"
+	        th:if="${loginName != null}"
+	        th:data-count="${ticketCount ?: 0}"
+	        aria-labelledby="voteQuestion"
+	        aria-describedby="voteBalance">
+
+	  <!-- 投票券がある場合 -->
+	  <th:block th:if="${ticketCount != null and ticketCount > 0}">
+
+	    <p id="voteQuestion" class="vote-question">
+	      投票券を1枚使って投票しますか？
+	    </p>
+
+	    <p id="voteBalance" class="vote-balance">
+	      残り 3枚 → 2枚
+	    </p>
+
+	  </th:block>
+
+	  <!-- 投票券がない場合 -->
+	  <th:block th:if="${ticketCount == null or ticketCount <= 0}">
+
+	    <p id="voteQuestion" class="vote-question">
+	      投票券がありません。
+	    </p>
+
+	    <p id="voteBalance" class="vote-balance">
+	      商品を購入すると、発送後に投票券がもらえます。
+	    </p>
+
+	  </th:block>
+
+	  <!-- 操作ボタン -->
+	  <div class="vote-dialog-actions">
+
+	    <button type="button"
+	            id="voteCancel"
+	            class="vote-dialog-cancel"
+	            autofocus
+	            th:text="${ticketCount != null and ticketCount > 0
+	                ? 'キャンセル' : '閉じる'}">
+	      キャンセル
+	    </button>
+
+	    <button type="button"
+	            id="voteConfirm"
+	            class="vote-dialog-confirm"
+	            th:if="${ticketCount != null and ticketCount > 0}">
+	      投票する
+	    </button>
+
+	    <a th:if="${ticketCount == null or ticketCount <= 0}"
+	       th:href="@{/product}"
+	       class="vote-dialog-confirm">
+	      スイーツを探す
+	    </a>
+
+	  </div>
+
+	</dialog>
+
+	<!-- 投票用JavaScript -->
+	<script th:src="@{/shop/js/vote.js}" defer></script>
+
+	<!-- 投票成功 -->
+	<div class="vote-message" th:if="${voteMessage != null}" th:text="${voteMessage}" role="status">
+		投票ありがとうございます！
+	</div>
+
+	<!-- 投票エラー -->
+	<div class="vote-message vote-error" th:if="${voteError != null}" th:text="${voteError}" role="alert">
+		投票券が不足しています。
+	</div>
 
 </div>
 
