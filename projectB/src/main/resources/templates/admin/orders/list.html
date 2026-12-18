@@ -89,9 +89,9 @@
               発送済み（<span>0</span>）
             </button>
 
-            <button type="button" data-status="キャンセル済み">
-              キャンセル済み（<span>0</span>）
-            </button>
+						<button type="button" data-status="キャンセル">
+						  キャンセル済み（<span>0</span>）
+						</button>
 
           </div>
 
@@ -116,131 +116,71 @@
               </tr>
             </thead>
 
-            <tbody id="orderList">
+						<tbody id="orderList">
 
-              <!-- 以下、表示確認用データ -->
+						  <!-- 注文一覧 -->
+						  <tr th:each="order : ${orders}">
 
-              <tr>
-                <td>10160</td>
-                <td>2026/12/10 12:52</td>
-                <td>鈴木 美咲</td>
-                <td class="order-products">
-                  長崎しっとりカステラ ×1<br>
-                  高知の柚子バターケーキ ×2<br>
-                  瀬戸内レモンのウィークエンド ×2
-                </td>
-                <td class="order-price">¥8,980</td>
-                <td>〒100-0001 東京都千代田区千代田1-1</td>
-                <td>
-                  <select class="order-status" aria-label="注文10160の状況">
-                    <option selected>注文受付</option>
-                    <option>発送準備中</option>
-                    <option>発送済み</option>
-                    <option>キャンセル済み</option>
-                  </select>
-                </td>
-              </tr>
+						    <!-- 注文番号 -->
+						    <td th:text="${order.orderId}"></td>
 
-              <tr>
-                <td>10158</td>
-                <td>2026/12/08 20:21</td>
-                <td>佐藤 健太</td>
-                <td class="order-products">
-                  福岡あまおうのタルト ×2<br>
-                  愛媛みかんのフロマージュ ×1
-                </td>
-                <td class="order-price">¥5,080</td>
-                <td>〒150-0001 東京都渋谷区神宮前1-2-3</td>
-                <td>
-                  <select class="order-status" aria-label="注文10158の状況">
-                    <option>注文受付</option>
-                    <option selected>発送準備中</option>
-                    <option>発送済み</option>
-                    <option>キャンセル済み</option>
-                  </select>
-                </td>
-              </tr>
+						    <!-- 注文日時 -->
+						    <td th:text="${#temporals.format(
+						        order.orderedAt, 'yyyy/MM/dd HH:mm')}"></td>
 
-              <tr>
-                <td>10159</td>
-                <td>2026/12/08 19:32</td>
-                <td>渡辺 真由</td>
-                <td class="order-products">
-                  加賀棒茶の生チョコレート ×2<br>
-                  栃木のとちおとめ苺タルト ×2
-                </td>
-                <td class="order-price">¥7,128</td>
-                <td>〒160-0022 東京都新宿区新宿2-3-4</td>
-                <td>
-                  <select class="order-status" aria-label="注文10159の状況">
-                    <option selected>注文受付</option>
-                    <option>発送準備中</option>
-                    <option>発送済み</option>
-                    <option>キャンセル済み</option>
-                  </select>
-                </td>
-              </tr>
+						    <!-- 会員名 -->
+						    <td th:text="${order.memberName}"></td>
 
-              <tr>
-                <td>10157</td>
-                <td>2026/12/07 19:05</td>
-                <td>小林 由美</td>
-                <td class="order-products">
-                  さくらんぼの琥珀糖 ×1<br>
-                  小倉バターフィナンシェ ×2
-                </td>
-                <td class="order-price">¥5,180</td>
-                <td>〒220-0001 神奈川県横浜市西区北軽井沢1-1</td>
-                <td>
-                  <select class="order-status" aria-label="注文10157の状況">
-                    <option>注文受付</option>
-                    <option>発送準備中</option>
-                    <option selected>発送済み</option>
-                    <option>キャンセル済み</option>
-                  </select>
-                </td>
-              </tr>
+						    <!-- 商品名・数量 -->
+						    <td class="order-products">
+						      <div th:each="product : ${order.products}"
+						           th:text="${product}">
+						      </div>
+						    </td>
 
-              <tr>
-                <td>10154</td>
-                <td>2026/12/05 20:26</td>
-                <td>佐藤 健太</td>
-                <td class="order-products">
-                  熊本和栗のモンブランタルト ×2<br>
-                  宮崎マンゴーのラングドシャ ×2
-                </td>
-                <td class="order-price">¥11,060</td>
-                <td>〒150-0001 東京都渋谷区神宮前1-2-3</td>
-                <td>
-                  <select class="order-status" aria-label="注文10154の状況">
-                    <option>注文受付</option>
-                    <option>発送準備中</option>
-                    <option selected>発送済み</option>
-                    <option>キャンセル済み</option>
-                  </select>
-                </td>
-              </tr>
+						    <!-- 合計金額 -->
+						    <td class="order-price"
+						        th:text="${'¥' + #numbers.formatInteger(
+						        order.totalAmount, 1, 'COMMA')}">
+						    </td>
 
-              <tr>
-                <td>10155</td>
-                <td>2026/12/05 19:07</td>
-                <td>山田 花子</td>
-                <td class="order-products">
-                  出雲の縁結び最中 ×2
-                </td>
-                <td class="order-price">¥3,560</td>
-                <td>〒530-0001 大阪府大阪市北区梅田1-2-3</td>
-                <td>
-                  <select class="order-status" aria-label="注文10155の状況">
-                    <option>注文受付</option>
-                    <option>発送準備中</option>
-                    <option>発送済み</option>
-                    <option selected>キャンセル済み</option>
-                  </select>
-                </td>
-              </tr>
+						    <!-- お届け先 -->
+						    <td th:text="${'〒' + order.shippingPostalCode
+						        + ' ' + order.shippingAddress}">
+						    </td>
 
-            </tbody>
+						    <!-- 注文状況 -->
+						    <td>
+						      <select class="order-status"
+						              th:aria-label="${'注文' + order.orderId + 'の状況'}"
+						              disabled>
+
+						        <option value="注文受付"
+						                th:selected="${order.shippingStatus == '注文受付'}">
+						          注文受付
+						        </option>
+
+						        <option value="発送準備中"
+						                th:selected="${order.shippingStatus == '発送準備中'}">
+						          発送準備中
+						        </option>
+
+						        <option value="発送済み"
+						                th:selected="${order.shippingStatus == '発送済み'}">
+						          発送済み
+						        </option>
+
+						        <option value="キャンセル"
+						                th:selected="${order.shippingStatus == 'キャンセル'}">
+						          キャンセル済み
+						        </option>
+
+						      </select>
+						    </td>
+
+						  </tr>
+
+						</tbody>
 
           </table>
 
