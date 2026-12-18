@@ -1,45 +1,58 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+
 <head>
-  <meta charset="UTF-8">
-  <title>ログイン</title>
+	<meta charset="UTF-8">
+	<title>ログイン</title>
 </head>
+
 <body>
 
-  <h1>ログイン</h1>
+	<h1>ログイン</h1>
 
-  <!-- 会員登録完了 -->
-  <p th:if="${param.registered}">
-    会員登録が完了しました。ログインしてください。
-  </p>
+	<!-- 会員登録完了 -->
+	<p th:if="${param.registered}">
+		会員登録が完了しました。ログインしてください。
+	</p>
 
-  <!-- ログインエラー -->
-  <p th:if="${param.error}">
-    メールアドレスまたはパスワードが違います
-  </p>
+	<!-- パスワード再設定完了 -->
+	<p th:if="${success}" th:text="${success}"></p>
 
-  <!-- ログアウト完了 -->
-  <p th:if="${param.logout}">
-    ログアウトしました
-  </p>
+	<!-- ログインエラー -->
+	<p th:if="${param.error}">
+		メールアドレスまたはパスワードが違います
+	</p>
 
-  <form th:action="@{/login}" method="post">
-    <div>
-      <label>
-        メールアドレス
-        <input type="email" name="email" required>
-      </label>
-    </div>
+	<!-- ログアウト完了 -->
+	<p th:if="${param.logout}">
+		ログアウトしました
+	</p>
 
-    <div>
-      <label>
-        パスワード
-        <input type="password" name="password" required>
-      </label>
-    </div>
+	<form th:action="@{/login}" method="post">
+		<div>
+			<label>
+				メールアドレス
+				<input type="email" name="email" required>
+			</label>
+		</div>
 
-    <button type="submit">ログイン</button>
-  </form>
+		<div>
+			<label>
+				パスワード
+				<input type="password" name="password" required>
+			</label>
+		</div>
+
+		<button type="submit">ログイン</button>
+	</form>
+
+	<!-- パスワード再設定 -->
+	<p>
+		<a th:href="@{/password-reset}">
+			パスワードを忘れた方はこちら
+		</a>
+	</p>
 
 </body>
+
 </html>
