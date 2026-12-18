@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<!--
+  商品一覧（スイーツの種類から探す／キーワード検索／カテゴリ絞り込み／都道府県別）
+  URL：/product ・ /product/search ・ /product/category/{カテゴリID} ・ /product/prefecture/{都道府県ID}
+
+  Controller から受け取る値
+    searchForm     … ProductSearchForm（入力された条件）
+    products       … List<Product>（条件に合う販売中の商品。並び順も Controller 側でそろえる）
+    newProductIds  … List<Integer>（NEW マークを付ける商品ID）
+    categories     … List<Category>
+    categoryCounts … Map<Integer, Long>（カテゴリIDごとの販売中の商品数。なければ数は出さない）
+    allergens      … List<Allergen>（allergenType 1：特定原材料8品目／2：準ずるもの20品目）
+    regions        … List<Region>
+    prefecture     … Prefecture（都道府県で絞り込んだとき。ないときは null）
+    unknownCount   … Integer（アレルギーで絞り込んだときに、情報が未確認で外した商品の数）
+-->
+<head>
+  <th:block th:replace="~{fragments/shop :: head}"></th:block>
+  <link rel="stylesheet" th:href="@{/shop/css/list.css}" href="../../../static/shop/css/list.css">
+  <title th:text="${prefecture != null} ? |${prefecture.name}のスイーツ｜47 SWEETS MARKET| : 'スイーツの種類から探す｜47 SWEETS MARKET'">スイーツの種類から探す｜47 SWEETS MARKET</title>
+</head>
+<body th:with="kwCount=${#arrays.length(#strings.arraySplit(searchForm.keyword == null ? '' : searchForm.keyword, ' 　'))},
+               isSearch=${kwCount > 0},
+               anyCond=${kwCount > 0 or !#lists.isEmpty(searchForm.cat) or !#lists.isEmpty(searchForm.alg)
+                         or searchForm.region != null or searchForm.pref != null or searchForm.pick == 'rec'}">
+
+  <div th:replace="~{fragments/shop :: header(${prefecture != null} ? 'area' : 'product')}"></div>
+
+  <main>
+    <div class="wrap">
+      <!-- パンくず -->
+      <th:block th:if="${prefecture != null}">
+        <nav th:replace="~{fragments/shop :: crumb3('地域からスイーツを探す', '/#top-map', |${prefecture.region.name}地方|, |/area/${prefecture.region.regionId}|, ${prefecture.name})}"></nav>
+      </th:block>
+      <th:block th:if="${prefecture == null and isSearch}">
+        <nav th:replace="~{fragments/shop :: crumb1('検索結果')}"></nav>
+      </th:block>
+      <th:block th:if="${prefecture == null and !isSearch}">
+        <nav th:replace="~{fragments/shop :: crumb1('スイーツの種類から探す')}"></nav>
+      </th:block>
+
+      <div class="list-layout">
+        <!-- ===== 左：絞り込み ===== -->
+        <aside class="filter card">
+          <form id="flt" th:action="@{/product}" action="#" method="get" role="search" aria-label="商品の絞り込み">
+            <input type="hidden" name="pref" th:value="${searchForm.pref}">
+            <input type="hidden" name="pick" th:value="${searchForm.pick}">
+
+            <details class="fg" open>
+              <summary>キーワード</summary>
+              <div class="kw">
+                <input class="input" type="text" name="keyword" th:value="${searchForm.keyword}" placeholder="例：いちご 抹茶" aria-label="キーワード">
+                <button class="btn btn-main btn-sm" type="submit">検索</button>
+              </div>
+              <div class="kw-mode" role="radiogroup" aria-label="複数キーワードの扱い">
+                <label class="chk"><input type="radio" name="mode" value="and" th:checked="${searchForm.mode != 'or'}"><span>すべて含む</span></label>
+                <label class="chk"><input type="radio" name="mode" value="or" th:checked="${searchForm.mode == 'or'}"><span>いずれかを含む</span></label>
+              </div>
+              <p class="note">キーワードを入力していただくと、商品名・都道府県・原材料などから、ご希望のスイーツを探せます。</p>
+            </details>
+
+            <details class="fg" open>
+              <summary>種類（複数選択可）</summary>
+              <label class="chk" th:each="c : ${categories}">
+                <input type="checkbox" name="cat" th:value="${c.categoryId}" th:checked="${#lists.contains(searchForm.cat, c.categoryId)}">
+                <span th:text="${c.name}">カテゴリ</span>
+                <small th:if="${categoryCounts != null}" th:text="${categoryCounts.get(c.categoryId) ?: 0}">0</small>
+              </label>
+            </details>
+
+            <details class="fg" th:open="${!#lists.isEmpty(searchForm.alg)}">
+              <summary>アレルギー（含む商品を除外）</summary>
+              <p class="note">チェックした品目を原材料に含む商品を表示しません。</p>
+              <div class="chk-grid">
+                <th:block th:each="a : ${allergens}">
+                  <label class="chk" th:if="${a.allergenType == 1}">
+                    <input type="checkbox" name="alg" th:value="${a.code}" th:checked="${#lists.contains(searchForm.alg, a.code)}">
+                    <span th:text="${a.name}">卵</span>
+                  </label>
+                </th:block>
+              </div>
+              <!-- チェックが入っているときは product-list.js で開く -->
+              <details class="fg-sub">
+                <summary>特定原材料に準ずるもの</summary>
+                <div class="chk-grid">
+                  <th:block th:each="a : ${allergens}">
+                    <label class="chk" th:if="${a.allergenType == 2}">
+                      <input type="checkbox" name="alg" th:value="${a.code}" th:checked="${#lists.contains(searchForm.alg, a.code)}">
+                      <span th:text="${a.name}">大豆</span>
+                    </label>
+                  </th:block>
+                </div>
+              </details>
+              <p class="note warn">アレルギー情報が未確認の商品は、安全が確認できないため絞り込み中は表示しません。</p>
+            </details>
+
+            <details class="fg" open>
+              <summary>地域</summary>
+              <select class="select" name="region" aria-label="地域">
+                <option value="">すべての地域</option>
+                <option th:each="r : ${regions}" th:value="${r.regionId}" th:text="|${r.name}地方|"
+                        th:selected="${searchForm.region == r.regionId}">地方</option>
+              </select>
+            </details>
+
+            <a class="btn btn-line btn-sm btn-block" th:if="${anyCond}" th:href="@{/product(sort=${searchForm.sort})}" href="#">条件をすべて解除</a>
+          </form>
+        </aside>
+
+        <!-- ===== 右：結果 ===== -->
+        <div class="list-main">
+          <div class="toolbar">
+            <h1 class="grow list-title">
+              <th:block th:text="${isSearch} ? '検索結果' : (${anyCond} ? '絞り込み結果' : 'すべてのスイーツ')">すべてのスイーツ</th:block>
+              <span th:text="|${#lists.size(products)}件|">0件</span>
+            </h1>
+            <label class="sort-lbl">並び順
+              <select class="select" name="sort" form="flt" aria-label="並び順">
+                <option value="rec"  th:selected="${searchForm.sort == 'rec'}">おすすめ順</option>
+                <option value="new"  th:selected="${searchForm.sort == 'new'}">新着順</option>
+                <option value="vote" th:selected="${searchForm.sort == 'vote'}">人気（投票数）順</option>
+                <option value="low"  th:selected="${searchForm.sort == 'low'}">価格の安い順</option>
+                <option value="high" th:selected="${searchForm.sort == 'high'}">価格の高い順</option>
+              </select>
+            </label>
+          </div>
+
+          <!-- 選択中の条件（× で1つずつ解除） -->
+          <div class="chips" th:if="${anyCond}" aria-label="選択中の条件">
+            <a class="chip-x" href="#" th:if="${isSearch}" data-remove="keyword"
+               th:aria-label="|キーワード：${#strings.trim(searchForm.keyword)}を解除|">
+              <th:block th:text="|キーワード：${#strings.trim(searchForm.keyword)}${kwCount > 1 ? (searchForm.mode == 'or' ? '（いずれか）' : '（すべて）') : ''}|">キーワード</th:block>
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </a>
+            <th:block th:each="c : ${categories}">
+              <a class="chip-x" href="#" th:if="${#lists.contains(searchForm.cat, c.categoryId)}"
+                 data-remove="cat" th:data-value="${c.categoryId}" th:aria-label="|${c.name}を解除|">
+                <th:block th:text="${c.name}">カテゴリ</th:block>
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+              </a>
+            </th:block>
+            <th:block th:each="a : ${allergens}">
+              <a class="chip-x" href="#" th:if="${#lists.contains(searchForm.alg, a.code)}"
+                 data-remove="alg" th:data-value="${a.code}" th:aria-label="|${a.name}を除外を解除|">
+                <th:block th:text="|${a.name}を除外|">卵を除外</th:block>
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+              </a>
+            </th:block>
+            <th:block th:each="r : ${regions}">
+              <a class="chip-x" href="#" th:if="${searchForm.region == r.regionId}"
+                 data-remove="region" th:aria-label="|${r.name}地方を解除|">
+                <th:block th:text="|${r.name}地方|">地方</th:block>
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+              </a>
+            </th:block>
+            <a class="chip-x" href="#" th:if="${prefecture != null}" data-remove="pref" th:aria-label="|${prefecture.name}を解除|">
+              <th:block th:text="${prefecture.name}">都道府県</th:block>
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </a>
+            <a class="chip-x" href="#" th:if="${searchForm.pick == 'rec'}" data-remove="pick" aria-label="おすすめスイーツを解除">
+              おすすめスイーツ
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </a>
+            <a class="linkish" th:href="@{/product(sort=${searchForm.sort})}" href="#">すべて解除</a>
+          </div>
+
+          <p class="notice" th:if="${unknownCount != null and unknownCount > 0}"
+             th:text="|アレルギー情報が未確認の商品（${unknownCount}件）は、表示していません。|">アレルギー情報が未確認の商品（0件）は、表示していません。</p>
+
+          <!-- 商品 -->
+          <div class="grid" th:unless="${#lists.isEmpty(products)}">
+            <th:block th:each="p : ${products}">
+              <article th:replace="~{fragments/product-card :: card(${p}, ${newProductIds != null and #lists.contains(newProductIds, p.productId)})}"></article>
+            </th:block>
+          </div>
+
+          <!-- 0件 -->
+          <div class="empty card" th:if="${#lists.isEmpty(products)}">
+            <p>条件に合うスイーツが見つかりませんでした。<br>キーワードを変えるか、条件を減らしてみてください。</p>
+            <div class="empty-acts" th:with="orBtn=${kwCount > 1 and searchForm.mode != 'or'}">
+              <button class="btn btn-main" type="button" th:if="${orBtn}" data-mode-or>いずれかのキーワードを含む商品を探す</button>
+              <a class="btn" th:classappend="${orBtn} ? 'btn-line' : 'btn-main'" th:href="@{/product(sort=${searchForm.sort})}" href="#">条件をすべて解除</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer th:replace="~{fragments/shop :: footer}"></footer>
+  <script th:src="@{/shop/js/product-list.js}" src="../../../static/shop/js/product-list.js"></script>
+</body>
+</html>
