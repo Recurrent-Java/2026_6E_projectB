@@ -83,6 +83,52 @@ nav.gnav a {
 nav.gnav a:hover, nav.gnav a.on { border-bottom-color: var(--accent); background: rgba(255, 255, 255, .1); }
 .lb-sp { display: none; }
 
+/* ---------- グローバルナビのプルダウン（メガメニュー） ----------
+   PC：マウスを乗せると開く／スマホ・タブレット：タップで開閉（shop/js/header.js が .open を付ける） */
+nav.gnav { position: relative; z-index: 30; }
+.gn-item { position: static; }
+.gn-item:hover > a.gn-top, .gn-item.open > a.gn-top { border-bottom-color: var(--accent); background: rgba(255, 255, 255, .1); }
+.gn-arrow { display: inline-flex; transition: transform .2s; }
+.gn-item.open .gn-arrow { transform: rotate(180deg); }
+
+.mega {
+  display: none; position: absolute; left: 0; right: 0; top: 100%; z-index: 40;
+  max-height: calc(100vh - 140px); overflow-y: auto;
+  background: #FFF4E4; border-top: 3px solid var(--accent); box-shadow: 0 18px 30px rgba(63, 22, 3, .16);
+}
+@media (hover: hover) and (pointer: fine) {
+  .gn-item.has-sub:hover > .mega { display: block; }
+  .gn-item.has-sub:hover .gn-arrow { transform: rotate(180deg); }
+}
+.gn-item.has-sub:focus-within > .mega, .gn-item.open > .mega { display: block; }
+.mega-in { max-width: 1180px; margin: 0 auto; padding: 22px 16px 26px; }
+.mega-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.mega-head b { color: var(--ink); font-size: 17px; font-weight: 900; }
+
+/* ナビの白文字・下線の指定を、プルダウンの中では打ち消す */
+nav.gnav .mega a { display: block; padding: 0; border-bottom: 0; background: none; color: var(--ink); font-size: inherit; font-weight: 700; white-space: normal; }
+nav.gnav .mega .mega-head a { display: inline-flex; align-items: center; gap: 4px; color: var(--main-deep); font-size: 14px; }
+
+/* カード（写真＋名前＋商品数） */
+.mega-cats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 22px; }
+.mega-cats.mega-rg { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px 18px; }
+.mc-img { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 10px; background: var(--muted-bg); }
+.mc-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .25s; }
+.mc:hover .mc-img img { transform: scale(1.05); }
+.mc-lbl { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 2px; border-bottom: 1px solid #EAD3B5; font-size: 15px; }
+.mc-lbl small { display: block; color: var(--ink-2); font-size: 12px; font-weight: 500; }
+.mc-lbl svg { flex-shrink: 0; color: var(--main-deep); }
+.mc:hover .mc-lbl { color: var(--main-deep); }
+
+/* 地方の色の丸（色は map.css の .rg-0〜.rg-5 と同じ） */
+.mc-dot { position: absolute; left: 10px; bottom: 10px; width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 3px #fff; }
+.mc-dot.rg-0 { background: #A9C1D9; }
+.mc-dot.rg-1 { background: #ECD27F; }
+.mc-dot.rg-2 { background: #B7CB9C; }
+.mc-dot.rg-3 { background: #C7B7DC; }
+.mc-dot.rg-4 { background: #F2C08F; }
+.mc-dot.rg-5 { background: #93C9C2; }
+
 /* ---------- パンくず ---------- */
 .crumb { padding: 16px 0; color: var(--ink-2); font-size: 13px; }
 .crumb a:hover { text-decoration: underline; }
@@ -120,6 +166,7 @@ footer.site::before {
 /* ---------- 画面幅に合わせた調整 ---------- */
 @media (max-width: 1100px) {
   nav.gnav a { padding: 13px 18px; }
+  .mega-cats.mega-rg { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 960px) {
   .hd { flex-wrap: wrap; }
@@ -127,6 +174,8 @@ footer.site::before {
   .lb-pc { display: none; }
   .lb-sp { display: inline; }
   nav.gnav a { padding: 12px 16px; }
+  .mega-cats { gap: 12px; }
+  .mega-cats.mega-rg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
   .topbar { padding: 5px 12px; font-size: 12px; }
@@ -145,6 +194,8 @@ footer.site::before {
   .hd-user-ic svg { width: 17px; height: 17px; }
   nav.gnav ul { display: grid; grid-template-columns: 1fr 1fr; padding: 0; }
   nav.gnav a { justify-content: center; padding: 10px 6px; border-bottom-width: 3px; font-size: 13px; }
+  .mega-in { padding: 16px 16px 20px; }
+  .mega-cats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ft-links { gap: 8px 16px; font-size: 12px; }
   .err-code { font-size: 48px; }
   .err-title { font-size: 20px; }
