@@ -7,6 +7,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.recurrent.projectB.common.security.LoginUserDetails;
 import com.recurrent.projectB.common.util.CurrentUser;
+import com.recurrent.projectB.repository.VoteRepository.VoteRanking;
 import com.recurrent.projectB.service.VoteService;
 
 import lombok.RequiredArgsConstructor;
@@ -20,8 +21,10 @@ public class VoteController {
     // 商品への投票
     @PostMapping("/vote")
     public String vote(
-            @RequestParam("productId") Integer productId,
-            RedirectAttributes redirectAttributes) {
+        @RequestParam("productId") Integer productId,
+        @RequestParam(value = "from",
+                defaultValue = "ranking") String from,
+        RedirectAttributes redirectAttributes) {
 
         // ログイン中の会員情報を取得
         LoginUserDetails loginUser = CurrentUser.get()
@@ -34,14 +37,20 @@ public class VoteController {
         }
 
         try {
-            // 投票処理
-            String productName = voteService.vote(
-                    loginUser.getId(), productId);
+       // 投票処理・最新ランキング情報の取得
+        	VoteRanking result = voteService.vote(
+        	        loginUser.getId(), productId);
 
-            // 投票完了メッセージ
-            redirectAttributes.addFlashAttribute(
-                    "voteMessage",
-                    "投票ありがとうございます！" + productName + "に1票");
+        	// 投票完了メッセージ
+        	redirectAttributes.addFlashAttribute(
+        	        "voteMessage",
+        	        "投票ありがとうございます！ "
+        	        + result.getProductName()
+        	        + "は現在"
+        	        + result.getRankNo()
+        	        + "位（"
+        	        + String.format("%,d", result.getVoteCount())
+        	        + "票）");
 
         } catch (IllegalArgumentException | IllegalStateException e) {
 
@@ -50,6 +59,12 @@ public class VoteController {
                     "voteError", e.getMessage());
         }
 
+     // 商品詳細画面から投票した場合
+        if ("detail".equals(from)) {
+            return "redirect:/product/" + productId;
+        }
+
+        // 人気ランキング画面から投票した場合
         return "redirect:/ranking";
     }
 }

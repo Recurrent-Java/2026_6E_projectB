@@ -1,6 +1,7 @@
 
 package com.recurrent.projectB.shop.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
 import org.springframework.stereotype.Controller;
@@ -23,10 +24,10 @@ public class MemberRegisterController {
 
     // 会員登録画面表示
     @GetMapping("/register")
-    public String registerForm(Model model) {
+    public String registerForm(Model model, HttpServletRequest request) {
+        request.getSession(true);
 
         model.addAttribute("userRegisterForm", new UserRegisterForm());
-
         return "shop/register";
     }
 

@@ -1,0 +1,93 @@
+/* ========================================
+   お問い合わせ画面
+======================================== */
+
+/* お問い合わせパネル */
+.inquiry-page .inquiry-panel {
+    min-width: 0;
+    padding: 32px;
+}
+
+/* ページタイトル */
+.inquiry-page .inquiry-panel h1 {
+    margin: 0 0 24px;
+    font-size: 24px;
+}
+
+/* お問い合わせ案内 */
+.inquiry-page .inquiry-notice {
+    margin-bottom: 32px;
+    padding: 16px 20px;
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+    line-height: 1.8;
+}
+
+.inquiry-page .inquiry-notice p {
+    margin: 0;
+}
+
+/* 入力フォーム全体 */
+.inquiry-page .inquiry-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* 各入力項目 */
+.inquiry-page .field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* 項目名 */
+.inquiry-page .field label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+}
+
+/* 入力欄 */
+.inquiry-page .field .input {
+    width: 100%;
+    box-sizing: border-box;
+    font: inherit;
+}
+
+/* お問い合わせ内容 */
+.inquiry-page textarea.input {
+    min-height: 180px;
+    resize: vertical;
+}
+
+/* 必須・任意ラベル */
+.inquiry-page .field .req,
+.inquiry-page .field .opt {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: normal;
+    line-height: 1.5;
+}
+
+/* 必須ラベル */
+.inquiry-page .field .req {
+    background-color: #b94a48;
+    color: #fff;
+}
+
+/* 任意ラベル */
+.inquiry-page .field .opt {
+    background-color: #eeeeee;
+    color: #666;
+}
+
+/* 読み取り専用の入力欄 */
+.inquiry-page .input[readonly] {
+    background-color: #f5f5f5;
+    color: #666;
+    cursor: default;
+}

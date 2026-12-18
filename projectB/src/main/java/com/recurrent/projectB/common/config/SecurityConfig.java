@@ -39,21 +39,22 @@ public class SecurityConfig {
     public SecurityFilterChain adminFilterChain(HttpSecurity http,
             AdminUserDetailsService adminUds, PasswordEncoder encoder) throws Exception {
         http
-            .securityMatcher("/admin/**")
-            .authenticationManager(authenticationManager(adminUds, encoder))
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/admin/login", "/admin/css/**").permitAll()
-                .anyRequest().hasRole("ADMIN"))
-            .formLogin(form -> form
-                .loginPage("/admin/login")
-                .loginProcessingUrl("/admin/login")
-                .usernameParameter("username")
-                .passwordParameter("password")
-                .defaultSuccessUrl("/admin", true)
-                .failureUrl("/admin/login?error"))
-            .logout(logout -> logout
-                .logoutUrl("/admin/logout")
-                .logoutSuccessUrl("/admin/login?logout"));
+                .securityMatcher("/admin/**")
+                .authenticationManager(authenticationManager(adminUds, encoder))
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/admin/login", "/admin/css/**").permitAll()
+                        .anyRequest().hasRole("ADMIN"))
+                .formLogin(form -> form
+                        .loginPage("/admin/login")
+                        .loginProcessingUrl("/admin/login")
+                        .usernameParameter("username")
+                        .passwordParameter("password")
+                        .defaultSuccessUrl("/admin", true)
+                        .failureUrl("/admin/login?error"))
+                .logout(logout -> logout
+                        .logoutUrl("/admin/logout")
+                        .logoutSuccessUrl("/admin/login?logout"));
+
         return http.build();
     }
 
@@ -63,23 +64,39 @@ public class SecurityConfig {
     public SecurityFilterChain memberFilterChain(HttpSecurity http,
             MemberUserDetailsService memberUds, PasswordEncoder encoder) throws Exception {
         http
-            .authenticationManager(authenticationManager(memberUds, encoder))
-            .authorizeHttpRequests(auth -> auth
-                // ログインが必要なURL（URL名は他の担当の画面に合わせて、あとで修正する）
-                .requestMatchers("/mypage/**", "/cart/**", "/orders/**",
-                                 "/withdraw/**", "/inquiry/**").hasRole("MEMBER")
-                // 上記以外は今は誰でも見られる（他の担当の画面確認を止めないため）
-                .anyRequest().permitAll())
-            .formLogin(form -> form
-                .loginPage("/login")
-                .loginProcessingUrl("/login")
-                .usernameParameter("email")
-                .passwordParameter("password")
-                .defaultSuccessUrl("/")
-                .failureUrl("/login?error"))
-            .logout(logout -> logout
-                .logoutUrl("/logout")
-                .logoutSuccessUrl("/"));
+                .authenticationManager(authenticationManager(memberUds, encoder))
+                .authorizeHttpRequests(auth -> auth
+                        // CSS・JavaScript・画像はログイン不要
+                        .requestMatchers(
+                                "/css/**",
+                                "/shop/css/**",
+                                "/js/**",
+                                "/images/**",
+                                "/shop/images/**")
+                        .permitAll()
+
+                        // ログインが必要なURL
+                        .requestMatchers(
+                                "/mypage/**",
+                                "/cart/**",
+                                "/orders/**",
+                                "/withdraw/**",
+                                "/inquiry/**")
+                        .hasRole("MEMBER")
+
+                        // その他は誰でも閲覧可能
+                        .anyRequest().permitAll())
+                .formLogin(form -> form
+                        .loginPage("/login")
+                        .loginProcessingUrl("/login")
+                        .usernameParameter("email")
+                        .passwordParameter("password")
+                        .defaultSuccessUrl("/")
+                        .failureUrl("/login?error"))
+                .logout(logout -> logout
+                        .logoutUrl("/logout")
+                        .logoutSuccessUrl("/"));
+
         return http.build();
     }
 }

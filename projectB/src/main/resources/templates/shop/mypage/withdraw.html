@@ -1,0 +1,66 @@
+
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <th:block th:replace="~{fragments/shop :: head}"></th:block>
+    <title>退会確認｜47 SWEETS MARKET</title>
+    <link rel="stylesheet" th:href="@{/shop/css/mypage.css}">
+</head>
+
+<body>
+
+    <!-- ヘッダー -->
+    <div th:replace="~{fragments/shop :: header('')}"></div>
+
+    <main>
+        <div class="wrap">
+
+            <!-- パンくずリスト -->
+            <nav th:replace="~{fragments/shop :: crumb1('退会確認')}"></nav>
+
+            <section class="mypage-content">
+
+                <h1 class="mypage-title">退会確認</h1>
+
+                <p>
+                    退会手続きを行います。<br>
+                    以下の内容を確認してください。
+                </p>
+
+                <ul>
+                    <li>退会すると、会員情報は退会済みとして扱われます。</li>
+                    <li>保有している投票券はすべて失効します。</li>
+                    <li>退会後はログインできなくなります。</li>
+                    <li>注文受付・発送準備中の注文がある場合は退会できません。</li>
+                </ul>
+
+                <!-- 未発送注文がある場合のエラー -->
+                <p th:if="${param.error}" class="error-message">
+                    発送前の注文があるため、現在退会できません。
+                </p>
+
+                <!-- ボタン -->
+                <div class="mypage-actions">
+
+                    <form th:action="@{/withdraw}" method="post">
+                        <button type="submit" class="btn-member-edit">
+                            退会する
+                        </button>
+                    </form>
+
+                    <a th:href="@{/mypage}">
+                        マイページに戻る
+                    </a>
+
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <!-- フッター -->
+    <footer th:replace="~{fragments/shop :: footer}"></footer>
+
+</body>
+</html>

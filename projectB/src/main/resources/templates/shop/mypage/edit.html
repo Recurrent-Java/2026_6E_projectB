@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<th:block th:replace="~{fragments/shop :: head}"></th:block>
+	<title>会員情報編集｜47 SWEETS MARKET</title>
+	<link rel="stylesheet" th:href="@{/shop/css/mypage.css}">
+	<link rel="stylesheet" th:href="@{/shop/css/mypage-sidebar.css}">
+</head>
+
+<body>
+
+	<div th:replace="~{fragments/shop :: header('')}"></div>
+
+	<main>
+		<div class="wrap">
+
+			<nav th:replace="~{fragments/shop :: crumb1('会員情報編集')}"></nav>
+
+			<section class="mypage-content">
+
+				<h1 class="mypage-title">会員情報編集</h1>
+
+				<form th:action="@{/mypage/edit}" th:object="${userEditForm}" method="post">
+
+					<table class="member-info-table">
+						<tbody>
+							<tr>
+								<th>氏名</th>
+								<td>
+									<input type="text" th:field="*{name}">
+									<p class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></p>
+								</td>
+							</tr>
+
+							<tr>
+								<th>メールアドレス</th>
+								<td>
+									<input type="email" th:field="*{email}">
+									<p class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">
+									</p>
+								</td>
+							</tr>
+
+							<tr>
+								<th>電話番号</th>
+								<td>
+									<input type="tel" th:field="*{phoneNumber}">
+									<p class="field-error" th:if="${#fields.hasErrors('phoneNumber')}"
+										th:errors="*{phoneNumber}"></p>
+								</td>
+							</tr>
+
+							<tr>
+								<th>郵便番号</th>
+								<td>
+									<input type="text" th:field="*{postalCode}">
+									<p class="field-error" th:if="${#fields.hasErrors('postalCode')}"
+										th:errors="*{postalCode}"></p>
+								</td>
+							</tr>
+
+							<tr>
+								<th>住所</th>
+								<td>
+									<input type="text" th:field="*{address}">
+									<p class="field-error" th:if="${#fields.hasErrors('address')}"
+										th:errors="*{address}"></p>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+
+					<div class="mypage-actions">
+						<button type="submit" class="btn-member-edit">
+							変更を保存
+						</button>
+
+						<a th:href="@{/mypage}" class="btn-cancel">
+							キャンセル
+						</a>
+					</div>
+
+				</form>
+
+			</section>
+		</div>
+	</main>
+
+	<footer th:replace="~{fragments/shop :: footer}"></footer>
+
+</body>
+
+</html>
