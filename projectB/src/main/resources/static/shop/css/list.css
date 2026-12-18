@@ -1,0 +1,77 @@
+/* =====================================================================
+   商品一覧（shop/product/list.html）
+   左：絞り込み（260px）／右：並び順・選択中の条件・商品カード
+   ===================================================================== */
+
+/* ---------- 全体の並び ---------- */
+.list-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px; align-items: start; padding-bottom: 56px; }
+
+/* ---------- 絞り込み ---------- */
+.filter { padding: 6px 18px 18px; }
+details.fg { padding: 10px 0; border-bottom: 1px solid var(--line); }
+details.fg > summary,
+details.fg-sub > summary {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 4px 0; font-size: 14px; font-weight: 900; cursor: pointer; list-style: none;
+}
+details.fg > summary::-webkit-details-marker,
+details.fg-sub > summary::-webkit-details-marker { display: none; }
+details.fg > summary::after,
+details.fg-sub > summary::after { content: "＋"; color: var(--main-deep); }
+details.fg[open] > summary::after,
+details.fg-sub[open] > summary::after { content: "－"; }
+details.fg-sub { margin-top: 6px; }
+details.fg-sub > summary { color: var(--ink-2); font-size: 13px; }
+.filter .note { margin: 4px 0; font-size: 12px; }
+.filter .note.warn { color: #8A3B00; }
+.filter .btn-block { margin-top: 14px; }
+.filter .select { padding: 8px 10px; }
+
+/* キーワード */
+.kw { display: flex; gap: 6px; margin: 6px 0; }
+.kw .input { flex: 1; min-width: 0; padding: 8px 10px; }
+.kw .btn { flex-shrink: 0; padding: 6px 14px; white-space: nowrap; }
+.kw-mode { display: flex; flex-wrap: nowrap; gap: 4px 10px; margin: 8px 0 2px; }
+.kw-mode .chk { flex: 0 0 auto; gap: 5px; padding: 2px 0; font-size: 12px; }
+.kw-mode .chk input { width: 15px; height: 15px; }
+
+/* チェックボックス */
+.chk { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 14px; cursor: pointer; }
+.chk input { flex-shrink: 0; width: 18px; height: 18px; margin: 0; accent-color: var(--main); }
+.chk input:checked + span { color: var(--main-deep); font-weight: 900; }
+.chk small { margin-left: auto; color: var(--ink-2); }
+.chk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
+
+/* ---------- 見出し・並び順 ---------- */
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 16px; }
+.toolbar .grow { flex: 1; }
+.list-title { font-size: 22px; font-weight: 900; white-space: nowrap; }
+.list-title span { color: var(--ink-2); font-size: 14px; }
+.sort-lbl { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.sort-lbl .select { width: auto; padding: 8px 10px; }
+
+/* ---------- 選択中の条件 ---------- */
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -4px 0 14px; }
+.chip-x {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px 4px 12px; border-radius: 999px;
+  background: #FFE1CF; color: #8A2C00; font-size: 13px; font-weight: 700;
+}
+.chip-x:hover { background: #FFCFB3; }
+.linkish { color: var(--main-deep); font-size: 13px; font-weight: 700; text-decoration: underline; }
+
+/* アレルギー情報が未確認で外した商品のお知らせ */
+.notice { margin: 0 0 14px; padding: 8px 12px; border-radius: 8px; background: #FFF1B8; color: #5A4100; font-size: 13px; font-weight: 700; }
+
+/* ---------- 商品カード（右側が狭いので3列） ---------- */
+.list-main .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* ---------- 画面幅に合わせた調整 ---------- */
+@media (max-width: 960px) {
+  .list-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .list-main .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .toolbar .list-title { flex-basis: 100%; }
+  .list-title { font-size: 19px; }
+}

@@ -30,5 +30,3 @@ body {
 /* ---------- ログイン画面 ---------- */
 .adm-login { display: grid; place-items: center; min-height: 100vh; padding: 16px; background: var(--sub); }
 .adm-login .card { width: 420px; padding: 32px; }
-
-
