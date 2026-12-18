@@ -1,0 +1,95 @@
+/* ========================================
+   マイページ共通レイアウト
+======================================== */
+
+.mypage-layout {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+/* スマートフォン対応 */
+@media (max-width: 760px) {
+    .mypage-layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+}
+/* ========================================
+   マイページ共通サイドバー
+======================================== */
+
+/* サイドバー全体 */
+.mypage-sidebar {
+    padding: 16px 12px;
+    align-self: start;
+    min-width: 0;
+}
+
+/* 会員情報 */
+.mypage-member {
+    padding: 8px 14px 20px;
+    overflow-wrap: anywhere;
+}
+
+/* 会員氏名 */
+.mypage-member strong {
+    font-size: 16px;
+    font-weight: 900;
+}
+
+/* 投票券残枚数 */
+.mypage-ticket {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 2px 12px;
+    background-color: var(--accent);
+    color: var(--ink);
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* ========================================
+   サイドバーメニュー
+======================================== */
+
+.mypage-side-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+/* メニュー・ログアウトボタン共通 */
+.mypage-side-nav a,
+.mypage-side-nav button {
+    display: block;
+    width: 100%;
+    padding: 12px 14px;
+    background: transparent;
+    border: none;
+    border-radius: var(--r-sm);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+/* マウスを乗せたとき */
+.mypage-side-nav a:hover,
+.mypage-side-nav button:hover {
+    background-color: var(--muted-bg);
+}
+
+/* 現在表示中のメニュー */
+.mypage-side-nav a.active {
+    background-color: var(--sub);
+}
+
+/* ログアウトフォーム */
+.mypage-side-nav form {
+    margin: 0;
+}
