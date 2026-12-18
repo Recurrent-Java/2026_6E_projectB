@@ -17,7 +17,7 @@
 -->
 
 <head>
-	<<<<<<< HEAD <th:block th:replace="~{fragments/shop :: head}">
+ <th:block th:replace="~{fragments/shop :: head}">
 		</th:block>
 		<link rel="stylesheet" th:href="@{/shop/css/list.css}" href="../../../static/shop/css/list.css">
 		<title
@@ -25,20 +25,20 @@
 			スイーツの種類から探す｜47 SWEETS MARKET</title>
 </head>
 
-=======
+
 <th:block th:replace="~{fragments/shop :: head}"></th:block>
 <link rel="stylesheet" th:href="@{/shop/css/list.css}" href="../../../static/shop/css/list.css">
 <title th:text="${prefecture != null} ? |${prefecture.name}のスイーツ｜47 SWEETS MARKET| : 'スイーツの種類から探す｜47 SWEETS MARKET'">
 	スイーツの種類から探す｜47 SWEETS MARKET</title>
 </head>
->>>>>>> a1786b79300cd2b3c5c72f42b085fb04b69f6163
+
 
 <body th:with="kwCount=${#arrays.length(#strings.arraySplit(searchForm.keyword == null ? '' : searchForm.keyword, ' 　'))},
                isSearch=${kwCount > 0},
                anyCond=${kwCount > 0 or !#lists.isEmpty(searchForm.cat) or !#lists.isEmpty(searchForm.alg)
                          or searchForm.region != null or searchForm.pref != null or searchForm.pick == 'rec'}">
 
-	<<<<<<< HEAD <div th:replace="~{fragments/shop :: header(${prefecture != null} ? 'area' : 'product')}">
+	<div th:replace="~{fragments/shop :: header(${prefecture != null} ? 'area' : 'product')}">
 		</div>
 
 		<main>
