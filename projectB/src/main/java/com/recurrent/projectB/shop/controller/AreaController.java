@@ -24,14 +24,14 @@ public class AreaController {
         return "redirect:/#top-map";
     }
 
-    /** 地域ページ（地方を選んだあと、都道府県を選ぶ） */
+    /** 地域ページ（選んだ地方の販売中の商品を表示） */
     @GetMapping("/area/{regionId}")
     public String region(@PathVariable Integer regionId, Model model) {
         RegionItem region = areaService.findRegion(regionId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
         model.addAttribute("region", region);
-        model.addAttribute("prefectures", areaService.findPrefectures(regionId));
+        model.addAttribute("products", areaService.findProducts(regionId));
         model.addAttribute("regions", areaService.findRegions());
         model.addAttribute("regionCounts", areaService.countByRegion());
         return "shop/area/region";

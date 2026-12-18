@@ -13,51 +13,69 @@
     <div class="wrap">
       <nav th:replace="~{fragments/shop :: crumb2('地域からスイーツを探す', '/#top-map', |${region.name}地方|)}"></nav>
 
+      <!-- 左：選んだ地方の商品（3列）／右：ほかの地方を選ぶ地図と地方名の一覧（スクロールしても見える） -->
       <div class="area-layout">
-        <!-- 左：都道府県を選ぶ -->
-        <section class="area-main" aria-labelledby="area-ttl">
-          <div class="area-head">
+        <section class="area-result" aria-labelledby="area-ttl">
+          <div class="area-result-head">
             <div>
-              <p class="eyebrow">AREA</p>
+              <p class="eyebrow" th:text="${ {'HOKKAIDO / TOHOKU','KANTO','CHUBU','KINKI','CHUGOKU / SHIKOKU','KYUSHU / OKINAWA'}[region.regionId - 1] }">AREA</p>
               <h1 id="area-ttl">
                 <i class="rg-dot" th:classappend="|rg-${region.regionId - 1}|" aria-hidden="true"></i>
                 <th:block th:text="|${region.name}地方のスイーツ|">地方のスイーツ</th:block>
               </h1>
-              <p class="area-lead">都道府県を選ぶと、その都道府県のスイーツ一覧が見られます。</p>
             </div>
-            <span class="area-count" th:text="|${region.productCount}商品|">0商品</span>
+            <span class="area-count" th:text="|${#lists.size(products)}商品|">0商品</span>
           </div>
 
-          <ul class="pref-grid">
-            <li th:each="pf : ${prefectures}">
-              <a class="pref-card" th:classappend="${pf.productCount == 0} ? 'is-empty'"
-                 th:href="@{/product/prefecture/{id}(id=${pf.prefectureId})}" href="#">
-                <b th:text="${pf.name}">都道府県</b>
-                <span th:text="${pf.productCount > 0} ? |${pf.productCount}商品| : '準備中'">0商品</span>
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          <div class="grid" th:unless="${#lists.isEmpty(products)}">
+            <article class="pcard" th:each="p : ${products}">
+              <a th:href="@{/product/{id}(id=${p.productId})}" href="#">
+                <div class="th">
+                  <img th:if="${p.imageUrl != null and !#strings.isEmpty(p.imageUrl)}"
+                       th:src="@{${p.imageUrl}}" th:alt="${p.name}" loading="lazy">
+                  <span class="new-badge" th:if="${p.newArrival}">NEW</span>
+                </div>
+                <div class="bd">
+                  <span class="pin">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+                    <th:block th:text="${p.prefectureName}">北海道</th:block>
+                  </span>
+                  <h3 class="pname" th:text="${p.name}">商品名</h3>
+                  <span class="alg-unknown" th:if="${p.allergyStatus != '確認済み'}">アレルギー情報 未確認</span>
+                  <p class="price"><small>税込・送料込</small><th:block th:text="|${#numbers.formatInteger(p.price, 1, 'COMMA')}円|">0円</th:block></p>
+                </div>
               </a>
-            </li>
-          </ul>
+            </article>
+          </div>
+
+          <div class="empty card" th:if="${#lists.isEmpty(products)}">
+            <p th:text="|現在、${region.name}地方のスイーツは販売を停止しています。|">現在、この地方のスイーツは販売を停止しています。</p>
+            <div class="empty-acts">
+              <a class="btn btn-line" th:href="@{/#top-map}" href="#">ほかの地方を探す</a>
+            </div>
+          </div>
         </section>
 
-        <!-- 右：ほかの地方を選ぶ -->
         <aside class="area-side" aria-labelledby="area-other-ttl">
-          <h2 id="area-other-ttl">ほかの地方から探す</h2>
-          <div class="map-card map-card--mini">
-            <div th:replace="~{fragments/japan-map :: map(${region.regionId})}"></div>
+          <h2 id="area-other-ttl">ほかの地方からスイーツを探す</h2>
+          <div class="area-other-in">
+            <div class="map-card map-card--mini">
+              <div th:replace="~{fragments/japan-map :: map(${region.regionId})}"></div>
+            </div>
+            <ul class="rg-legend">
+              <li th:each="r : ${regions}">
+                <a th:href="@{/area/{id}(id=${r.regionId})}" href="#"
+                   th:classappend="|rg-link-${r.regionId - 1}${r.regionId == region.regionId ? ' on' : ''}|"
+                   th:attrappend="aria-current=${r.regionId == region.regionId} ? 'true'">
+                  <i class="rg-dot" th:classappend="|rg-${r.regionId - 1}|" aria-hidden="true"></i>
+                  <b th:text="|${r.name}地方|">地方</b>
+                  <small th:text="|${r.productCount}商品|">0商品</small>
+                  <em th:if="${r.regionId == region.regionId}">表示中</em>
+                  <svg th:unless="${r.regionId == region.regionId}" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+                </a>
+              </li>
+            </ul>
           </div>
-          <ul class="rg-legend">
-            <li th:each="r : ${regions}">
-              <a th:href="@{/area/{id}(id=${r.regionId})}" href="#"
-                 th:classappend="${r.regionId == region.regionId} ? 'on'"
-                 th:attrappend="aria-current=${r.regionId == region.regionId} ? 'true'">
-                <i class="rg-dot" th:classappend="|rg-${r.regionId - 1}|" aria-hidden="true"></i>
-                <b th:text="|${r.name}地方|">地方</b>
-                <small th:text="|${r.productCount}商品|">0商品</small>
-                <em th:if="${r.regionId == region.regionId}">表示中</em>
-              </a>
-            </li>
-          </ul>
         </aside>
       </div>
     </div>

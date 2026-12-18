@@ -13,7 +13,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
- * 地域から探す（日本地図・地方・都道府県）
+ * 地域から探す（日本地図・地方ごとの商品）
  * 商品数は「販売中」の商品だけを数える
  */
 @Service
@@ -31,13 +31,18 @@ public class AreaService {
         private Integer productCount;
     }
 
-    /** 都道府県（地域ページの一覧用） */
+    /** 地域ページに並べる商品 */
     @Getter
     @AllArgsConstructor
-    public static class PrefectureItem {
-        private Integer prefectureId;
+    public static class RegionProduct {
+        private Integer productId;
         private String name;
-        private Integer productCount;
+        private String imageUrl;
+        private Integer price;
+        private String prefectureName;
+        private String allergyStatus;
+        /** 新着（販売中の商品の中で、登録日が新しい3件）なら true */
+        private boolean newArrival;
     }
 
     /** 全地方と、地方ごとの販売中の商品数 */
@@ -72,19 +77,29 @@ public class AreaService {
                 .findFirst();
     }
 
-    /** 地方に属する都道府県と、都道府県ごとの販売中の商品数 */
-    public List<PrefectureItem> findPrefectures(Integer regionId) {
+    /** 地方に属する販売中の商品（都道府県順 → 商品ID順） */
+    public List<RegionProduct> findProducts(Integer regionId) {
+        List<Integer> newIds = jdbcTemplate.queryForList("""
+                SELECT product_id FROM products
+                WHERE sales_status = '販売中'
+                ORDER BY created_at DESC, product_id DESC
+                LIMIT 3
+                """, Integer.class);
+
         String sql = """
-                SELECT pf.prefecture_id, pf.name, COUNT(p.product_id) AS product_count
-                FROM prefectures pf
-                LEFT JOIN products p ON p.prefecture_id = pf.prefecture_id AND p.sales_status = '販売中'
-                WHERE pf.region_id = ?
-                GROUP BY pf.prefecture_id, pf.name
-                ORDER BY pf.prefecture_id
+                SELECT p.product_id, p.name, p.image_url, p.price, p.allergy_status, pf.name AS prefecture_name
+                FROM products p
+                JOIN prefectures pf ON pf.prefecture_id = p.prefecture_id
+                WHERE pf.region_id = ? AND p.sales_status = '販売中'
+                ORDER BY pf.prefecture_id, p.product_id
                 """;
-        return jdbcTemplate.query(sql, (rs, i) -> new PrefectureItem(
-                rs.getInt("prefecture_id"),
+        return jdbcTemplate.query(sql, (rs, i) -> new RegionProduct(
+                rs.getInt("product_id"),
                 rs.getString("name"),
-                rs.getInt("product_count")), regionId);
+                rs.getString("image_url"),
+                rs.getInt("price"),
+                rs.getString("prefecture_name"),
+                rs.getString("allergy_status"),
+                newIds.contains(rs.getInt("product_id"))), regionId);
     }
 }
