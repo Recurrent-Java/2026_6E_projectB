@@ -1,5 +1,6 @@
 package com.recurrent.projectB.shop.controller;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -15,9 +16,12 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.recurrent.projectB.entity.Allergen;
 import com.recurrent.projectB.entity.Category;
+import com.recurrent.projectB.entity.Prefecture;
 import com.recurrent.projectB.entity.Product;
 import com.recurrent.projectB.entity.ProductAllergen;
+import com.recurrent.projectB.entity.Region;
 import com.recurrent.projectB.service.ProductService;
+import com.recurrent.projectB.shop.form.ProductSearchForm;
 
 import lombok.RequiredArgsConstructor;
 
@@ -26,232 +30,191 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class ProductController {
 
-	private final ProductService productService;
+    private final ProductService productService;
 
-	// 共通：カテゴリ一覧を取得
-	@ModelAttribute("categories")
-	public List<Category> getCategories() {
-		return productService.findAllCategories();
-	}
+    // 共通：カテゴリ一覧を取得
+    @ModelAttribute("categories")
+    public List<Category> getCategories() {
+        return productService.findAllCategories();
+    }
 
-	// 共通：カテゴリ別商品件数を取得
-	@ModelAttribute("categoryCounts")
-	public Map<Integer, Long> getCategoryCounts() {
-		return productService.findCategoryCounts();
-	}
+    // 共通：カテゴリ別商品件数を取得
+    @ModelAttribute("categoryCounts")
+    public Map<Integer, Long> getCategoryCounts() {
+        return productService.findCategoryCounts();
+    }
 
-	// 共通：アレルギー品目一覧を取得
-	@ModelAttribute("allergens")
-	public List<Allergen> getAllergens() {
-		return productService.findAllAllergens();
-	}
+    // 共通：アレルギー品目一覧を取得
+    @ModelAttribute("allergens")
+    public List<Allergen> getAllergens() {
+        return productService.findAllAllergens();
+    }
 
-	// 共通：NEW表示用の商品ID一覧を取得
-	@ModelAttribute("newProductIds")
-	public List<Integer> getNewProductIds() {
-		return productService.findNewProductIds();
-	}
+    // 共通：地方一覧を取得（絞り込みの「地域」で使う）
+    @ModelAttribute("regions")
+    public List<Region> getRegions() {
+        return productService.findAllRegions();
+    }
 
-	// 商品一覧・複数条件での絞り込み検索
-	@GetMapping
-	public String showProductList(
+    // 共通：NEW表示用の商品ID一覧を取得
+    @ModelAttribute("newProductIds")
+    public List<Integer> getNewProductIds() {
+        return productService.findNewProductIds();
+    }
 
-			@RequestParam(name = "keyword", required = false) String keyword,
+    // 商品一覧・キーワード検索・複数条件での絞り込み
+    // 画面（shop/product/list.html）の入力欄の値は ProductSearchForm で受け取る
+    //   keyword … キーワード
+    //   mode    … and：すべて含む／or：いずれかを含む
+    //   cat     … カテゴリID（複数）
+    //   alg     … 除外するアレルゲンのコード（複数）
+    //   region  … 地方ID
+    //   pref    … 都道府県ID
+    //   pick    … rec：おすすめだけ
+    //   sort    … rec：おすすめ順／new：新着順／vote：人気順／low：価格の安い順／high：価格の高い順
+    @GetMapping({ "", "/search" })
+    public String showProductList(
+            @ModelAttribute("searchForm") ProductSearchForm form,
+            Model model) {
 
-			@RequestParam(name = "matchAll", defaultValue = "true") boolean matchAll,
+        // 画面の値を検索メソッドの引数に変換
+        String keyword = form.getKeyword();
+        boolean matchAll = !"or".equals(form.getMode());
+        List<Integer> categoryIds = form.getCat().isEmpty() ? null : form.getCat();
+        List<Integer> allergenIds = toAllergenIds(form.getAlg());
+        Integer regionId = form.getRegion();
+        boolean recommendedOnly = "rec".equals(form.getPick());
 
-			@RequestParam(name = "categoryIds", required = false) List<Integer> categoryIds,
+        // 複数条件を組み合わせた商品検索
+        List<Product> products = productService.searchProductsByConditions(
+                keyword, matchAll, categoryIds, allergenIds, regionId, recommendedOnly);
 
-			@RequestParam(name = "allergenIds", required = false) List<Integer> allergenIds,
+        // 都道府県で絞り込み
+        if (form.getPref() != null) {
+            Prefecture prefecture = productService.findPrefectureById(form.getPref());
+            if (prefecture == null) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "都道府県が見つかりません。");
+            }
+            products = products.stream()
+                    .filter(p -> form.getPref().equals(p.getPrefecture().getPrefectureId()))
+                    .toList();
+            model.addAttribute("prefecture", prefecture);
+        }
 
-			@RequestParam(name = "regionId", required = false) Integer regionId,
+        // 検索結果の並び替え
+        products = productService.sortProducts(products, toSortKey(form.getSort()));
 
-			@RequestParam(name = "recommended", defaultValue = "false") boolean recommendedOnly,
+        // アレルギー情報未確認商品の除外件数を取得
+        long unknownCount = productService.countExcludedUnknownAllergyProducts(
+                keyword, matchAll, categoryIds, allergenIds, regionId, recommendedOnly);
 
-			@RequestParam(name = "sort", defaultValue = "recommended") String sort,
+        // 画面に渡す
+        model.addAttribute("products", products);
+        model.addAttribute("unknownCount", unknownCount);
 
-			Model model) {
+        return "shop/product/list";
+    }
 
-		// 複数条件を組み合わせた商品検索
-		List<Product> products = productService.searchProductsByConditions(
-				keyword,
-				matchAll,
-				categoryIds,
-				allergenIds,
-				regionId,
-				recommendedOnly);
+    // カテゴリ別の商品一覧画面
+    @GetMapping("/category/{categoryId}")
+    public String showProductsByCategory(
+            @PathVariable("categoryId") Integer categoryId,
+            @ModelAttribute("searchForm") ProductSearchForm form,
+            Model model) {
 
-		// 検索結果の並び替え
-		products = productService.sortProducts(products, sort);
+        form.setCat(new ArrayList<>(List.of(categoryId)));
+        return showProductList(form, model);
+    }
 
-		// アレルギー情報未確認商品の除外件数を取得
-		long excludedUnknownAllergyCount = productService.countExcludedUnknownAllergyProducts(
-				keyword,
-				matchAll,
-				categoryIds,
-				allergenIds,
-				regionId,
-				recommendedOnly);
+    // 都道府県別の商品一覧画面
+    @GetMapping("/prefecture/{prefectureId}")
+    public String showProductsByPrefecture(
+            @PathVariable("prefectureId") Integer prefectureId,
+            @ModelAttribute("searchForm") ProductSearchForm form,
+            Model model) {
 
-		// 検索結果を画面に渡す
-		model.addAttribute("products", products);
-		model.addAttribute("productCount", products.size());
+        form.setPref(prefectureId);
+        return showProductList(form, model);
+    }
 
-		// 検索条件を画面に渡す
-		model.addAttribute("keyword", keyword);
-		model.addAttribute("matchAll", matchAll);
+    // おすすめ商品の一覧画面
+    @GetMapping("/recommended")
+    public String showRecommendedProducts(
+            @ModelAttribute("searchForm") ProductSearchForm form,
+            Model model) {
 
-		model.addAttribute("categoryIds",
-				categoryIds == null ? List.of() : categoryIds);
+        form.setPick("rec");
+        return showProductList(form, model);
+    }
 
-		model.addAttribute("allergenIds",
-				allergenIds == null ? List.of() : allergenIds);
+    // アレルギー除外検索（アレルゲンIDで受け取る）
+    @GetMapping("/allergy")
+    public String searchByAllergy(
+            @RequestParam(name = "allergenIds", required = false) List<Integer> allergenIds,
+            @ModelAttribute("searchForm") ProductSearchForm form,
+            Model model) {
 
-		model.addAttribute("regionId", regionId);
-		model.addAttribute("recommended", recommendedOnly);
-		model.addAttribute("sort", sort);
+        if (allergenIds != null) {
+            form.setAlg(new ArrayList<>(productService.findAllAllergens().stream()
+                    .filter(a -> allergenIds.contains(a.getAllergenId()))
+                    .map(Allergen::getCode)
+                    .toList()));
+        }
+        return showProductList(form, model);
+    }
 
-		// 未確認商品の除外件数を画面に渡す
-		model.addAttribute(
-				"excludedUnknownAllergyCount",
-				excludedUnknownAllergyCount);
+    // 商品詳細画面
+    @GetMapping("/{productId}")
+    public String showProductDetail(
+            @PathVariable("productId") Integer productId,
+            Model model) {
 
-		return "shop/product/list";
-	}
+        // 販売停止中の商品も含めて取得
+        Product product = productService.findProductDetailById(productId);
 
-	// 都道府県別の商品一覧画面
-	@GetMapping("/prefecture/{prefectureId}")
-	public String showProductsByPrefecture(
+        // 商品が存在しない場合
+        if (product == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "商品が見つかりません。");
+        }
 
-			@PathVariable("prefectureId") Integer prefectureId,
+        // 商品のアレルギー情報を取得
+        List<ProductAllergen> productAllergens = productService.findProductAllergens(productId);
 
-			Model model) {
+        // 関連商品を取得
+        List<Product> relatedProducts = productService.findRelatedProducts(productId);
 
-		// 都道府県別の商品一覧を取得
-		List<Product> products = productService.findProductsByPrefectureId(prefectureId);
+        // データを画面に渡す
+        model.addAttribute("product", product);
+        model.addAttribute("productAllergens", productAllergens);
+        model.addAttribute("relatedProducts", relatedProducts);
 
-		// 商品一覧と検索条件を画面に渡す
-		model.addAttribute("products", products);
-		model.addAttribute("prefectureId", prefectureId);
-		model.addAttribute("productCount", products.size());
+        return "shop/product/detail";
+    }
 
-		// 共通の商品一覧画面で使用する初期値
-		model.addAttribute("keyword", "");
-		model.addAttribute("matchAll", true);
-		model.addAttribute("categoryIds", List.of());
-		model.addAttribute("allergenIds", List.of());
-		model.addAttribute("regionId", null);
-		model.addAttribute("recommended", false);
-		model.addAttribute("sort", "recommended");
-		model.addAttribute("excludedUnknownAllergyCount", 0L);
+    // アレルゲンのコード（egg など）→ アレルゲンIDに変換
+    private List<Integer> toAllergenIds(List<String> codes) {
+        if (codes == null || codes.isEmpty()) {
+            return null;
+        }
+        return productService.findAllAllergens().stream()
+                .filter(a -> codes.contains(a.getCode()))
+                .map(Allergen::getAllergenId)
+                .toList();
+    }
 
-		return "shop/product/list";
-	}
-
-	// カテゴリ別の商品一覧画面
-	@GetMapping("/category/{categoryId}")
-	public String showProductsByCategory(
-
-			@PathVariable("categoryId") Integer categoryId,
-
-			Model model) {
-
-		model.addAttribute("categoryId", categoryId);
-
-		return showProductList(
-				null,
-				true,
-				List.of(categoryId),
-				null,
-				null,
-				false,
-				"recommended",
-				model);
-	}
-
-	// キーワード検索
-	@GetMapping("/search")
-	public String searchProducts(
-
-			@RequestParam(name = "keyword", required = false) String keyword,
-
-			Model model) {
-
-		return showProductList(
-				keyword,
-				true,
-				null,
-				null,
-				null,
-				false,
-				"recommended",
-				model);
-	}
-
-	// おすすめ商品の一覧画面
-	@GetMapping("/recommended")
-	public String showRecommendedProducts(Model model) {
-
-		return showProductList(
-				null,
-				true,
-				null,
-				null,
-				null,
-				true,
-				"recommended",
-				model);
-	}
-
-	// アレルギー除外検索
-	@GetMapping("/allergy")
-	public String searchByAllergy(
-
-			@RequestParam(name = "allergenIds", required = false) List<Integer> allergenIds,
-
-			Model model) {
-
-		return showProductList(
-				null,
-				true,
-				null,
-				allergenIds,
-				null,
-				false,
-				"recommended",
-				model);
-	}
-
-	// 商品詳細画面
-	@GetMapping("/{productId}")
-	public String showProductDetail(
-
-			@PathVariable("productId") Integer productId,
-
-			Model model) {
-
-		// 販売停止中の商品も含めて取得
-		Product product = productService.findProductDetailById(productId);
-
-		// 商品が存在しない場合
-		if (product == null) {
-			throw new ResponseStatusException(
-					HttpStatus.NOT_FOUND,
-					"商品が見つかりません。");
-		}
-
-		// 商品のアレルギー情報を取得
-		List<ProductAllergen> productAllergens = productService.findProductAllergens(productId);
-
-		// 関連商品を取得
-		List<Product> relatedProducts = productService.findRelatedProducts(productId);
-
-		// データを画面に渡す
-		model.addAttribute("product", product);
-		model.addAttribute("productAllergens", productAllergens);
-		model.addAttribute("relatedProducts", relatedProducts);
-
-		return "shop/product/detail";
-	}
-
+    // 画面の並び順の値 → sortProducts の値に変換
+    private String toSortKey(String sort) {
+        if (sort == null) {
+            return "recommended";
+        }
+        return switch (sort) {
+            case "new" -> "newest";
+            case "low" -> "priceAsc";
+            case "high" -> "priceDesc";
+            // vote（人気（投票数）順）は sortProducts に未実装のため、おすすめ順で表示
+            default -> "recommended";
+        };
+    }
 }
