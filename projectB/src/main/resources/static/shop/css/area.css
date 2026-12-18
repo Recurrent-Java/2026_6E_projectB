@@ -16,8 +16,20 @@
 /* ---------- 右：ほかの地方を選ぶ（スクロールしても見える） ---------- */
 .area-side { position: sticky; top: 16px; padding: 18px; border: 1px solid var(--line); border-radius: 24px; background: #fff; }
 .area-side h2 { margin: 0 0 12px; font-size: 16px; font-weight: 900; }
-.area-side .map-card--mini { margin-bottom: 12px; padding: 10px; border-radius: 18px; box-shadow: none; }
-.map-card--mini .jpmap .jp-lbl { display: none; }
+.area-side .map-card--mini { margin-bottom: 12px; padding: 4px 10px 22px; border-radius: 18px; box-shadow: none; }  
+/* 地方名のラベル（小さい地図用に小さく。商品数は右の一覧にあるので出さない） */
+.map-card--mini .jpmap .jp-lbl { gap: 4px; padding: 2px 7px 2px 5px; box-shadow: 0 2px 6px rgba(63, 22, 3, .1); }
+.map-card--mini .jpmap .jp-lbl::before { width: 7px; height: 7px; box-shadow: 0 0 0 1.5px #fff, 0 0 0 2px rgba(63, 22, 3, .25); }
+.map-card--mini .jpmap .jp-lbl b { font-size: 10px; letter-spacing: 0; }
+.map-card--mini .jpmap .jp-lbl span { display: none; }
+.map-card--mini .jpmap .jp-lbl.dim { opacity: 1; }
+/* 小さい地図でラベル同士が重ならないように、位置を少しずらす */
+.map-card--mini .jpmap .jp-lbl.rg-0 { transform: translate(-58%, -50%); }   /* 北海道・東北：右にはみ出さないよう少し左へ */
+.map-card--mini .jpmap .jp-lbl.rg-2 { transform: translate(-75%, -60%); }   /* 中部：左上へ */
+.map-card--mini .jpmap .jp-lbl.rg-3 { transform: translate(-22%, -70%); }   /* 近畿：右上へ */
+.map-card--mini .jpmap .jp-lbl.rg-5 { transform: translate(-70%, -15%); }   /* 九州・沖縄：少し左下へ */
+/* 表示中の地方はオレンジ、ほかの地方は地方の色のまま（薄いグレーにしない） */
+.map-card--mini .jp-rg.dim path { fill: var(--rgc); }
 
 .rg-legend { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .rg-legend a {
