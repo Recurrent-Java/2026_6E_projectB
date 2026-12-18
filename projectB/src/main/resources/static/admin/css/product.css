@@ -388,3 +388,277 @@
 	outline: 2px solid #c44c15;
 	outline-offset: 3px;
 }
+
+/* ========================================
+   管理者：商品登録・編集画面
+======================================== */
+
+.admin-product-form {
+	max-width: 1000px;
+}
+
+
+/* ========================================
+   入力フォームの各セクション
+======================================== */
+
+.product-form-section {
+	margin-bottom: 24px;
+	padding: 24px 28px;
+	border: 1px solid #e5d8c6;
+	border-radius: 8px;
+	background: #fff;
+}
+
+.product-form-section h2 {
+	margin: 0 0 24px;
+	padding-bottom: 12px;
+	border-bottom: 2px solid #ff6415;
+	color: #542c18;
+	font-size: 18px;
+	font-weight: 700;
+}
+
+
+/* ========================================
+   入力項目
+======================================== */
+
+.product-form-field {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin-bottom: 20px;
+}
+
+.product-form-field:last-child {
+	margin-bottom: 0;
+}
+
+/* 項目名 */
+.product-form-field label {
+	color: #542c18;
+	font-size: 14px;
+	font-weight: 700;
+}
+
+/* 必須マーク */
+.required-mark {
+	display: inline-block;
+	margin-left: 8px;
+	padding: 2px 7px;
+	border-radius: 4px;
+	background: #fff0e5;
+	color: #c44c15;
+	font-size: 11px;
+	font-weight: 700;
+}
+
+/* 入力欄・選択欄・テキストエリア */
+.product-form-field input:not([type="checkbox"]),
+.product-form-field select,
+.product-form-field textarea {
+	box-sizing: border-box;
+	width: 100%;
+	padding: 11px 14px;
+	border: 1px solid #d8cbbc;
+	border-radius: 5px;
+	background: #fff;
+	color: #542c18;
+	font-family: inherit;
+	font-size: 14px;
+}
+
+/* 選択欄 */
+.product-form-field select {
+	min-height: 42px;
+	cursor: pointer;
+}
+
+/* テキストエリア */
+.product-form-field textarea {
+	min-height: 100px;
+	line-height: 1.8;
+	resize: vertical;
+}
+
+/* 補足説明 */
+.product-form-field small {
+	color: #927c6c;
+	font-size: 12px;
+}
+
+/* フォーカス時 */
+.product-form-field input:focus,
+.product-form-field select:focus,
+.product-form-field textarea:focus {
+	border-color: #ff6415;
+	outline: 2px solid #ffe0cc;
+}
+
+
+/* ========================================
+   入力エラー
+======================================== */
+
+.field-error {
+	margin: 0;
+	color: #c0392b;
+	font-size: 12px;
+	font-weight: 700;
+}
+
+.field-error:empty {
+	display: none;
+}
+
+
+/* ========================================
+   商品画像
+======================================== */
+
+.product-image-preview {
+	display: flex;
+	align-items: center;
+	margin-top: 16px;
+	padding: 16px;
+	border: 1px solid #e5d8c6;
+	border-radius: 8px;
+	background: #faf7f2;
+}
+
+.product-image-preview img {
+	display: block;
+	width: 180px;
+	height: 180px;
+	border-radius: 8px;
+	object-fit: contain;
+	background: #fff;
+}
+
+
+/* ========================================
+   チェックボックス
+======================================== */
+
+.product-checkbox {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: #542c18;
+	font-size: 14px;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+.product-checkbox input[type="checkbox"] {
+	width: 17px;
+	height: 17px;
+	margin: 0;
+	flex-shrink: 0;
+	accent-color: #ff6415;
+	cursor: pointer;
+}
+
+
+/* ========================================
+   アレルギー情報
+======================================== */
+
+/* 注意書き */
+.allergy-form-notice {
+	margin: 16px 0 20px;
+	padding: 14px 18px;
+	border: 1px solid #ead399;
+	border-radius: 6px;
+	background: #fff5d2;
+	color: #79551f;
+	font-size: 13px;
+	line-height: 1.8;
+}
+
+/* アレルギー品目のグループ */
+.allergen-form-group {
+	min-width: 0;
+	margin: 0 0 24px;
+	padding: 20px;
+	border: 1px solid #e5d8c6;
+	border-radius: 8px;
+	background: #fdfaf6;
+}
+
+.allergen-form-group legend {
+	padding: 0 10px;
+	color: #542c18;
+	font-size: 14px;
+	font-weight: 700;
+}
+
+/* アレルギー品目を4列で表示 */
+.allergen-checkbox-grid {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 12px;
+}
+
+.allergen-checkbox-grid .product-checkbox {
+	min-width: 0;
+	padding: 10px;
+	border: 1px solid #e5d8c6;
+	border-radius: 5px;
+	background: #fff;
+	font-size: 13px;
+}
+
+.allergen-checkbox-grid .product-checkbox:hover {
+	border-color: #ff6415;
+	background: #fff5e9;
+}
+
+/* 選択中のアレルギー品目 */
+.allergen-checkbox-grid .product-checkbox:has(input:checked) {
+	border-color: #ff6415;
+	background: #ffe6d5;
+	color: #a54517;
+	font-weight: 700;
+}
+
+
+/* ========================================
+   登録・更新ボタン
+======================================== */
+
+.product-form-actions {
+	display: flex;
+	justify-content: flex-end;
+	align-items: center;
+	gap: 16px;
+	margin: 28px 0 50px;
+}
+
+.product-form-actions .product-reset-btn {
+	padding: 12px 28px;
+}
+
+/* 保存ボタン */
+.product-save-btn {
+	padding: 12px 32px;
+	border: 1px solid #ff6415;
+	border-radius: 6px;
+	background: #ff6415;
+	color: #fff;
+	font-family: inherit;
+	font-size: 14px;
+	font-weight: 700;
+	cursor: pointer;
+	transition: background 0.2s;
+}
+
+.product-save-btn:hover {
+	background: #e9570d;
+}
+
+.product-save-btn:focus-visible {
+	outline: 2px solid #c44c15;
+	outline-offset: 3px;
+}
