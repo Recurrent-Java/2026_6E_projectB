@@ -2,6 +2,7 @@ package com.recurrent.projectB.shop.controller;
 
 import java.util.List;
 
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -10,6 +11,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.recurrent.projectB.common.security.LoginUserDetails;
+import com.recurrent.projectB.common.util.CurrentUser;
 import com.recurrent.projectB.entity.Cart;
 import com.recurrent.projectB.service.CartService;
 
@@ -29,8 +32,8 @@ public class CartController {
             @RequestParam Integer quantity,
             RedirectAttributes redirectAttributes) {
 
-        // TODO ローカル動作確認用。認証機能完成後に変更
-        Integer userId = 1;
+        // ログイン中の会員IDを取得
+        Integer userId = getCurrentUserId();
 
         try {
             cartService.addCart(userId, productId, quantity);
@@ -51,8 +54,8 @@ public class CartController {
     @GetMapping
     public String showCart(Model model) {
 
-        // 仮の会員ID（ログイン連携後に変更）
-        Integer userId = 1;
+        // ログイン中の会員IDを取得
+        Integer userId = getCurrentUserId();
 
         // カート一覧を取得
         List<Cart> cartList = cartService.getCartList(userId);
@@ -66,17 +69,18 @@ public class CartController {
         model.addAttribute("totalQuantity", totalQuantity);
         model.addAttribute("totalPrice", totalPrice);
 
-        return "shop/cart";
+        return "shop/cart/index";
     }
 
     // カート内の商品数量を変更する
     @PostMapping("/update")
-    public String updateQuantity(@RequestParam Integer cartId,
+    public String updateQuantity(
+            @RequestParam Integer cartId,
             @RequestParam Integer quantity,
             RedirectAttributes redirectAttributes) {
 
-        // 仮の会員ID（ログイン連携後に変更）
-        Integer userId = 1;
+        // ログイン中の会員IDを取得
+        Integer userId = getCurrentUserId();
 
         try {
             cartService.updateQuantity(userId, cartId, quantity);
@@ -95,11 +99,12 @@ public class CartController {
 
     // カート内の商品を削除する
     @PostMapping("/delete")
-    public String deleteCart(@RequestParam Integer cartId,
+    public String deleteCart(
+            @RequestParam Integer cartId,
             RedirectAttributes redirectAttributes) {
 
-        // 仮の会員ID（ログイン連携後に変更）
-        Integer userId = 1;
+        // ログイン中の会員IDを取得
+        Integer userId = getCurrentUserId();
 
         try {
             cartService.deleteCart(userId, cartId);
@@ -116,4 +121,13 @@ public class CartController {
         return "redirect:/cart";
     }
 
+    // ログイン中の会員IDを取得
+    private Integer getCurrentUserId() {
+
+        return CurrentUser.get()
+                .filter(user -> user.getRole() == LoginUserDetails.Role.MEMBER)
+                .map(LoginUserDetails::getId)
+                .orElseThrow(() -> new AccessDeniedException(
+                        "会員ログインが必要です。"));
+    }
 }

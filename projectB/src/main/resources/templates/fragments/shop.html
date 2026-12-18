@@ -8,6 +8,7 @@
       <th:block th:replace="~{fragments/shop :: head}"></th:block>
       <title>商品一覧｜47 SWEETS MARKET</title>
       <link rel="stylesheet" th:href="@{/shop/css/product.css}">   ← 画面ごとのCSS（必要な人だけ）
+      ※ common.css・layout.css・parts.css（見出し・商品カード・バッジなど）は head で読み込み済み
     </head>
     <body>
       <div th:replace="~{fragments/shop :: header('product')}"></div>
@@ -23,8 +24,8 @@
   header の引数（グローバルナビで色が付く項目）
     'area' 地域から探す ／ 'product' 種類から探す ／ 'ranking' ランキング ／ 'faq' よくあるお問い合わせ ／ '' どれも付けない
 
-  header が使う値（Controller から Model に入れる）
-    loginName   … 会員の姓（例：山田）。null のときは「ログイン」「新規会員登録」を表示
+  header が使う値（common/config/HeaderInfoAdvice が全画面に自動で入れる。各Controllerで入れる必要はない）
+    loginName   … 会員の氏名（例：山田 花子）。null のときは「ログイン」「新規会員登録」を表示
     ticketCount … 投票券の枚数
     cartCount   … カートの商品数（0 のときはバッジを出さない）
 
@@ -43,6 +44,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
   <link rel="stylesheet" th:href="@{/common/css/common.css}" href="../../static/common/css/common.css">
   <link rel="stylesheet" th:href="@{/shop/css/layout.css}" href="../../static/shop/css/layout.css">
+  <link rel="stylesheet" th:href="@{/shop/css/parts.css}" href="../../static/shop/css/parts.css">
 </th:block>
 
 <!-- ===== ヘッダー（お知らせ帯・ロゴ・検索・会員メニュー・グローバルナビ） ===== -->
@@ -55,7 +57,7 @@
         <span><b>ふぉーてぃーせぶん♡すい〜つ</b><small>47 SWEETS MARKET</small></span>
       </a>
 
-      <form class="search" th:action="@{/product}" action="#" method="get" role="search">
+      <form class="search" th:action="@{/product/search}" action="#" method="get" role="search">
         <input type="search" name="keyword" th:value="${param.keyword}" placeholder="例：いちご 抹茶" aria-label="キーワード検索">
         <button type="submit" aria-label="検索">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>

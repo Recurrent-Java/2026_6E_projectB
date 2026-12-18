@@ -57,7 +57,7 @@ public class AdminInquiryController {
         model.addAttribute("status", status);
         model.addAttribute("type", type);
 
-        return "admin/inquiry-list";
+        return "admin/inquiry/list";
     }
 
 
@@ -76,7 +76,7 @@ public class AdminInquiryController {
         // 詳細情報取得
         setDetailModel(inquiryId, model);
 
-        return "admin/inquiry-detail";
+        return "admin/inquiry/detail";
     }
 
 
@@ -101,7 +101,7 @@ public class AdminInquiryController {
 
             setDetailModel(inquiryId, model);
 
-            return "admin/inquiry-detail";
+            return "admin/inquiry/detail";
         }
 
         // ステータス変更・自動対応履歴登録
@@ -118,7 +118,7 @@ public class AdminInquiryController {
 
             setDetailModel(inquiryId, model);
 
-            return "admin/inquiry-detail";
+            return "admin/inquiry/detail";
         }
 
         // 更新完了メッセージ
@@ -151,7 +151,7 @@ public class AdminInquiryController {
 
             setDetailModel(inquiryId, model);
 
-            return "admin/inquiry-detail";
+            return "admin/inquiry/detail";
         }
 
         // 対応メモ登録
@@ -168,7 +168,7 @@ public class AdminInquiryController {
 
             setDetailModel(inquiryId, model);
 
-            return "admin/inquiry-detail";
+            return "admin/inquiry/detail";
         }
 
         // 登録完了メッセージ

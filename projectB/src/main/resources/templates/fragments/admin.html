@@ -10,7 +10,7 @@
     </head>
     <body>
       <div class="adm">
-        <aside th:replace="~{fragments/admin-sidebar :: sidebar('products')}"></aside>
+        <aside class="adm-side">（サイドバー）</aside>
         <div class="adm-main">
           <div th:replace="~{fragments/admin :: topbar('商品管理')}"></div>
           <div class="adm-body">
@@ -21,7 +21,10 @@
       </div>
     </body>
 
-  topbar が使う値（Controller から Model に入れる）
+  head で読み込み済みのCSS
+    common.css・admin/css/layout.css・admin/css/parts.css（検索バー・一覧表・ステータス・入力フォームなど）
+
+  topbar が使う値（common/config/HeaderInfoAdvice が全画面に自動で入れる）
     adminName … ログイン中の管理者のユーザー名
 -->
 
@@ -34,7 +37,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
   <link rel="stylesheet" th:href="@{/common/css/common.css}" href="../../static/common/css/common.css">
   <link rel="stylesheet" th:href="@{/admin/css/layout.css}" href="../../static/admin/css/layout.css">
-	<link rel="stylesheet" th:href="@{/admin/css/sidebar.css}" href="../../static/admin/css/sidebar.css">
+  <link rel="stylesheet" th:href="@{/admin/css/sidebar.css}" href="../../static/admin/css/sidebar.css">
+  <link rel="stylesheet" th:href="@{/admin/css/parts.css}" href="../../static/admin/css/parts.css">
 </th:block>
 
 <!-- ===== 上部バー（画面名・ログイン中の管理者・ログアウト） ===== -->
@@ -48,5 +52,8 @@
   </div>
 </div>
 
+<<<<<<< HEAD </html>
+  =======
 
 </html>
+>>>>>>> 2b972c34fb27659d82532ec1c2787bbbd56e8936
