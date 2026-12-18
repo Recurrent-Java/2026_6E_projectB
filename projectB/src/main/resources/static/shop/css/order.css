@@ -218,7 +218,6 @@
 /* ========================================
    注文完了画面
 ======================================== */
-
 /* 注文完了カード */
 .order-complete {
     max-width: 680px;
@@ -364,7 +363,6 @@
 /* ========================================
    注文履歴画面
 ======================================== */
-
 /* ページタイトル */
 .order-history-title {
     margin: 24px 0;
@@ -473,6 +471,59 @@
     color: #666666;
 }
 
+/* 注文履歴の商品一覧 */
+.order-history-products {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--line);
+}
+
+.order-history-products-title {
+    margin: 0 0 12px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.order-history-product {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.order-history-product:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.order-history-product-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.order-history-product-name {
+    display: block;
+    font-size: 15px;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+}
+
+.order-history-product-meta {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: var(--ink-2);
+}
+
+.order-history-product-subtotal {
+    flex-shrink: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+}
+
 /* 注文履歴カード下部 */
 .order-history-footer {
     display: flex;
@@ -504,7 +555,6 @@
 /* ========================================
    注文詳細画面
 ======================================== */
-
 /* 注文情報・配送先情報 */
 .order-detail-info {
     display: grid;
@@ -562,7 +612,6 @@
 /* ========================================
    キャンセル確認モーダル
 ======================================== */
-
 /* モーダル本体 */
 .order-cancel-modal {
     width: calc(100% - 32px);
@@ -616,22 +665,17 @@
 /* ========================================
    レスポンシブ対応
 ======================================== */
-
 /* タブレット対応 */
 @media (max-width: 900px) {
-
     .order-layout {
         grid-template-columns: minmax(0, 1fr);
     }
-
     .order-summary {
         position: static;
     }
-
     .order-history-header {
         gap: 16px;
     }
-
     .order-history-footer {
         align-items: flex-start;
         flex-direction: column;
@@ -640,149 +684,141 @@
 
 /* スマートフォン対応 */
 @media (max-width: 600px) {
-
     .order-page {
         padding-top: 16px;
         padding-bottom: 32px;
     }
-
     .order-content {
         gap: 16px;
     }
-
     .order-address-grid {
         grid-template-columns: minmax(0, 1fr);
     }
-
     .order-item {
         flex-wrap: wrap;
         gap: 12px;
     }
-
     .order-item-image {
         width: 72px;
         height: 72px;
     }
-
     .order-item-price {
         width: 100%;
         text-align: right;
     }
-
     .order-section-heading {
         flex-wrap: wrap;
     }
-
     .order-section h2,
     .order-summary h2 {
         font-size: 18px;
     }
-
     /* 注文完了画面 */
     .order-complete {
         margin-top: 20px;
         padding: 24px 16px;
     }
-
     .order-complete h1 {
         font-size: 22px;
     }
-
     .order-complete-icon {
         width: 64px;
         height: 64px;
         font-size: 32px;
     }
-
     .order-complete-info {
         padding: 8px 16px;
     }
-
     .order-complete-row {
         gap: 8px;
     }
-
     .order-complete-row .order-complete-price {
         font-size: 20px;
     }
-
     .order-complete-ticket {
         padding: 20px 16px;
     }
-
     .order-complete-ticket-count {
         font-size: 28px;
     }
-
     .order-complete-ticket-balance strong {
         font-size: 20px;
     }
-
     /* 注文履歴画面 */
     .order-history-title {
         font-size: 24px;
     }
-
     .order-history-list {
         gap: 16px;
     }
-
     .order-history-header {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         padding: 16px;
         gap: 16px 12px;
     }
-
     .order-history-field {
         min-width: 0;
     }
-
     .order-history-header .order-status {
         margin-left: 0;
         justify-self: end;
     }
-
     .order-history-footer {
         padding: 16px;
     }
-
     .order-history-actions {
         flex-direction: column;
         width: 100%;
         margin-left: 0;
     }
-
     .order-history-actions .btn {
         width: 100%;
         box-sizing: border-box;
+    }
+    /* 注文履歴の商品一覧 */
+    .order-history-products {
+        padding: 16px;
+    }
+
+    .order-history-product {
+        gap: 12px;
+        padding: 12px 0;
+    }
+
+    .order-history-product-name {
+        font-size: 14px;
+    }
+
+    .order-history-product-meta {
+        font-size: 12px;
+    }
+
+    .order-history-product-subtotal {
+        font-size: 14px;
     }
 
     /* 注文詳細画面 */
     .order-detail-info {
         grid-template-columns: 100px minmax(0, 1fr);
     }
-
     .order-detail-info dt,
     .order-detail-info dd {
         font-size: 13px;
     }
-
     .order-detail-total strong {
         font-size: 24px;
     }
-
     /* キャンセル確認モーダル */
     .order-cancel-modal {
         padding: 24px 16px;
     }
-
     .order-cancel-modal-actions {
         flex-direction: column;
     }
-
     .order-cancel-modal-actions .btn {
         width: 100%;
         box-sizing: border-box;
     }
 }
+

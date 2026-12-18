@@ -11,21 +11,20 @@
 
     <header th:replace="~{fragments/shop :: header('')}"></header>
 
-    <main class="wrap order-page">
+    <div th:replace="~{fragments/shop :: crumb1('注文履歴')}"></div>
 
-        <!-- パンくずリスト -->
-        <nav th:replace="~{fragments/shop :: crumb1('注文履歴')}"></nav>
+    <main class="wrap order-page">
 
         <h1 class="order-history-title">注文履歴</h1>
 
         <!-- 成功メッセージ -->
-        <div class="msg msg-ok"
+        <div class="msg msg-ok mb-16"
              th:if="${successMessage != null}"
              th:text="${successMessage}">
         </div>
 
         <!-- エラーメッセージ -->
-        <div class="msg msg-ng"
+        <div class="msg msg-ng mb-16"
              th:if="${errorMessage != null}"
              th:text="${errorMessage}">
         </div>
@@ -34,13 +33,13 @@
         <section class="card pad order-history-empty"
                  th:if="${#lists.isEmpty(orderList)}">
 
-            <h2>まだ注文がありません。</h2>
+            <h2>注文履歴がありません</h2>
 
-            <p>全国のスイーツを探しに行きましょう。</p>
+            <p>ご注文いただいた商品はこちらに表示されます。</p>
 
-            <a th:href="@{/products}"
-               class="btn btn-main">
-                スイーツを探す
+            <a class="btn btn-main"
+               th:href="@{/products}">
+                商品を探す
             </a>
 
         </section>
@@ -52,75 +51,107 @@
             <article class="card order-history-card"
                      th:each="order : ${orderList}">
 
-                <!-- 注文情報 -->
+                <!-- 注文基本情報 -->
                 <div class="order-history-header">
 
                     <div class="order-history-field">
-
-                        <span>注文日</span>
-
+                        <span>注文日時</span>
                         <strong th:text="${#temporals.format(
-                                order.orderedAt,
-                                'yyyy/MM/dd HH:mm')}">
+                            order.orderedAt, 'yyyy/MM/dd HH:mm')}">
                         </strong>
-
                     </div>
 
                     <div class="order-history-field">
-
                         <span>注文番号</span>
-
-                        <strong th:text="${order.orderId}">
-                        </strong>
-
+                        <strong th:text="${order.orderId}"></strong>
                     </div>
 
                     <div class="order-history-field">
-
-                        <span>合計金額（税込）</span>
-
-                        <strong th:text="${'¥' +
-                                #numbers.formatInteger(
-                                order.totalAmount, 1, 'COMMA')}">
+                        <span>合計金額</span>
+                        <strong th:text="${#numbers.formatInteger(
+                            order.totalAmount, 1, 'COMMA') + '円'}">
                         </strong>
-
                     </div>
 
-                    <!-- 注文ステータス -->
+                    <!-- 発送ステータス -->
                     <span class="order-status"
                           th:classappend="${order.cancelledAt != null
-                          ? 'status-cancelled'
-                          : (order.shippingStatus == '発送済み'
-                          ? 'status-shipped'
-                          : (order.shippingStatus == '発送準備中'
-                          ? 'status-preparing'
-                          : 'status-received'))}"
+                              ? 'status-cancelled'
+                              : (order.shippingStatus == '発送済み'
+                              ? 'status-shipped'
+                              : (order.shippingStatus == '発送準備中'
+                              ? 'status-preparing'
+                              : 'status-received'))}"
                           th:text="${order.cancelledAt != null
-                          ? 'キャンセル済み'
-                          : order.shippingStatus}">
+                              ? 'キャンセル済み'
+                              : order.shippingStatus}">
                     </span>
 
                 </div>
 
-                <!-- 注文履歴の下部 -->
+                <!-- 購入商品一覧 -->
+                <div class="order-history-products">
+
+                    <h2 class="order-history-products-title">
+                        ご注文商品
+                    </h2>
+
+                    <div class="order-history-product"
+                         th:each="detail : ${orderDetailsMap[order.orderId]}">
+
+                        <div class="order-history-product-info">
+
+                            <!-- 購入時の商品名 -->
+                            <strong class="order-history-product-name"
+                                    th:text="${detail.productName}">
+                            </strong>
+
+                            <!-- 購入時の単価と数量 -->
+                            <p class="order-history-product-meta">
+
+                                <span th:text="${#numbers.formatInteger(
+                                    detail.unitPrice, 1, 'COMMA') + '円'}">
+                                </span>
+
+                                <span> × </span>
+
+                                <span th:text="${detail.quantity + '個'}">
+                                </span>
+
+                            </p>
+
+                        </div>
+
+                        <!-- 商品ごとの小計 -->
+                        <strong class="order-history-product-subtotal"
+                                th:text="${#numbers.formatInteger(
+                                    detail.unitPrice.longValue()
+                                    * detail.quantity, 1, 'COMMA') + '円'}">
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <!-- 注文操作 -->
                 <div class="order-history-footer">
 
                     <!-- キャンセル可能な注文 -->
                     <p class="order-history-note"
                        th:if="${order.cancelledAt == null
-                       and (order.shippingStatus == '注文受付'
-                       or order.shippingStatus == '発送準備中')}">
+                           and (order.shippingStatus == '注文受付'
+                           or order.shippingStatus == '発送準備中')}">
 
-                        発送前のため、キャンセルできます。
+                        商品発送前のためキャンセルできます。
 
                     </p>
 
                     <!-- 発送済みの注文 -->
                     <p class="order-history-note"
                        th:if="${order.cancelledAt == null
-                       and order.shippingStatus == '発送済み'}">
+                           and order.shippingStatus == '発送済み'}">
 
-                        発送済みのため、キャンセルできません。
+                        発送済みのためキャンセルできません。
 
                     </p>
 
@@ -128,36 +159,35 @@
                     <p class="order-history-note"
                        th:if="${order.cancelledAt != null}">
 
-                        <span th:text="${#temporals.format(
-                                order.cancelledAt,
-                                'yyyy/MM/dd HH:mm')}">
-                        </span>
+                        キャンセル日時：
 
-                        にキャンセルしました。
+                        <span th:text="${#temporals.format(
+                            order.cancelledAt, 'yyyy/MM/dd HH:mm')}">
+                        </span>
 
                     </p>
 
-                    <!-- 操作ボタン -->
                     <div class="order-history-actions">
 
-                        <a class="btn btn-line btn-sm"
+                        <!-- 注文詳細 -->
+                        <a class="btn btn-line"
                            th:href="@{/orders/detail/{orderId}
-                           (orderId=${order.orderId})}">
+                               (orderId=${order.orderId})}">
 
-                            注文詳細を見る
+                            注文詳細
 
                         </a>
 
                         <!-- キャンセルボタン -->
                         <button type="button"
-                                class="btn btn-ng btn-sm"
+                                class="btn btn-ng"
                                 th:if="${order.cancelledAt == null
-                                and (order.shippingStatus == '注文受付'
-                                or order.shippingStatus == '発送準備中')}"
+                                    and (order.shippingStatus == '注文受付'
+                                    or order.shippingStatus == '発送準備中')}"
                                 th:data-order-id="${order.orderId}"
                                 onclick="openCancelModal(this)">
 
-                            この注文をキャンセルする
+                            注文をキャンセル
 
                         </button>
 
@@ -169,52 +199,53 @@
 
         </div>
 
-        <!-- キャンセル確認モーダル -->
-        <dialog id="cancelModal" class="order-cancel-modal">
-
-            <h2>注文のキャンセル</h2>
-
-            <p>
-                注文番号：
-                <strong id="cancelOrderNumber"></strong>
-            </p>
-
-            <p>この注文をキャンセルしますか？</p>
-
-            <p>キャンセル後は元に戻すことができません。</p>
-
-            <p>この注文の投票券は付与されません。</p>
-
-            <form th:action="@{/orders/cancel}" method="post">
-
-                <input type="hidden"
-                       name="orderId"
-                       id="cancelOrderId">
-
-                <div class="order-cancel-modal-actions">
-
-                    <button type="button"
-                            class="btn btn-line"
-                            onclick="closeCancelModal()">
-
-                        戻る
-
-                    </button>
-
-                    <button type="submit"
-                            class="btn btn-ng">
-
-                        注文をキャンセルする
-
-                    </button>
-
-                </div>
-
-            </form>
-
-        </dialog>
-
     </main>
+
+    <!-- キャンセル確認モーダル -->
+    <dialog id="cancelModal" class="order-cancel-modal">
+
+        <h2>注文をキャンセルしますか？</h2>
+
+        <p>
+            注文番号：
+            <strong id="cancelOrderNumber"></strong>
+        </p>
+
+        <p>
+            この注文をキャンセルすると元に戻すことはできません。
+        </p>
+
+        <p>
+            キャンセルした注文の投票券は付与されません。
+        </p>
+
+        <form th:action="@{/orders/cancel}" method="post">
+
+            <input type="hidden"
+                   name="orderId"
+                   id="cancelOrderId">
+
+            <div class="order-cancel-modal-actions">
+
+                <button type="button"
+                        class="btn btn-line"
+                        onclick="closeCancelModal()">
+
+                    戻る
+
+                </button>
+
+                <button type="submit" class="btn btn-ng">
+
+                    注文をキャンセルする
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
 
     <footer th:replace="~{fragments/shop :: footer}"></footer>
 
@@ -225,18 +256,18 @@
 
             const orderId = button.dataset.orderId;
 
-            document.getElementById('cancelOrderId').value = orderId;
+            document.getElementById("cancelOrderId").value = orderId;
 
-            document.getElementById('cancelOrderNumber').textContent =
+            document.getElementById("cancelOrderNumber").textContent =
                 orderId;
 
-            document.getElementById('cancelModal').showModal();
+            document.getElementById("cancelModal").showModal();
         }
 
         // キャンセル確認モーダルを閉じる
         function closeCancelModal() {
 
-            document.getElementById('cancelModal').close();
+            document.getElementById("cancelModal").close();
         }
 
     </script>

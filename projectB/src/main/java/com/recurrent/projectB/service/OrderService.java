@@ -1,6 +1,9 @@
 package com.recurrent.projectB.service;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,10 +34,8 @@ public class OrderService {
     // 未発送注文の存在確認
     public boolean hasUnshippedOrders(Integer userId) {
 
-        return ordersRepository
-                .existsByUserUserIdAndShippingStatusIn(
-                        userId,
-                        List.of("注文受付", "発送準備中"));
+        return ordersRepository.existsByUserUserIdAndShippingStatusIn(
+                userId, List.of("注文受付", "発送準備中"));
     }
 
     // 注文確認画面の配送先初期値を設定する
@@ -101,24 +102,19 @@ public class OrderService {
             }
 
             // 数量を確認
-            if (cart.getQuantity() == null
-                    || cart.getQuantity() <= 0) {
-
+            if (cart.getQuantity() == null || cart.getQuantity() <= 0) {
                 throw new IllegalStateException(
                         "商品の数量が正しくありません。");
             }
 
             // 商品価格を確認
-            if (product.getPrice() == null
-                    || product.getPrice() < 0) {
-
+            if (product.getPrice() == null || product.getPrice() < 0) {
                 throw new IllegalStateException(
                         "商品の価格が正しくありません。");
             }
 
             // 商品ごとの小計を合算
-            totalAmount += (long) product.getPrice()
-                    * cart.getQuantity();
+            totalAmount += (long) product.getPrice() * cart.getQuantity();
         }
 
         // 合計金額の上限を確認
@@ -168,8 +164,7 @@ public class OrderService {
     // 注文情報を取得
     public Order getOrder(Integer userId, Integer orderId) {
 
-        return ordersRepository
-                .findByOrderIdAndUserUserId(orderId, userId)
+        return ordersRepository.findByOrderIdAndUserUserId(orderId, userId)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "注文情報が見つかりません。"));
     }
@@ -181,13 +176,11 @@ public class OrderService {
         // 本人の注文であることを確認
         getOrder(userId, orderId);
 
-        return orderDetailRepository
-                .findByOrderOrderId(orderId);
+        return orderDetailRepository.findByOrderOrderId(orderId);
     }
 
     // 獲得予定投票券の枚数を計算
-    public long getEarnedTickets(
-            List<OrderDetail> orderDetails) {
+    public long getEarnedTickets(List<OrderDetail> orderDetails) {
 
         return orderDetails.stream()
                 .mapToLong(OrderDetail::getQuantity)
@@ -209,5 +202,45 @@ public class OrderService {
 
         return ordersRepository
                 .findByUserUserIdOrderByOrderedAtDesc(userId);
+    }
+
+    // 会員の注文明細を注文IDごとに分類
+    public Map<Integer, List<OrderDetail>> getOrderDetailsMap(
+            Integer userId) {
+
+        // 会員の注文明細を一括取得
+        List<OrderDetail> orderDetails = orderDetailRepository
+                .findByOrderUserUserIdOrderByOrderDetailIdAsc(userId);
+
+        // 注文IDをキーとして注文明細を分類
+        return orderDetails.stream()
+                .collect(Collectors.groupingBy(
+                        detail -> detail.getOrder().getOrderId()));
+    }
+
+    // 会員による注文キャンセル
+    @Transactional
+    public void cancelOrder(Integer userId, Integer orderId) {
+
+        // 会員情報を取得
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "会員情報が見つかりません。"));
+
+        // 会員ステータスを確認
+        if (!User.STATUS_ACTIVE.equals(user.getStatus())) {
+            throw new IllegalStateException(
+                    "現在、このアカウントは利用できません。");
+        }
+
+        // 条件付きUPDATEで注文をキャンセル
+        int updatedCount = ordersRepository.cancelOrderByUser(
+                orderId, userId, LocalDateTime.now());
+
+        // 更新件数からキャンセルの成否を判定
+        if (updatedCount != 1) {
+            throw new IllegalStateException(
+                    "この注文はキャンセルできません。");
+        }
     }
 }

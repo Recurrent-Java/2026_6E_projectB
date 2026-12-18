@@ -1,9 +1,11 @@
 package com.recurrent.projectB.shop.controller;
 
 import java.util.List;
+import java.util.Map;
 
 import jakarta.validation.Valid;
 
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -12,8 +14,11 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.recurrent.projectB.common.security.LoginUserDetails;
+import com.recurrent.projectB.common.util.CurrentUser;
 import com.recurrent.projectB.entity.Cart;
 import com.recurrent.projectB.entity.Order;
 import com.recurrent.projectB.entity.OrderDetail;
@@ -37,8 +42,8 @@ public class OrderController {
             Model model,
             RedirectAttributes redirectAttributes) {
 
-        // 仮の会員ID（ログイン連携後に変更）
-        Integer userId = 1;
+        // ログイン中の会員IDを取得
+        Integer userId = getCurrentUserId();
 
         // カート一覧を取得
         List<Cart> cartList = cartService.getCartList(userId);
@@ -46,8 +51,7 @@ public class OrderController {
         // カートが空の場合はカート画面に戻る
         if (cartList.isEmpty()) {
             redirectAttributes.addFlashAttribute(
-                    "errorMessage",
-                    "カートに商品が入っていません。");
+                    "errorMessage", "カートに商品が入っていません。");
 
             return "redirect:/cart";
         }
@@ -70,8 +74,8 @@ public class OrderController {
             Model model,
             RedirectAttributes redirectAttributes) {
 
-        // 仮の会員ID（ログイン連携後に変更）
-        Integer userId = 1;
+        // ログイン中の会員IDを取得
+        Integer userId = getCurrentUserId();
 
         // カート情報を取得
         List<Cart> cartList = cartService.getCartList(userId);
@@ -79,15 +83,13 @@ public class OrderController {
         // カートが空の場合はカート画面に戻る
         if (cartList.isEmpty()) {
             redirectAttributes.addFlashAttribute(
-                    "errorMessage",
-                    "カートに商品が入っていません。");
+                    "errorMessage", "カートに商品が入っていません。");
 
             return "redirect:/cart";
         }
 
         // 入力チェック
         if (bindingResult.hasErrors()) {
-
             setConfirmModel(model, cartList);
 
             return "shop/orders/confirm";
@@ -96,7 +98,8 @@ public class OrderController {
         try {
 
             // 注文確定処理
-            Integer orderId = orderService.createOrder(userId, orderForm);
+            Integer orderId = orderService.createOrder(
+                    userId, orderForm);
 
             // 注文完了画面へリダイレクト
             redirectAttributes.addAttribute("orderId", orderId);
@@ -122,8 +125,8 @@ public class OrderController {
             Model model,
             RedirectAttributes redirectAttributes) {
 
-        // 仮の会員ID（ログイン連携後に変更）
-        Integer userId = 1;
+        // ログイン中の会員IDを取得
+        Integer userId = getCurrentUserId();
 
         try {
 
@@ -161,14 +164,18 @@ public class OrderController {
     @GetMapping("/history")
     public String showHistory(Model model) {
 
-        // 仮の会員ID（ログイン連携後に変更）
-        Integer userId = 1;
+        // ログイン中の会員IDを取得
+        Integer userId = getCurrentUserId();
 
         // 会員本人の注文履歴を取得
         List<Order> orderList = orderService.getOrderHistory(userId);
 
+        // 注文明細を注文IDごとに取得
+        Map<Integer, List<OrderDetail>> orderDetailsMap = orderService.getOrderDetailsMap(userId);
+
         // 画面にデータを渡す
         model.addAttribute("orderList", orderList);
+        model.addAttribute("orderDetailsMap", orderDetailsMap);
 
         return "shop/orders/history";
     }
@@ -180,8 +187,8 @@ public class OrderController {
             Model model,
             RedirectAttributes redirectAttributes) {
 
-        // 仮の会員ID（ログイン連携後に変更）
-        Integer userId = 1;
+        // ログイン中の会員IDを取得
+        Integer userId = getCurrentUserId();
 
         try {
 
@@ -217,11 +224,43 @@ public class OrderController {
         }
     }
 
+    // 会員による注文キャンセル
+    @PostMapping("/cancel")
+    public String cancelOrder(
+            @RequestParam("orderId") Integer orderId,
+            RedirectAttributes redirectAttributes) {
+
+        // ログイン中の会員IDを取得
+        Integer userId = getCurrentUserId();
+
+        try {
+
+            // 注文キャンセル処理
+            orderService.cancelOrder(userId, orderId);
+
+            // 成功メッセージを設定
+            redirectAttributes.addFlashAttribute(
+                    "successMessage",
+                    "注文をキャンセルしました。");
+
+        } catch (IllegalArgumentException | IllegalStateException e) {
+
+            // エラーメッセージを設定
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage", e.getMessage());
+        }
+
+        // 注文履歴画面へリダイレクト
+        return "redirect:/orders/history";
+    }
+
     // 注文確認画面の表示情報を設定
-    private void setConfirmModel(Model model, List<Cart> cartList) {
+    private void setConfirmModel(
+            Model model, List<Cart> cartList) {
 
         // 商品点数と合計金額を計算
         long totalQuantity = cartService.getTotalQuantity(cartList);
+
         long totalPrice = cartService.getTotalPrice(cartList);
 
         // 画面にデータを渡す
@@ -231,5 +270,15 @@ public class OrderController {
 
         // 獲得予定投票券（商品1個につき1枚）
         model.addAttribute("earnedTickets", totalQuantity);
+    }
+
+    // ログイン中の会員IDを取得
+    private Integer getCurrentUserId() {
+
+        return CurrentUser.get()
+                .filter(user -> user.getRole() == LoginUserDetails.Role.MEMBER)
+                .map(LoginUserDetails::getId)
+                .orElseThrow(() -> new AccessDeniedException(
+                        "会員ログインが必要です。"));
     }
 }
