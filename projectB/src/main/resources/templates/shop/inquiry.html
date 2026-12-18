@@ -6,6 +6,10 @@
 
    <title>お問い合わせ｜47 SWEETS MARKET</title>
 
+   <!-- マイページ共通サイドバー -->
+   <link rel="stylesheet" th:href="@{/shop/css/mypage-sidebar.css}">
+
+   <!-- お問い合わせ専用CSS -->
    <link rel="stylesheet" th:href="@{/shop/css/inquiry.css}">
 </head>
 
@@ -19,34 +23,10 @@
          <!-- パンくずリスト -->
          <nav th:replace="~{fragments/shop :: crumb2('マイページ', '/mypage', 'お問い合わせ')}"></nav>
 
-         <div class="inquiry-layout">
+         <div class="mypage-layout">
 
             <!-- マイページサイドバー -->
-            <aside class="card inquiry-sidebar">
-
-               <!-- 会員情報 -->
-               <div class="inquiry-member">
-                  <p>
-                     <strong th:text="${memberName}"></strong>さん
-                  </p>
-
-                  <span class="inquiry-ticket" th:text="|投票券 ${votingTickets}枚|"></span>
-               </div>
-
-               <!-- マイページメニュー -->
-               <nav class="inquiry-side-nav">
-
-                  <a th:href="@{/mypage}">会員情報</a>
-                  <a th:href="@{/mypage/edit}">会員情報の編集</a>
-                  <a th:href="@{/mypage/ticket}">投票券</a>
-                  <a th:href="@{/orders}">注文履歴</a>
-                  <a th:href="@{/inquiry}" class="active">お問い合わせ</a>
-                  <a th:href="@{/withdraw}">退会</a>
-                  <form th:action="@{/logout}" method="post">
-                     <button type="submit">ログアウト</button>
-                  </form>
-               </nav>
-            </aside>
+            <aside th:replace="~{fragments/mypage-sidebar :: sidebar('inquiry')}"></aside>
 
 
             <!-- お問い合わせフォーム -->
