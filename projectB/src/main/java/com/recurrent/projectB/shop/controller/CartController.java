@@ -1,7 +1,10 @@
+
 package com.recurrent.projectB.shop.controller;
 
 import java.util.List;
+import java.util.Map;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -9,6 +12,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.recurrent.projectB.common.security.LoginUserDetails;
@@ -48,6 +52,48 @@ public class CartController {
         }
 
         return "redirect:/cart";
+    }
+
+    // 非同期通信によるカート追加
+    @PostMapping("/add/ajax")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> addCartAjax(
+            @RequestParam Integer productId,
+            @RequestParam Integer quantity) {
+
+        // ログイン中の会員IDを取得
+        Integer userId = getCurrentUserId();
+
+        try {
+            // カートに商品を追加
+            cartService.addCart(userId, productId, quantity);
+
+        } catch (IllegalArgumentException | IllegalStateException e) {
+
+            // 商品追加失敗時のレスポンスを返す
+            return ResponseEntity.badRequest().body(Map.of(
+                    "success", false,
+                    "message", e.getMessage()));
+
+        } catch (ArithmeticException e) {
+
+            // 数量が数値の上限を超えた場合
+            return ResponseEntity.badRequest().body(Map.of(
+                    "success", false,
+                    "message", "これ以上商品を追加できません。"));
+        }
+
+        // 最新のカート一覧を取得
+        List<Cart> cartList = cartService.getCartList(userId);
+
+        // カート内の商品点数を計算
+        long cartCount = cartService.getTotalQuantity(cartList);
+
+        // 商品追加成功時のレスポンスを返す
+        return ResponseEntity.ok(Map.of(
+                "success", true,
+                "message", "カートに追加しました（" + quantity + "点）",
+                "cartCount", cartCount));
     }
 
     // カート一覧画面を表示する
