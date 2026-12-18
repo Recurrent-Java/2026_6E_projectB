@@ -1,5 +1,7 @@
 package com.recurrent.projectB.service;
 
+import java.util.Optional;
+
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -78,12 +80,29 @@ public class VoteService {
 		// 投票履歴を登録し、DBに反映
 		voteRepository.saveAndFlush(vote);
 
-		// 投票後の最新ランキングを取得
-		return voteRepository.findVoteRanking()
-				.stream()
-				.filter(item -> productId.equals(item.getProductId()))
-				.findFirst()
-				.orElseThrow(() -> new IllegalStateException(
-						"投票後のランキング情報を取得できませんでした。"));
+	// 投票後の最新ランキングを取得
+		return findRankingByProductId(productId)
+		        .orElseThrow(() -> new IllegalStateException(
+		                "投票後のランキング情報を取得できませんでした。"));
+	}
+	
+	/**
+	 * 商品IDから人気ランキング情報を取得する
+	 *
+	 * ・商品詳細画面の順位・得票数表示に使用
+	 * ・投票完了時のメッセージ表示に使用
+	 * ・販売停止中などランキング対象外の商品は空を返す
+	 *
+	 * @param productId 商品ID
+	 * @return 商品のランキング情報
+	 */
+	public Optional<VoteRanking> findRankingByProductId(
+	        Integer productId) {
+
+	    // 人気ランキング一覧から対象商品を取得
+	    return voteRepository.findVoteRanking()
+	            .stream()
+	            .filter(item -> productId.equals(item.getProductId()))
+	            .findFirst();
 	}
 }
