@@ -59,4 +59,22 @@ public class UserService {
         // DBへ保存
         userRepository.save(user);
     }
+
+    // ========================================
+    // 会員情報取得
+    // ========================================
+    public User getActiveUser(Integer userId) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "会員情報が見つかりません"));
+
+        // 退会済み会員は表示対象外
+        if (!User.STATUS_ACTIVE.equals(user.getStatus())) {
+            throw new IllegalArgumentException(
+                    "有効な会員ではありません");
+        }
+
+        return user;
+    }
 }
