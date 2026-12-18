@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+	<!-- 管理画面共通head -->
+	<th:block th:replace="~{fragments/admin :: head}"></th:block>
+
+	<title>商品管理｜47 SWEETS 管理画面</title>
+
+	<!-- 商品管理専用CSS -->
+	<link rel="stylesheet" th:href="@{/admin/css/product.css}">
+
+</head>
+
+<body>
+
+	<div class="adm">
+
+		<!-- 共通サイドバー -->
+		<aside th:replace="~{fragments/admin-sidebar ::
+                             sidebar('products')}">
+		</aside>
+
+		<div class="adm-main">
+
+			<!-- 共通上部バー -->
+			<div th:replace="~{fragments/admin ::
+                               topbar('商品管理')}">
+			</div>
+
+			<main class="adm-body">
+
+				<!-- ページタイトル -->
+				<div class="admin-product-heading">
+
+					<h1>商品一覧</h1>
+
+					<!-- 新規登録ボタン -->
+					<a th:href="@{/admin/product/new}" class="product-create-btn">
+						＋ 商品新規登録
+					</a>
+
+				</div>
+
+				<!-- 成功メッセージ -->
+				<div class="product-message success" th:if="${successMessage != null}" th:text="${successMessage}"
+					role="status">
+				</div>
+
+				<!-- エラーメッセージ -->
+				<div class="product-message error" th:if="${errorMessage != null}" th:text="${errorMessage}"
+					role="alert">
+				</div>
+
+				<!-- 商品検索 -->
+				<section class="admin-product-search">
+
+					<form th:action="@{/admin/product}" method="get">
+
+						<div class="product-search-fields">
+
+							<!-- 商品名 -->
+							<div class="search-field">
+
+								<label for="keyword">
+									商品名
+								</label>
+
+								<input type="text" id="keyword" name="keyword" th:value="${keyword}"
+									placeholder="商品名で検索">
+
+							</div>
+
+							<!-- カテゴリ -->
+							<div class="search-field">
+
+								<label for="categoryId">
+									カテゴリ
+								</label>
+
+								<select id="categoryId" name="categoryId">
+
+									<option value="">
+										すべて
+									</option>
+
+									<option th:each="category : ${categories}" th:value="${category.categoryId}"
+										th:text="${category.name}" th:selected="${categoryId
+                                                == category.categoryId}">
+									</option>
+
+								</select>
+
+							</div>
+
+							<!-- 地方 -->
+							<div class="search-field">
+
+								<label for="regionId">
+									地方
+								</label>
+
+								<select id="regionId" name="regionId">
+
+									<option value="">
+										すべて
+									</option>
+
+									<option th:each="region : ${regions}" th:value="${region.regionId}"
+										th:text="${region.name}" th:selected="${regionId
+                                                == region.regionId}">
+									</option>
+
+								</select>
+
+							</div>
+
+							<!-- 販売ステータス -->
+							<div class="search-field">
+
+								<label for="salesStatus">
+									販売状況
+								</label>
+
+								<select id="salesStatus" name="salesStatus">
+
+									<option value="">
+										すべて
+									</option>
+
+									<option value="販売中" th:selected="${salesStatus
+                                                == '販売中'}">
+										販売中
+									</option>
+
+									<option value="販売停止" th:selected="${salesStatus
+                                                == '販売停止'}">
+										販売停止
+									</option>
+
+								</select>
+
+							</div>
+
+						</div>
+
+						<!-- 検索・解除ボタン -->
+						<div class="product-search-actions">
+
+							<button type="submit" class="product-search-btn">
+								検索
+							</button>
+
+							<a th:href="@{/admin/product}" class="product-reset-btn">
+								条件クリア
+							</a>
+
+						</div>
+
+					</form>
+
+				</section>
+
+				<!-- 商品件数 -->
+				<p class="admin-product-count">
+
+					<strong th:text="${productCount}">0</strong>
+					件の商品
+
+				</p>
+
+				<!-- 商品一覧 -->
+				<section class="admin-product-list">
+
+					<table class="admin-product-table">
+
+						<thead>
+
+							<tr>
+								<th>ID</th>
+								<th>画像</th>
+								<th>商品名</th>
+								<th>都道府県</th>
+								<th>カテゴリ</th>
+								<th>価格</th>
+								<th>おすすめ</th>
+								<th>アレルギー</th>
+								<th>販売状況</th>
+								<th>操作</th>
+							</tr>
+
+						</thead>
+
+						<tbody>
+
+							<!-- 商品を1件ずつ表示 -->
+							<tr th:each="product : ${products}">
+
+								<!-- 商品ID -->
+								<td th:text="${product.productId}">
+								</td>
+
+								<!-- 商品画像 -->
+								<td>
+
+									<img class="admin-product-thumb" th:if="${product.imageUrl != null
+                                            and !#strings.isEmpty(
+                                                product.imageUrl)}" th:src="@{${product.imageUrl}}"
+										th:alt="${product.name}">
+
+									<span th:if="${product.imageUrl == null
+                                        or #strings.isEmpty(product.imageUrl)}">
+										画像なし
+									</span>
+
+								</td>
+
+								<!-- 商品名 -->
+								<td class="admin-product-name" th:text="${product.name}">
+								</td>
+
+								<!-- 都道府県 -->
+								<td th:text="${product.prefecture.name}">
+								</td>
+
+								<!-- カテゴリ -->
+								<td th:text="${product.category.name}">
+								</td>
+
+								<!-- 価格 -->
+								<td class="admin-product-price" th:text="|¥${#numbers.formatInteger(
+                                        product.price, 1, 'COMMA')}|">
+								</td>
+
+								<!-- おすすめ情報 -->
+								<td>
+
+									<span class="recommend-mark" th:if="${product.recommended}">
+										★
+									</span>
+
+									<span th:unless="${product.recommended}">
+										—
+									</span>
+
+								</td>
+
+								<!-- アレルギー確認状況 -->
+								<td>
+
+									<span class="product-status" th:classappend="${product.allergyStatus
+                                              == '確認済み'}
+                                              ? 'confirmed' : 'unknown'" th:text="${product.allergyStatus}">
+									</span>
+
+								</td>
+
+								<!-- 販売状況 -->
+								<td>
+
+									<span class="product-status" th:classappend="${product.salesStatus
+                                              == '販売中'}
+                                              ? 'on-sale' : 'stopped'" th:text="${product.salesStatus}">
+									</span>
+
+								</td>
+
+								<!-- 操作 -->
+								<td>
+
+									<div class="product-row-actions">
+
+										<!-- 編集ボタン -->
+										<a th:href="@{/admin/product/{id}/edit
+                                            (id=${product.productId})}" class="product-edit-btn">
+											編集
+										</a>
+
+										<!-- 販売停止・再開 -->
+										<form th:action="@{/admin/product/{id}/status
+                                                (id=${product.productId})}" method="post"
+											onsubmit="return confirm('販売状況を変更しますか？');">
+
+											<input type="hidden" name="salesStatus" th:value="${product.salesStatus
+                                                       == '販売中'}
+                                                       ? '販売停止' : '販売中'">
+
+											<button type="submit" class="product-status-btn" th:text="${product.salesStatus
+                                                        == '販売中'}
+                                                        ? '販売停止' : '販売再開'">
+											</button>
+
+										</form>
+
+									</div>
+
+								</td>
+
+							</tr>
+
+							<!-- 商品が存在しない場合 -->
+							<tr th:if="${#lists.isEmpty(products)}">
+
+								<td colspan="10" class="product-empty">
+
+									該当する商品が見つかりませんでした。
+
+								</td>
+
+							</tr>
+
+						</tbody>
+
+					</table>
+
+				</section>
+
+			</main>
+
+		</div>
+
+	</div>
+
+</body>
+
+</html>
