@@ -25,12 +25,72 @@ import lombok.RequiredArgsConstructor;
  *   adminName   … 管理者のユーザー名
  *
  * 未ログインのときは何も入れない（ヘッダーは「ログイン」「新規会員登録」を表示する）
+ *
+ * グローバルナビのプルダウン（ショップ画面のみ・ログインに関係なく入れる）
+ *   megaRegions    … 6地方の名前・商品数・写真
+ *   megaCategories … カテゴリの名前・商品数・写真
  */
 @ControllerAdvice
 @RequiredArgsConstructor
 public class HeaderInfoAdvice {
 
     private final JdbcTemplate jdbcTemplate;
+
+    /**
+     * グローバルナビのプルダウン（メガメニュー）に出す1件
+     *   id           … 地方ID／カテゴリID
+     *   name         … 地方名／カテゴリ名
+     *   productCount … 販売中の商品数
+     *   imageUrl     … カードの写真（販売中の商品の画像。おすすめ商品を優先。なければ null）
+     */
+    public record MegaItem(int id, String name, int productCount, String imageUrl) {}
+
+    /**
+     * プルダウンの中身を、ショップ画面の Model に入れる（ログインしていなくても入れる）
+     *   megaRegions    … 6地方（地域からスイーツを探す）
+     *   megaCategories … カテゴリ（スイーツの種類から探す）
+     */
+    @ModelAttribute
+    public void addMegaMenu(Model model, HttpServletRequest request) {
+        if (request.getRequestURI().startsWith(request.getContextPath() + "/admin")) {
+            return;
+        }
+
+        List<MegaItem> regions = jdbcTemplate.query("""
+                SELECT r.region_id AS id, r.name,
+                       COUNT(p.product_id) AS product_count,
+                       (SELECT p2.image_url FROM products p2
+                          JOIN prefectures f2 ON f2.prefecture_id = p2.prefecture_id
+                         WHERE f2.region_id = r.region_id AND p2.sales_status = '販売中'
+                         ORDER BY p2.is_recommended DESC, p2.product_id
+                         LIMIT 1) AS image_url
+                FROM regions r
+                LEFT JOIN prefectures f ON f.region_id = r.region_id
+                LEFT JOIN products p ON p.prefecture_id = f.prefecture_id AND p.sales_status = '販売中'
+                GROUP BY r.region_id, r.name
+                ORDER BY r.region_id
+                """,
+                (rs, i) -> new MegaItem(rs.getInt("id"), rs.getString("name"),
+                        rs.getInt("product_count"), rs.getString("image_url")));
+
+        List<MegaItem> categories = jdbcTemplate.query("""
+                SELECT c.category_id AS id, c.name,
+                       COUNT(p.product_id) AS product_count,
+                       (SELECT p2.image_url FROM products p2
+                         WHERE p2.category_id = c.category_id AND p2.sales_status = '販売中'
+                         ORDER BY p2.is_recommended DESC, p2.product_id
+                         LIMIT 1) AS image_url
+                FROM categories c
+                LEFT JOIN products p ON p.category_id = c.category_id AND p.sales_status = '販売中'
+                GROUP BY c.category_id, c.name
+                ORDER BY c.category_id
+                """,
+                (rs, i) -> new MegaItem(rs.getInt("id"), rs.getString("name"),
+                        rs.getInt("product_count"), rs.getString("image_url")));
+
+        model.addAttribute("megaRegions", regions);
+        model.addAttribute("megaCategories", categories);
+    }
 
     @ModelAttribute
     public void addHeaderInfo(Model model, HttpServletRequest request) {

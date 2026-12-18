@@ -28,6 +28,7 @@
     loginName   … 会員の氏名（例：山田 花子）。null のときは「ログイン」「新規会員登録」を表示
     ticketCount … 投票券の枚数
     cartCount   … カートの商品数（0 のときはバッジを出さない）
+    megaRegions・megaCategories … グローバルナビのプルダウンに出す地方・カテゴリ
 
   パンくず
     crumb1('現在の画面')
@@ -47,7 +48,7 @@
   <link rel="stylesheet" th:href="@{/shop/css/parts.css}" href="../../static/shop/css/parts.css">
 </th:block>
 
-<!-- ===== ヘッダー（お知らせ帯・ロゴ・検索・会員メニュー・グローバルナビ） ===== -->
+<!-- ===== ヘッダー（お知らせ帯・ロゴ・会員メニュー・グローバルナビ） ===== -->
 <div th:fragment="header(active)" class="site-head">
   <div class="topbar"><span class="tb-long">全国47都道府県のご当地スイーツをお届け！ </span>全商品 送料込みの価格です</div>
 
@@ -56,13 +57,6 @@
       <a class="logo" th:href="@{/}" href="#" aria-label="ふぉーてぃーせぶん♡すい〜つ トップへ">
         <span><b>ふぉーてぃーせぶん♡すい〜つ</b><small>47 SWEETS MARKET</small></span>
       </a>
-
-      <form class="search" th:action="@{/product/search}" action="#" method="get" role="search">
-        <input type="search" name="keyword" th:value="${param.keyword}" placeholder="例：いちご 抹茶" aria-label="キーワード検索">
-        <button type="submit" aria-label="検索">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
-        </button>
-      </form>
 
       <div class="hd-actions">
         <!-- 未ログイン -->
@@ -108,14 +102,45 @@
       </div>
     </div>
 
+    <!-- グローバルナビ（「地域から」「種類から」はマウスを乗せるとプルダウンが開く。スマホはタップで開閉：shop/js/header.js） -->
     <nav class="gnav" aria-label="グローバルナビゲーション">
       <ul>
-        <li><a th:href="@{/area}" href="#" th:classappend="${active == 'area'} ? 'on'"><span class="lb-pc">地域からスイーツを探す</span><span class="lb-sp">地域から探す</span></a></li>
-        <li><a th:href="@{/product}" href="#" th:classappend="${active == 'product'} ? 'on'"><span class="lb-pc">スイーツの種類から探す</span><span class="lb-sp">種類から探す</span></a></li>
-        <li><a th:href="@{/ranking}" href="#" th:classappend="${active == 'ranking'} ? 'on'"><span class="lb-pc">ご当地スイーツ人気投票ランキング</span><span class="lb-sp">人気投票ランキング</span></a></li>
-        <li><a th:href="@{/faq}" href="#" th:classappend="${active == 'faq'} ? 'on'"><span class="lb-pc">よくあるお問い合わせ</span><span class="lb-sp">よくあるお問い合わせ</span></a></li>
+        <li class="gn-item has-sub">
+          <a class="gn-top" th:href="@{/area}" href="#" th:classappend="${active == 'area'} ? 'on'" aria-haspopup="true" aria-expanded="false"><span class="lb-pc">地域からスイーツを探す</span><span class="lb-sp">地域から探す</span><span class="gn-arrow"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></a>
+          <div class="mega" role="region" aria-label="地域からスイーツを探すメニュー">
+            <div class="mega-in">
+              <div class="mega-head"><b>地域からスイーツを探す</b><a th:href="@{/#top-map}" href="#">日本地図から探す <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></div>
+              <div class="mega-cats mega-rg">
+                <a class="mc" th:each="r : ${megaRegions}" th:href="@{/area/{id}(id=${r.id})}" href="#">
+                  <span class="mc-img">
+                    <img th:if="${r.imageUrl != null}" th:src="@{${r.imageUrl}}" alt="" loading="lazy">
+                    <i class="mc-dot" th:classappend="|rg-${r.id - 1}|"></i>
+                  </span>
+                  <span class="mc-lbl"><span><th:block th:text="|${r.name}地方|">地方</th:block><small th:text="|${r.productCount}商品|">0商品</small></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </li>
+        <li class="gn-item has-sub">
+          <a class="gn-top" th:href="@{/product}" href="#" th:classappend="${active == 'product'} ? 'on'" aria-haspopup="true" aria-expanded="false"><span class="lb-pc">スイーツの種類から探す</span><span class="lb-sp">種類から探す</span><span class="gn-arrow"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></a>
+          <div class="mega" role="region" aria-label="スイーツの種類から探すメニュー">
+            <div class="mega-in">
+              <div class="mega-head"><b>スイーツの種類から探す</b><a th:href="@{/product}" href="#">すべての商品を見る <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></div>
+              <div class="mega-cats">
+                <a class="mc" th:each="c : ${megaCategories}" th:href="@{/product/category/{id}(id=${c.id})}" href="#">
+                  <span class="mc-img"><img th:if="${c.imageUrl != null}" th:src="@{${c.imageUrl}}" alt="" loading="lazy"></span>
+                  <span class="mc-lbl"><span><th:block th:text="${c.name}">カテゴリ</th:block><small th:text="|${c.productCount}商品|">0商品</small></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </li>
+        <li class="gn-item"><a class="gn-top" th:href="@{/ranking}" href="#" th:classappend="${active == 'ranking'} ? 'on'"><span class="lb-pc">ご当地スイーツ人気投票ランキング</span><span class="lb-sp">人気投票ランキング</span></a></li>
+        <li class="gn-item"><a class="gn-top" th:href="@{/faq}" href="#" th:classappend="${active == 'faq'} ? 'on'"><span class="lb-pc">よくあるお問い合わせ</span><span class="lb-sp">よくあるお問い合わせ</span></a></li>
       </ul>
     </nav>
+    <script th:src="@{/shop/js/header.js}" src="../../static/shop/js/header.js" defer></script>
   </header>
 </div>
 
