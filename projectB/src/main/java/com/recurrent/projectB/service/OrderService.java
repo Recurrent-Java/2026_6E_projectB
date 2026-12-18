@@ -31,6 +31,22 @@ public class OrderService {
     private final CartRepository cartRepository;
     private final OrderDetailRepository orderDetailRepository;
 
+    // 会員情報を取得
+    public User getMemberInfo(Integer userId) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "会員情報が見つかりません。"));
+
+        // 会員ステータスを確認
+        if (!User.STATUS_ACTIVE.equals(user.getStatus())) {
+            throw new IllegalStateException(
+                    "現在、このアカウントは利用できません。");
+        }
+
+        return user;
+    }
+
     // 未発送注文の存在確認
     public boolean hasUnshippedOrders(Integer userId) {
 
@@ -42,15 +58,7 @@ public class OrderService {
     public OrderForm getOrderForm(Integer userId) {
 
         // 会員情報を取得
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "会員情報が見つかりません。"));
-
-        // 会員ステータスを確認
-        if (!User.STATUS_ACTIVE.equals(user.getStatus())) {
-            throw new IllegalStateException(
-                    "現在、このアカウントは利用できません。");
-        }
+        User user = getMemberInfo(userId);
 
         // 配送先情報を設定
         OrderForm form = new OrderForm();
@@ -67,8 +75,8 @@ public class OrderService {
     @Transactional
     public Integer createOrder(Integer userId, OrderForm form) {
 
-        // 会員情報を取得
-        User user = userRepository.findById(userId)
+        // 会員情報を排他ロック付きで取得
+        User user = userRepository.findByIdForUpdate(userId)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "会員情報が見つかりません。"));
 
@@ -78,7 +86,7 @@ public class OrderService {
                     "現在、このアカウントは利用できません。");
         }
 
-        // カート情報を取得
+        // 排他ロック取得後にカート情報を取得
         List<Cart> cartList = cartRepository.findByUserUserId(userId);
 
         // カートが空の場合は注文不可
@@ -115,12 +123,12 @@ public class OrderService {
 
             // 商品ごとの小計を合算
             totalAmount += (long) product.getPrice() * cart.getQuantity();
-        }
 
-        // 合計金額の上限を確認
-        if (totalAmount > Integer.MAX_VALUE) {
-            throw new IllegalStateException(
-                    "注文金額が上限を超えています。");
+            // 合計金額の上限を確認
+            if (totalAmount > Integer.MAX_VALUE) {
+                throw new IllegalStateException(
+                        "注文金額が上限を超えています。");
+            }
         }
 
         // 注文情報を作成
@@ -190,9 +198,7 @@ public class OrderService {
     // 現在の保有投票券枚数を取得
     public Integer getVotingTickets(Integer userId) {
 
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "会員情報が見つかりません。"));
+        User user = getMemberInfo(userId);
 
         return user.getVotingTickets();
     }

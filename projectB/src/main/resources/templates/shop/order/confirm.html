@@ -30,7 +30,8 @@
              class="msg msg-ng">
         </div>
 
-        <form th:action="@{/order/complete}"
+        <form id="orderForm"
+              th:action="@{/order/complete}"
               th:object="${orderForm}"
               method="post">
 
@@ -283,16 +284,17 @@
 
                     </div>
 
-					<!-- 獲得予定投票券 -->
-					<div class="order-ticket">
+                    <!-- 獲得予定投票券 -->
+                    <div class="order-ticket">
 
-					    <p>獲得予定の投票券</p>
+                        <p>獲得予定の投票券</p>
 
-					    <strong th:text="${earnedTickets + '枚'}"></strong>
+                        <strong th:text="${earnedTickets + '枚'}">
+                        </strong>
 
-					    <p>※ 商品発送後に付与されます。</p>
+                        <p>※ 商品発送後に付与されます。</p>
 
-					</div>
+                    </div>
 
                     <!-- キャンセルに関する注意事項 -->
                     <div class="order-cancel-notice">
@@ -308,6 +310,7 @@
 
                     <!-- 注文確定ボタン -->
                     <button type="submit"
+                            id="orderSubmitButton"
                             class="btn btn-main btn-block">
                         注文を確定する
                     </button>
@@ -327,6 +330,52 @@
     </main>
 
     <footer th:replace="~{fragments/shop :: footer}"></footer>
+
+    <script>
+
+        // 注文フォームと注文確定ボタンを取得
+        const orderForm = document.getElementById('orderForm');
+        const orderSubmitButton =
+            document.getElementById('orderSubmitButton');
+
+        // 注文処理中かどうかを管理
+        let isSubmitting = false;
+
+        // 注文フォーム送信時の処理
+        orderForm.addEventListener('submit', function (event) {
+
+            // 既に注文処理中の場合は送信を中止
+            if (isSubmitting) {
+                event.preventDefault();
+                return;
+            }
+
+            // 注文処理中に変更
+            isSubmitting = true;
+
+            // 注文確定ボタンを無効化
+            orderSubmitButton.disabled = true;
+
+            // ボタンの表示を変更
+            orderSubmitButton.textContent = '注文処理中...';
+
+        });
+
+        // ブラウザの戻る操作などで画面が再表示された場合
+        window.addEventListener('pageshow', function () {
+
+            // 注文処理中の状態を解除
+            isSubmitting = false;
+
+            // 注文確定ボタンを有効化
+            orderSubmitButton.disabled = false;
+
+            // ボタンの表示を元に戻す
+            orderSubmitButton.textContent = '注文を確定する';
+
+        });
+
+    </script>
 
 </body>
 
