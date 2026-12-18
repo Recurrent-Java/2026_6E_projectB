@@ -82,3 +82,104 @@
   .vote-btn { padding: 6px 12px; }
   .vote-ranking { flex-wrap: wrap; font-size: 13px; }
 }
+
+/* ===== 投票確認ポップアップ ===== */
+
+.vote-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(420px, calc(100% - 32px));
+  max-height: 90vh;
+  box-sizing: border-box;
+  padding: 40px 24px 24px;
+  background: #fff;
+  border: none;
+  border-radius: 20px;
+  text-align: center;
+  color: var(--ink);
+}
+
+/* 背景を暗くする */
+.vote-dialog::backdrop {
+  background: rgba(40, 20, 10, 0.5);
+}
+
+/* 確認メッセージ */
+.vote-question {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+/* 投票券残枚数 */
+.vote-balance {
+  margin: 6px 0 16px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+/* ボタンの横並び */
+.vote-dialog-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ボタン共通 */
+.vote-dialog-cancel,
+.vote-dialog-confirm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 10px 24px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+/* キャンセル */
+.vote-dialog-cancel {
+  background: #fff;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+}
+
+.vote-dialog-cancel:hover {
+  background: #fff8f0;
+}
+
+/* 投票する */
+.vote-dialog-confirm {
+  background: #ff600e;
+  color: #fff;
+  border: 2px solid #ff600e;
+}
+
+.vote-dialog-confirm:hover {
+  background: #db4b00;
+  border-color: #db4b00;
+}
+
+/* スマートフォン対応 */
+@media (max-width: 480px) {
+  .vote-dialog {
+    padding: 28px 16px 20px;
+  }
+
+  .vote-dialog-cancel,
+  .vote-dialog-confirm {
+    padding: 10px 16px;
+    font-size: 14px;
+  }
+}
