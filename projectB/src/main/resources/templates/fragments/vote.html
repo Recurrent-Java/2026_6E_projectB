@@ -84,6 +84,9 @@
 
 			<input type="hidden" name="productId" th:value="${product.productId}">
 
+			<!-- 投票後に同じ商品詳細へ戻るための目印 -->
+			<input type="hidden" name="from" value="detail">
+
 			<!-- 投票確認ポップアップを開く -->
 			<button type="button" class="btn btn-accent vote-btn" th:data-vote-name="${product.name}" aria-haspopup="dialog"
 				disabled>
