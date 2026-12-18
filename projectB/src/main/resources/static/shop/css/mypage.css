@@ -1,0 +1,106 @@
+/* ========================================
+   マイページ（会員情報）
+======================================== */
+
+.mypage-content {
+	width: 100%;
+	max-width: 900px;
+	margin: 0 auto;
+	padding: 36px 30px 48px;
+	background: #fff;
+	border: 1px solid #eadfce;
+	border-radius: 22px;
+}
+
+.mypage-title {
+	margin: 0 0 20px;
+	color: #4b2b18;
+	font-size: 26px;
+	font-weight: 900;
+}
+
+.member-info-table {
+	width: 100%;
+	border-collapse: collapse;
+	table-layout: fixed;
+	color: #3d2a1c;
+	font-size: 17px;
+}
+
+.member-info-table th,
+.member-info-table td {
+	padding: 17px 15px;
+	border-bottom: 1px solid #e9dfcf;
+	text-align: left;
+	overflow-wrap: anywhere;
+}
+
+.member-info-table th {
+	width: 30%;
+	background: #fbf0e3;
+	font-weight: 700;
+}
+
+.member-info-table td {
+	background: #fff;
+}
+
+.ticket-count {
+	display: inline-block;
+	min-width: 44px;
+	padding: 4px 12px;
+	border-radius: 20px;
+	background: #ffd21c;
+	color: #4b2b18;
+	font-size: 14px;
+	font-weight: 900;
+	text-align: center;
+}
+
+.mypage-actions {
+	margin-top: 20px;
+}
+
+.btn-member-edit {
+	display: inline-block;
+	min-width: 144px;
+	padding: 15px 28px;
+	border: none;
+	border-radius: 30px;
+	background: #ff6417;
+	color: #fff;
+	font-size: 17px;
+	font-weight: 900;
+	text-align: center;
+	text-decoration: none;
+	cursor: pointer;
+	transition: background 0.2s;
+}
+
+.btn-member-edit:hover {
+	background: #e95008;
+}
+
+@media (max-width: 600px) {
+	.mypage-content {
+		padding: 24px 15px 32px;
+		border-radius: 14px;
+	}
+
+	.mypage-title {
+		font-size: 22px;
+	}
+
+	.member-info-table {
+		font-size: 14px;
+	}
+
+	.member-info-table th,
+	.member-info-table td {
+		padding: 13px 9px;
+	}
+
+	.member-info-table th {
+		width: 34%;
+	}
+}
