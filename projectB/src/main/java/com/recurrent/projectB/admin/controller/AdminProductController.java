@@ -30,7 +30,7 @@ import com.recurrent.projectB.service.AreaService.RegionItem;
 import lombok.RequiredArgsConstructor;
 
 @Controller
-@RequestMapping("/admin/product")
+@RequestMapping("/admin/products")
 @RequiredArgsConstructor
 public class AdminProductController {
 
@@ -149,7 +149,7 @@ public class AdminProductController {
 				"successMessage",
 				"商品を登録しました。");
 
-		return "redirect:/admin/product";
+		return "redirect:/admin/products";
 	}
 
 	// 商品編集画面
@@ -226,7 +226,7 @@ public class AdminProductController {
 				"successMessage",
 				"商品情報を更新しました。");
 
-		return "redirect:/admin/product";
+		return "redirect:/admin/products";
 	}
 
 	// 商品の販売停止・販売再開
@@ -265,7 +265,7 @@ public class AdminProductController {
 					e.getMessage());
 		}
 
-		return "redirect:/admin/product";
+		return "redirect:/admin/products";
 	}
 
 }
