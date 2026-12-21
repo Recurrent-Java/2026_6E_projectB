@@ -1,4 +1,3 @@
-
 package com.recurrent.projectB.shop.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -18,7 +17,7 @@ import com.recurrent.projectB.service.UserService;
 import lombok.RequiredArgsConstructor;
 
 @Controller
-@RequestMapping("/withdraw")
+@RequestMapping("/mypage/withdraw")
 @RequiredArgsConstructor
 public class WithdrawController {
 
@@ -41,7 +40,7 @@ public class WithdrawController {
         try {
             userService.withdraw(loginUser.getId());
         } catch (IllegalStateException e) {
-            return "redirect:/withdraw?error";
+            return "redirect:/mypage/withdraw?error";
         }
 
         // 退会後はログアウト
