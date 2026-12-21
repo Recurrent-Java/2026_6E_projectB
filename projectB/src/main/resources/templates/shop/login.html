@@ -2,57 +2,67 @@
 <html lang="ja" xmlns:th="http://www.thymeleaf.org">
 
 <head>
-	<meta charset="UTF-8">
-	<title>ログイン</title>
+	<th:block th:replace="~{fragments/shop :: head}"></th:block>
+	<link rel="stylesheet" th:href="@{/shop/css/login.css}">
+	<title>ログイン｜47 SWEETS MARKET</title>
 </head>
 
 <body>
+	<div th:replace="~{fragments/shop :: header('')}"></div>
 
-	<h1>ログイン</h1>
+	<main>
+		<div class="wrap">
+			<div class="auth card pad">
+				<div class="auth-head">
+					<div>
+						<h1>ログイン</h1>
+						<span>おかえりなさい。今日はどの県のスイーツを探しますか？</span>
+					</div>
+				</div>
 
-	<!-- 会員登録完了 -->
-	<p th:if="${param.registered}">
-		会員登録が完了しました。ログインしてください。
-	</p>
+				<div class="demo-hint"><b>デモ用アカウント</b><br>メール：test@example.com ／ パスワード：Test1234</div>
 
-	<!-- パスワード再設定完了 -->
-	<p th:if="${success}" th:text="${success}"></p>
+				<!-- 会員登録完了 -->
+				<p class="msg msg-ok" th:if="${param.registered}">会員登録が完了しました。ログインしてください。</p>
 
-	<!-- ログインエラー -->
-	<p th:if="${param.error}">
-		メールアドレスまたはパスワードが違います
-	</p>
+				<!-- パスワード再設定完了 -->
+				<p class="msg msg-ok" th:if="${success}" th:text="${success}">パスワードを再設定しました。</p>
 
-	<!-- ログアウト完了 -->
-	<p th:if="${param.logout}">
-		ログアウトしました
-	</p>
+				<!-- ログインエラー -->
+				<p class="msg msg-ng" th:if="${param.error}">メールアドレスまたはパスワードが違います</p>
 
-	<form th:action="@{/login}" method="post">
-		<div>
-			<label>
-				メールアドレス
-				<input type="email" name="email" required>
-			</label>
+				<!-- ログアウト完了 -->
+				<p class="msg msg-ok" th:if="${param.logout}">ログアウトしました</p>
+
+				<!-- 退会完了 -->
+				<p class="msg msg-ok" th:if="${param.withdrawn}">退会手続きが完了しました。ご利用ありがとうございました。</p>
+
+				<form th:action="@{/login}" method="post">
+					<div class="field">
+						<label for="email">メールアドレス</label>
+						<input class="input" type="email" id="email" name="email" autocomplete="username" required>
+					</div>
+					<div class="field">
+						<label for="password">パスワード</label>
+						<input class="input" type="password" id="password" name="password"
+							autocomplete="current-password" required>
+					</div>
+					<button class="btn btn-main btn-block" type="submit">ログイン</button>
+				</form>
+
+				<!-- パスワード再設定 -->
+				<p class="auth-link"><a th:href="@{/password-reset}" href="#">パスワードを忘れた方はこちら</a></p>
+
+				<div class="first-guide">
+					<b>はじめてご利用のお客様</b>
+					<span>会員登録（無料）をすると、購入や人気投票に参加できます。</span>
+					<a class="btn btn-line" th:href="@{/register}" href="#">新規会員登録（無料）</a>
+				</div>
+			</div>
 		</div>
+	</main>
 
-		<div>
-			<label>
-				パスワード
-				<input type="password" name="password" required>
-			</label>
-		</div>
-
-		<button type="submit">ログイン</button>
-	</form>
-
-	<!-- パスワード再設定 -->
-	<p>
-		<a th:href="@{/password-reset}">
-			パスワードを忘れた方はこちら
-		</a>
-	</p>
-
+	<footer th:replace="~{fragments/shop :: footer}"></footer>
 </body>
 
 </html>

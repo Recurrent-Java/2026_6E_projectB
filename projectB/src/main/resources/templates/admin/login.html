@@ -1,21 +1,47 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
 
 <head>
-  <meta charset="UTF-8">
-  <title>管理者ログイン</title>
-  <link rel="stylesheet" th:href="@{/admin/css/login.css}">
+	<th:block th:replace="~{fragments/admin :: head}"></th:block>
+	<title>管理者ログイン｜47 SWEETS 管理画面</title>
+	<link rel="stylesheet" th:href="@{/admin/css/login.css}">
 </head>
 
 <body>
-	<h1>管理者ログイン</h1>
-	<p th:if="${param.error}">ユーザー名またはパスワードが違います</p>
-	<p th:if="${param.logout}">ログアウトしました</p>
-	<form th:action="@{/admin/login}" method="post">
-		<div><label>ユーザー名 <input type="text" name="username" required></label></div>
-		<div><label>パスワード <input type="password" name="password" required></label></div>
-		<button type="submit">ログイン</button>
-	</form>
+
+	<div class="adm-login">
+		<div class="card">
+
+			<div class="auth-head">
+				<h1>管理者ログイン</h1>
+				<span>47 SWEETS MARKET 管理画面</span>
+			</div>
+
+			<div class="demo-hint">
+				<b>デモ用</b>　ユーザー名：admin ／ パスワード：Admin1234
+			</div>
+
+			<p class="msg msg-ng" th:if="${param.error}">ユーザー名またはパスワードが違います</p>
+			<p class="msg msg-ok" th:if="${param.logout}">ログアウトしました</p>
+
+			<form th:action="@{/admin/login}" method="post">
+				<div class="field">
+					<label for="username">ユーザー名</label>
+					<input class="input" type="text" id="username" name="username" autocomplete="username" required>
+				</div>
+				<div class="field">
+					<label for="password">パスワード</label>
+					<input class="input" type="password" id="password" name="password" autocomplete="current-password"
+						required>
+				</div>
+				<button type="submit" class="btn btn-main btn-block">ログイン</button>
+			</form>
+
+			<p class="auth-link"><a th:href="@{/}">ショップに戻る</a></p>
+
+		</div>
+	</div>
+
 </body>
 
 </html>

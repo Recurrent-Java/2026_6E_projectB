@@ -8,10 +8,12 @@ import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
 
 import com.recurrent.projectB.common.security.AdminUserDetailsService;
 import com.recurrent.projectB.common.security.MemberUserDetailsService;
@@ -33,6 +35,19 @@ public class SecurityConfig {
         return new ProviderManager(provider);
     }
 
+    /**
+     * ログイン後に戻る先として覚えるURL
+     * ・画面（GET）のURLだけを覚える
+     * ・CSS・JavaScript・画像は覚えない（ログイン後に CSS の中身が表示されるのを防ぐ）
+     */
+    private HttpSessionRequestCache pageOnlyRequestCache() {
+        HttpSessionRequestCache cache = new HttpSessionRequestCache();
+        cache.setRequestMatcher(request -> "GET".equals(request.getMethod())
+                && !request.getRequestURI().matches(
+                        ".*\\.(css|js|png|jpg|jpeg|gif|svg|webp|ico|map)$"));
+        return cache;
+    }
+
     /** 管理者側（/admin/ で始まるURL） */
     @Bean
     @Order(1)
@@ -44,12 +59,14 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/admin/login", "/admin/css/**").permitAll()
                         .anyRequest().hasRole("ADMIN"))
+                .requestCache(cache -> cache.requestCache(pageOnlyRequestCache()))
                 .formLogin(form -> form
                         .loginPage("/admin/login")
                         .loginProcessingUrl("/admin/login")
                         .usernameParameter("username")
                         .passwordParameter("password")
-                        .defaultSuccessUrl("/admin", true)
+                        // ログイン後の画面（/admin の画面がまだないため、注文一覧へ）
+                        .defaultSuccessUrl("/admin/order", true)
                         .failureUrl("/admin/login?error"))
                 .logout(logout -> logout
                         .logoutUrl("/admin/logout")
@@ -69,9 +86,11 @@ public class SecurityConfig {
                         // CSS・JavaScript・画像はログイン不要
                         .requestMatchers(
                                 "/css/**",
-                                "/shop/css/**",
                                 "/js/**",
                                 "/images/**",
+                                "/common/**",
+                                "/shop/css/**",
+                                "/shop/js/**",
                                 "/shop/images/**")
                         .permitAll()
 
@@ -79,13 +98,20 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/mypage/**",
                                 "/cart/**",
+                                "/order/**",
                                 "/orders/**",
+                                "/vote/**",
                                 "/withdraw/**",
                                 "/inquiry/**")
                         .hasRole("MEMBER")
 
                         // その他は誰でも閲覧可能
                         .anyRequest().permitAll())
+                .requestCache(cache -> cache.requestCache(pageOnlyRequestCache()))
+                // 画面を送り始める前にセッションを作る
+                // （ログイン前でも、ページ途中の th:action のフォームでエラーにならないように）
+                .sessionManagement(session -> session
+                        .sessionCreationPolicy(SessionCreationPolicy.ALWAYS))
                 .formLogin(form -> form
                         .loginPage("/login")
                         .loginProcessingUrl("/login")

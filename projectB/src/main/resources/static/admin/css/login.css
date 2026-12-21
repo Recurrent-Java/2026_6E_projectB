@@ -1,102 +1,44 @@
-/* 管理者ログイン画面 */
+@charset "UTF-8";
 
-* {
-	box-sizing: border-box;
+/* =====================================================================
+   管理者ログイン
+   （画面中央に白いカードを置く .adm-login は admin/css/layout.css にあり）
+   ===================================================================== */
+
+.auth-head {
+	margin-bottom: 18px;
 }
 
-body {
-	margin: 0;
-	min-height: 100vh;
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	align-items: center;
-	padding: 24px;
-	background: #f4f6f9;
-	font-family: "Noto Sans JP", sans-serif;
-	color: #333;
-}
-
-h1 {
-	width: 100%;
-	max-width: 420px;
-	margin: 0 0 20px;
-	padding: 20px;
-	background: #34495e;
-	color: #fff;
-	text-align: center;
+.auth-head h1 {
 	font-size: 24px;
-	border-radius: 8px 8px 0 0;
+	font-weight: 900;
 }
 
-p {
-	width: 100%;
-	max-width: 420px;
-	margin: 0 0 12px;
-	padding: 12px;
-	background: #fff;
-	border-radius: 4px;
-	color: #c0392b;
+.auth-head span {
+	font-size: 13px;
+}
+
+.demo-hint {
+	margin-bottom: 16px;
+	padding: 10px 14px;
+	border-radius: var(--r-md);
+	background: var(--sub);
+	color: var(--ink);
+	font-size: 13px;
+}
+
+.adm-login .msg {
+	margin-bottom: 16px;
+}
+
+.auth-link {
+	margin-top: 16px;
 	font-size: 14px;
+	text-align: center;
 }
 
-form {
-	width: 100%;
-	max-width: 420px;
-	padding: 30px;
-	background: #fff;
-	border-radius: 0 0 8px 8px;
-	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-}
-
-form div {
-	margin-bottom: 20px;
-}
-
-label {
-	display: block;
-	font-size: 14px;
-	font-weight: bold;
-}
-
-input {
-	display: block;
-	width: 100%;
-	margin-top: 8px;
-	padding: 12px;
-	border: 1px solid #ccc;
-	border-radius: 5px;
-	font-size: 16px;
-}
-
-input:focus {
-	outline: none;
-	border-color: #34495e;
-	box-shadow: 0 0 0 2px rgba(52, 73, 94, 0.15);
-}
-
-button {
-	width: 100%;
-	padding: 13px;
-	border: none;
-	border-radius: 5px;
-	background: #34495e;
-	color: #fff;
-	font-size: 16px;
-	font-weight: bold;
-	cursor: pointer;
-}
-
-button:hover {
-	background: #2c3e50;
-}
-
-@media (max-width: 480px) {
-	body {
-		padding: 16px;
-	}
-
-	form {
-		padding: 22px;
-	}
+.auth-link a {
+	color: var(--main-deep);
+	font-weight: 700;
+	text-decoration: underline;
 }
