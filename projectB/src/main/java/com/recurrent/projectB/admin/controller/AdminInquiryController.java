@@ -1,5 +1,7 @@
 package com.recurrent.projectB.admin.controller;
 
+import java.util.List;
+
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
@@ -20,6 +22,7 @@ import com.recurrent.projectB.admin.dto.InquiryDetailDto;
 import com.recurrent.projectB.admin.form.InquiryMemoForm;
 import com.recurrent.projectB.admin.form.InquiryStatusForm;
 import com.recurrent.projectB.common.security.LoginUserDetails;
+import com.recurrent.projectB.entity.Inquiry;
 import com.recurrent.projectB.service.InquiryService;
 
 import lombok.RequiredArgsConstructor;
@@ -30,7 +33,6 @@ import lombok.RequiredArgsConstructor;
 public class AdminInquiryController {
 
     private final InquiryService inquiryService;
-
 
     // ========================================
     // お問い合わせ一覧・検索
@@ -47,10 +49,39 @@ public class AdminInquiryController {
         getAdminId(loginUser);
 
         // 検索・絞り込み結果を取得
-        model.addAttribute(
-                "inquiries",
-                inquiryService.searchInquiries(
-                        keyword, status, type));
+        var inquiries = inquiryService.searchInquiries(
+                keyword, status, type);
+
+        model.addAttribute("inquiries", inquiries);
+
+        // 検索結果件数
+        model.addAttribute("resultCount", inquiries.size());
+
+        // お問い合わせ全件数
+        model.addAttribute("totalCount",
+                inquiryService.getTotalCount());
+
+        // ステータス別件数
+        long unhandledCount = inquiryService.getStatusCount(Inquiry.STATUS_UNHANDLED);
+
+        model.addAttribute("unhandledCount", unhandledCount);
+
+        // 共通サイドバー用の未対応件数
+        model.addAttribute("inquiryCount", unhandledCount);
+
+        model.addAttribute("inProgressCount",
+                inquiryService.getStatusCount(Inquiry.STATUS_IN_PROGRESS));
+
+        model.addAttribute("completedCount",
+                inquiryService.getStatusCount(Inquiry.STATUS_COMPLETED));
+
+        // お問い合わせ種別の選択肢
+        model.addAttribute("inquiryTypes", List.of(
+                "商品について",
+                "ご注文・配送について",
+                "会員登録・ログインについて",
+                "投票・ランキングについて",
+                "その他"));
 
         // 検索条件を画面に保持
         model.addAttribute("keyword", keyword);
@@ -59,7 +90,6 @@ public class AdminInquiryController {
 
         return "admin/inquiry/list";
     }
-
 
     // ========================================
     // お問い合わせ詳細表示
@@ -79,7 +109,6 @@ public class AdminInquiryController {
         return "admin/inquiry/detail";
     }
 
-
     // ========================================
     // 対応ステータス変更
     // ========================================
@@ -87,8 +116,7 @@ public class AdminInquiryController {
     public String updateStatus(
             @AuthenticationPrincipal LoginUserDetails loginUser,
             @PathVariable("id") Integer inquiryId,
-            @Valid @ModelAttribute("inquiryStatusForm")
-                    InquiryStatusForm form,
+            @Valid @ModelAttribute("inquiryStatusForm") InquiryStatusForm form,
             BindingResult bindingResult,
             Model model,
             RedirectAttributes redirectAttributes) {
@@ -129,7 +157,6 @@ public class AdminInquiryController {
         return "redirect:/admin/inquiries/" + inquiryId;
     }
 
-
     // ========================================
     // 対応メモ登録
     // ========================================
@@ -137,8 +164,7 @@ public class AdminInquiryController {
     public String addMemo(
             @AuthenticationPrincipal LoginUserDetails loginUser,
             @PathVariable("id") Integer inquiryId,
-            @Valid @ModelAttribute("inquiryMemoForm")
-                    InquiryMemoForm form,
+            @Valid @ModelAttribute("inquiryMemoForm") InquiryMemoForm form,
             BindingResult bindingResult,
             Model model,
             RedirectAttributes redirectAttributes) {
@@ -179,7 +205,6 @@ public class AdminInquiryController {
         return "redirect:/admin/inquiries/" + inquiryId;
     }
 
-
     // ========================================
     // 共通処理：詳細画面の表示情報設定
     // ========================================
@@ -204,12 +229,15 @@ public class AdminInquiryController {
         // お問い合わせ詳細情報
         model.addAttribute("inquiry", inquiry);
 
+        // 共通サイドバー用の未対応件数
+        model.addAttribute("inquiryCount",
+                inquiryService.getStatusCount(Inquiry.STATUS_UNHANDLED));
+
         // ステータス変更フォーム
         // 入力エラー時は入力内容を上書きしない
         if (!model.containsAttribute("inquiryStatusForm")) {
 
-            InquiryStatusForm statusForm =
-                    new InquiryStatusForm();
+            InquiryStatusForm statusForm = new InquiryStatusForm();
 
             statusForm.setStatus(inquiry.getStatus());
 
@@ -227,7 +255,6 @@ public class AdminInquiryController {
         }
     }
 
-
     // ========================================
     // 共通処理：ログイン管理者ID取得
     // ========================================
@@ -242,8 +269,7 @@ public class AdminInquiryController {
         }
 
         // 管理者以外の場合
-        if (loginUser.getRole()
-                != LoginUserDetails.Role.ADMIN) {
+        if (loginUser.getRole() != LoginUserDetails.Role.ADMIN) {
 
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN);

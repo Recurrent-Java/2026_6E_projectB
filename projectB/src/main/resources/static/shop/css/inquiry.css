@@ -14,12 +14,16 @@
     font-size: 24px;
 }
 
-/* お問い合わせ案内 */
+/* ========================================
+   お問い合わせ案内
+======================================== */
+
 .inquiry-page .inquiry-notice {
-    margin-bottom: 32px;
+    margin-bottom: 24px;
     padding: 16px 20px;
-    border: 1px solid #e5e5e5;
-    border-radius: 8px;
+    background: var(--sub);
+    border-radius: var(--r-md);
+    font-size: 14px;
     line-height: 1.8;
 }
 
@@ -27,67 +31,196 @@
     margin: 0;
 }
 
-/* 入力フォーム全体 */
+/* ご利用ガイドへのリンク */
+.inquiry-page .inquiry-notice a {
+    color: var(--main-deep);
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+/* ========================================
+   入力フォーム
+======================================== */
+
+/* 2列レイアウト */
 .inquiry-page .inquiry-fields {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 24px;
+}
+
+/* 横幅いっぱいに表示する項目 */
+.inquiry-page .inquiry-full {
+    grid-column: 1 / -1;
 }
 
 /* 各入力項目 */
-.inquiry-page .field {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+.inquiry-page .inquiry-fields .field {
+    min-width: 0;
+    margin-bottom: 0;
 }
 
 /* 項目名 */
-.inquiry-page .field label {
+.inquiry-page .inquiry-fields .field label {
     display: flex;
     align-items: center;
-    gap: 10px;
-    font-weight: 600;
+    flex-wrap: wrap;
+    gap: 6px;
 }
 
-/* 入力欄 */
-.inquiry-page .field .input {
-    width: 100%;
-    box-sizing: border-box;
-    font: inherit;
+/* 必須ラベルの余白調整 */
+.inquiry-page .inquiry-fields .req {
+    margin-left: 0;
+}
+
+/* 任意ラベル */
+.inquiry-page .inquiry-fields .opt {
+    color: var(--ink-2);
+    font-size: 11px;
+    font-weight: 500;
+}
+
+/* 読み取り専用の入力欄 */
+.inquiry-page .inquiry-fields .input[readonly] {
+    background: var(--surface);
+    color: var(--ink);
+    cursor: default;
 }
 
 /* お問い合わせ内容 */
-.inquiry-page textarea.input {
+.inquiry-page .inquiry-fields .textarea {
     min-height: 180px;
     resize: vertical;
 }
 
-/* 必須・任意ラベル */
-.inquiry-page .field .req,
-.inquiry-page .field .opt {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 4px;
-    font-size: 11px;
-    font-weight: normal;
-    line-height: 1.5;
+/* ========================================
+   エラー表示・補足説明
+======================================== */
+
+/* 入力エラー時の枠線 */
+.inquiry-page .inquiry-fields .is-error,
+.inquiry-page .inquiry-fields .is-error:focus {
+    border-color: var(--ng);
 }
 
-/* 必須ラベル */
-.inquiry-page .field .req {
-    background-color: #b94a48;
-    color: #fff;
+/* 入力項目のエラーメッセージ */
+.inquiry-page .inquiry-fields .err {
+    margin: 0;
+    line-height: 1.6;
 }
 
-/* 任意ラベル */
-.inquiry-page .field .opt {
-    background-color: #eeeeee;
-    color: #666;
+/* 入力項目の補足説明 */
+.inquiry-page .field-help {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 12px;
+    line-height: 1.6;
 }
 
-/* 読み取り専用の入力欄 */
-.inquiry-page .input[readonly] {
-    background-color: #f5f5f5;
-    color: #666;
-    cursor: default;
+/* 全体エラーメッセージ */
+.inquiry-page .inquiry-panel .msg-ng {
+    margin-bottom: 24px;
+}
+
+/* ========================================
+   お問い合わせ内容・文字数表示
+======================================== */
+
+.inquiry-page .inquiry-content-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+}
+
+/* 文字数カウンター */
+.inquiry-page .inquiry-count {
+    margin-left: auto;
+    color: var(--ink-2);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+/* ========================================
+   ボタン配置
+======================================== */
+
+.inquiry-page .inquiry-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+/* ========================================
+   お問い合わせ完了画面
+======================================== */
+
+.inquiry-page .inquiry-complete {
+    text-align: center;
+}
+
+/* 完了メッセージ */
+.inquiry-page .complete-message {
+    margin-bottom: 24px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+/* 受付情報テーブル */
+.inquiry-page .inquiry-complete-table {
+    margin-bottom: 24px;
+    text-align: left;
+}
+
+.inquiry-page .inquiry-complete-table th {
+    width: 35%;
+}
+
+.inquiry-page .inquiry-complete-table td {
+    overflow-wrap: anywhere;
+}
+
+/* 完了画面の案内 */
+.inquiry-page .inquiry-complete .inquiry-notice {
+    text-align: left;
+}
+
+/* 完了画面のボタン */
+.inquiry-page .inquiry-complete .inquiry-actions {
+    justify-content: center;
+}
+
+/* ========================================
+   レスポンシブ対応
+======================================== */
+
+@media (max-width: 640px) {
+
+    .inquiry-page .inquiry-panel {
+        padding: 20px 16px;
+    }
+
+    .inquiry-page .inquiry-panel h1 {
+        font-size: 20px;
+    }
+
+    .inquiry-page .inquiry-fields {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .inquiry-page .inquiry-notice {
+        padding: 12px 16px;
+    }
+
+    .inquiry-page .inquiry-actions .btn {
+        width: 100%;
+    }
+
+    .inquiry-page .inquiry-complete-table th {
+        width: 40%;
+    }
 }
