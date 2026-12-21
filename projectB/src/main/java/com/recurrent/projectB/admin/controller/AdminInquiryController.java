@@ -34,7 +34,6 @@ public class AdminInquiryController {
 
     private final InquiryService inquiryService;
 
-
     // ========================================
     // お問い合わせ一覧・検索
     // ========================================
@@ -49,7 +48,7 @@ public class AdminInquiryController {
         // 管理者権限の確認
         getAdminId(loginUser);
 
-     // 検索・絞り込み結果を取得
+        // 検索・絞り込み結果を取得
         var inquiries = inquiryService.searchInquiries(
                 keyword, status, type);
 
@@ -63,8 +62,12 @@ public class AdminInquiryController {
                 inquiryService.getTotalCount());
 
         // ステータス別件数
-        model.addAttribute("unhandledCount",
-                inquiryService.getStatusCount(Inquiry.STATUS_UNHANDLED));
+        long unhandledCount = inquiryService.getStatusCount(Inquiry.STATUS_UNHANDLED);
+
+        model.addAttribute("unhandledCount", unhandledCount);
+
+        // 共通サイドバー用の未対応件数
+        model.addAttribute("inquiryCount", unhandledCount);
 
         model.addAttribute("inProgressCount",
                 inquiryService.getStatusCount(Inquiry.STATUS_IN_PROGRESS));
@@ -88,7 +91,6 @@ public class AdminInquiryController {
         return "admin/inquiry/list";
     }
 
-
     // ========================================
     // お問い合わせ詳細表示
     // ========================================
@@ -107,7 +109,6 @@ public class AdminInquiryController {
         return "admin/inquiry/detail";
     }
 
-
     // ========================================
     // 対応ステータス変更
     // ========================================
@@ -115,8 +116,7 @@ public class AdminInquiryController {
     public String updateStatus(
             @AuthenticationPrincipal LoginUserDetails loginUser,
             @PathVariable("id") Integer inquiryId,
-            @Valid @ModelAttribute("inquiryStatusForm")
-                    InquiryStatusForm form,
+            @Valid @ModelAttribute("inquiryStatusForm") InquiryStatusForm form,
             BindingResult bindingResult,
             Model model,
             RedirectAttributes redirectAttributes) {
@@ -157,7 +157,6 @@ public class AdminInquiryController {
         return "redirect:/admin/inquiries/" + inquiryId;
     }
 
-
     // ========================================
     // 対応メモ登録
     // ========================================
@@ -165,8 +164,7 @@ public class AdminInquiryController {
     public String addMemo(
             @AuthenticationPrincipal LoginUserDetails loginUser,
             @PathVariable("id") Integer inquiryId,
-            @Valid @ModelAttribute("inquiryMemoForm")
-                    InquiryMemoForm form,
+            @Valid @ModelAttribute("inquiryMemoForm") InquiryMemoForm form,
             BindingResult bindingResult,
             Model model,
             RedirectAttributes redirectAttributes) {
@@ -207,7 +205,6 @@ public class AdminInquiryController {
         return "redirect:/admin/inquiries/" + inquiryId;
     }
 
-
     // ========================================
     // 共通処理：詳細画面の表示情報設定
     // ========================================
@@ -232,12 +229,15 @@ public class AdminInquiryController {
         // お問い合わせ詳細情報
         model.addAttribute("inquiry", inquiry);
 
+        // 共通サイドバー用の未対応件数
+        model.addAttribute("inquiryCount",
+                inquiryService.getStatusCount(Inquiry.STATUS_UNHANDLED));
+
         // ステータス変更フォーム
         // 入力エラー時は入力内容を上書きしない
         if (!model.containsAttribute("inquiryStatusForm")) {
 
-            InquiryStatusForm statusForm =
-                    new InquiryStatusForm();
+            InquiryStatusForm statusForm = new InquiryStatusForm();
 
             statusForm.setStatus(inquiry.getStatus());
 
@@ -255,7 +255,6 @@ public class AdminInquiryController {
         }
     }
 
-
     // ========================================
     // 共通処理：ログイン管理者ID取得
     // ========================================
@@ -270,8 +269,7 @@ public class AdminInquiryController {
         }
 
         // 管理者以外の場合
-        if (loginUser.getRole()
-                != LoginUserDetails.Role.ADMIN) {
+        if (loginUser.getRole() != LoginUserDetails.Role.ADMIN) {
 
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN);
