@@ -261,7 +261,7 @@ public class OrderController {
             // 成功メッセージを設定
             redirectAttributes.addFlashAttribute(
                     "successMessage",
-                    "注文をキャンセルしました。");
+                    "注文" + orderId + "をキャンセルしました");
 
         } catch (IllegalArgumentException | IllegalStateException e) {
 
