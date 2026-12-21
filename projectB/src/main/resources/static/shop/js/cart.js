@@ -111,7 +111,7 @@ document.addEventListener("DOMContentLoaded", () => {
         // CSRFトークンを含むフォームデータを取得
         const formData = new FormData(form);
 
-        const response = await fetch(form.dataset.ajaxUrl, {
+        const response = await fetch(form.action, {
 
             method: "POST",
 

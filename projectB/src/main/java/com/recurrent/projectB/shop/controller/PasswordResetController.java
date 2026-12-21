@@ -1,4 +1,3 @@
-
 package com.recurrent.projectB.shop.controller;
 
 import java.util.Optional;
@@ -35,15 +34,22 @@ public class PasswordResetController {
         Optional<String> token = passwordResetService.createResetToken(email);
 
         if (token.isPresent()) {
+
             String resetUrl = "/password-reset/confirm?token="
                     + token.get();
 
             model.addAttribute("resetUrl", resetUrl);
-        }
 
-        // 登録済みかどうかに関係なく同じ画面を表示
-        model.addAttribute("message",
-                "該当する会員が存在する場合、再設定URLを発行しました。");
+            model.addAttribute(
+                    "successMessage",
+                    "パスワード再設定用のURLを発行しました。以下のURLから新しいパスワードを設定してください。");
+
+        } else {
+
+            model.addAttribute(
+                    "errorMessage",
+                    "入力されたメールアドレスに該当する会員情報がないか、再設定URLを発行できませんでした。");
+        }
 
         return "shop/password-reset";
     }

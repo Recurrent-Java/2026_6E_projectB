@@ -28,12 +28,6 @@
             <div class="checkout-step">3. 完了</div>
         </div>
 
-        <!-- 成功メッセージ -->
-        <div th:if="${successMessage != null}"
-             th:text="${successMessage}"
-             class="msg msg-ok">
-        </div>
-
         <!-- エラーメッセージ -->
         <div id="cartErrorMessage"
              th:text="${errorMessage}"
@@ -114,8 +108,7 @@
                     <div class="cart-quantity">
 
                         <!-- 数量を減らす -->
-                        <form th:action="@{/cart/update}"
-                              th:data-ajax-url="@{/cart/update/ajax}"
+                        <form th:action="@{/cart/update/ajax}"
                               method="post"
                               class="cart-update-form cart-minus-form">
 
@@ -141,8 +134,7 @@
                         </span>
 
                         <!-- 数量を増やす -->
-                        <form th:action="@{/cart/update}"
-                              th:data-ajax-url="@{/cart/update/ajax}"
+                        <form th:action="@{/cart/update/ajax}"
                               method="post"
                               class="cart-update-form cart-plus-form">
 
@@ -260,10 +252,9 @@
                 キャンセル
             </button>
 
-            <form id="deleteCartForm"
-                  th:action="@{/cart/delete}"
-                  th:data-ajax-url="@{/cart/delete/ajax}"
-                  method="post">
+			<form id="deleteCartForm"
+			      th:action="@{/cart/delete/ajax}"
+			      method="post">
 
                 <input type="hidden"
                        name="cartId"
