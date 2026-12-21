@@ -8,313 +8,124 @@
     <link rel="stylesheet" th:href="@{/shop/css/order.css}">
 </head>
 
-<body><!DOCTYPE html>
-<html lang="ja" xmlns:th="http://www.thymeleaf.org">
-
-<head>
-    <title>ご注文完了</title>
-    <th:block th:replace="~{fragments/shop :: head}"></th:block>
-    <link rel="stylesheet" th:href="@{/shop/css/cart.css}">
-    <link rel="stylesheet" th:href="@{/shop/css/order.css}">
-</head>
-
 <body>
 
     <header th:replace="~{fragments/shop :: header('')}"></header>
 
     <main class="wrap order-page">
 
-        <!-- パンくずリスト -->
-        <nav th:replace="~{fragments/shop :: crumb1('ご注文完了')}"></nav>
+        <div class="order-complete-layout">
 
-        <!-- 購入ステップ -->
-        <div class="checkout-steps">
-            <div class="checkout-step">1. カート</div>
-            <div class="checkout-step">2. ご注文内容の確認</div>
-            <div class="checkout-step active">3. 完了</div>
+            <!-- 購入ステップ -->
+            <div class="checkout-steps">
+                <div class="checkout-step">1. カート</div>
+                <div class="checkout-step">2. ご注文内容の確認</div>
+                <div class="checkout-step active">3. 完了</div>
+            </div>
+
+            <!-- 注文完了 -->
+            <section class="card pad order-complete">
+
+                <h1>ご注文ありがとうございます！</h1>
+
+                <!-- 注文情報 -->
+                <p class="order-complete-info">
+                    注文番号：
+                    <span th:text="${order.orderId}"></span>
+                    ／お支払い合計：
+                    <span th:text="|¥${#numbers.formatInteger(
+                        order.totalAmount, 1, 'COMMA')}|">
+                    </span>
+                </p>
+
+                <p class="order-complete-message">
+                    ご注文を受け付けました。
+                </p>
+
+                <!-- 投票券情報 -->
+                <div class="order-complete-ticket">
+
+                    <!-- キャンセル済みの場合 -->
+                    <th:block th:if="${order.cancelledAt != null}">
+
+                        <p>
+                            キャンセルされた注文のため、
+                            投票券は付与されません。
+                        </p>
+
+                        <div class="order-complete-ticket-amount">
+                            <strong class="order-complete-ticket-count">
+                                付与対象外
+                            </strong>
+
+                            <span th:text="|（現在${votingTickets}枚）|">
+                            </span>
+                        </div>
+
+                    </th:block>
+
+                    <!-- 発送済みの場合 -->
+                    <th:block th:if="${order.cancelledAt == null
+                            and order.shippingStatus == '発送済み'}">
+
+                        <p>商品発送に伴い、投票券をお付けしました</p>
+
+                        <div class="order-complete-ticket-amount">
+
+                            <strong class="order-complete-ticket-count"
+                                    th:text="${earnedTickets}">
+                            </strong>
+
+                            <span>枚</span>
+
+                            <span th:text="|（現在${votingTickets}枚）|">
+                            </span>
+
+                        </div>
+
+                    </th:block>
+
+                    <!-- 発送前の場合 -->
+                    <th:block th:if="${order.cancelledAt == null
+                            and order.shippingStatus != '発送済み'}">
+
+                        <p>商品の発送後に、投票券をお付けします</p>
+
+                        <div class="order-complete-ticket-amount">
+
+                            <strong class="order-complete-ticket-count"
+                                    th:text="${earnedTickets}">
+                            </strong>
+
+                            <span>枚</span>
+
+                            <span th:text="|（現在${votingTickets}枚）|">
+                            </span>
+
+                        </div>
+
+                    </th:block>
+
+                </div>
+
+                <!-- 各画面への遷移 -->
+                <div class="order-complete-actions">
+
+                    <a th:href="@{/ranking}"
+                       class="btn btn-main">
+                        人気ランキングを見る
+                    </a>
+
+                    <a th:href="@{/mypage/order}"
+                       class="btn btn-line">
+                        注文履歴を見る
+                    </a>
+
+                </div>
+
+            </section>
+
         </div>
-
-        <!-- 注文完了 -->
-        <section class="card pad order-complete">
-
-            <!-- 完了アイコン -->
-            <div class="order-complete-icon"
-                 aria-hidden="true">
-                ✓
-            </div>
-
-            <h1>ご注文ありがとうございます！</h1>
-
-            <p class="order-complete-message">
-                ご注文を受け付けました。
-            </p>
-
-            <!-- 注文情報 -->
-            <div class="order-complete-info">
-
-                <div class="order-complete-row">
-
-                    <span>ご注文番号</span>
-
-                    <strong th:text="${order.orderId}"></strong>
-
-                </div>
-
-                <div class="order-complete-row">
-
-                    <span>お支払い合計（税込）</span>
-
-                    <strong class="order-complete-price"
-                            th:text="${'¥' +
-                            #numbers.formatInteger(
-                            order.totalAmount, 1, 'COMMA')}">
-                    </strong>
-
-                </div>
-
-                <div class="order-complete-row">
-
-                    <span>注文ステータス</span>
-
-                    <strong th:text="${order.shippingStatus}">
-                    </strong>
-
-                </div>
-
-            </div>
-
-            <!-- 投票券情報 -->
-            <div class="order-complete-ticket">
-
-                <!-- キャンセル済みの場合 -->
-                <th:block th:if="${order.cancelledAt != null}">
-
-                    <p>投票券の付与</p>
-
-                    <strong class="order-complete-ticket-count">
-                        付与対象外
-                    </strong>
-
-                    <p>
-                        キャンセルされた注文のため、
-                        投票券は付与されません。
-                    </p>
-
-                </th:block>
-
-                <!-- 発送済みの場合 -->
-                <th:block th:if="${order.cancelledAt == null
-                        and order.shippingStatus == '発送済み'}">
-
-                    <p>付与済みの投票券</p>
-
-                    <strong class="order-complete-ticket-count"
-                            th:text="${'+' + earnedTickets + '枚'}">
-                    </strong>
-
-                    <p>商品発送に伴い投票券が付与されました。</p>
-
-                </th:block>
-
-                <!-- 発送前の場合 -->
-                <th:block th:if="${order.cancelledAt == null
-                        and order.shippingStatus != '発送済み'}">
-
-                    <p>獲得予定の投票券</p>
-
-                    <strong class="order-complete-ticket-count"
-                            th:text="${'+' + earnedTickets + '枚'}">
-                    </strong>
-
-                    <p>※ 商品発送後に付与されます。</p>
-
-                </th:block>
-
-                <!-- 現在の保有投票券 -->
-                <div class="order-complete-ticket-balance">
-
-                    <span>現在の保有投票券</span>
-
-                    <strong th:text="${votingTickets + '枚'}">
-                    </strong>
-
-                </div>
-
-            </div>
-
-            <!-- 各画面への遷移 -->
-            <div class="order-complete-actions">
-
-                <a th:href="@{/ranking}"
-                   class="btn btn-main btn-block">
-                    投票ページへ
-                </a>
-
-                <a th:href="@{/mypage/order}"
-                   class="btn btn-line btn-block">
-                    注文履歴を見る
-                </a>
-
-                <a th:href="@{/product}"
-                   class="btn btn-line btn-block">
-                    お買い物を続ける
-                </a>
-
-            </div>
-
-        </section>
-
-    </main>
-
-    <footer th:replace="~{fragments/shop :: footer}"></footer>
-
-</body>
-
-</html>
-
-    <header th:replace="~{fragments/shop :: header('')}"></header>
-
-    <main class="wrap order-page">
-
-        <!-- パンくずリスト -->
-        <nav th:replace="~{fragments/shop :: crumb1('ご注文完了')}"></nav>
-
-        <!-- 購入ステップ -->
-        <div class="checkout-steps">
-            <div class="checkout-step">1. カート</div>
-            <div class="checkout-step">2. ご注文内容の確認</div>
-            <div class="checkout-step active">3. 完了</div>
-        </div>
-
-        <!-- 注文完了 -->
-        <section class="card pad order-complete">
-
-            <!-- 完了アイコン -->
-            <div class="order-complete-icon"
-                 aria-hidden="true">
-                ✓
-            </div>
-
-            <h1>ご注文ありがとうございます！</h1>
-
-            <p class="order-complete-message">
-                ご注文を受け付けました。
-            </p>
-
-            <!-- 注文情報 -->
-            <div class="order-complete-info">
-
-                <div class="order-complete-row">
-
-                    <span>ご注文番号</span>
-
-                    <strong th:text="${order.orderId}"></strong>
-
-                </div>
-
-                <div class="order-complete-row">
-
-                    <span>お支払い合計（税込）</span>
-
-                    <strong class="order-complete-price"
-                            th:text="${'¥' +
-                            #numbers.formatInteger(
-                            order.totalAmount, 1, 'COMMA')}">
-                    </strong>
-
-                </div>
-
-                <div class="order-complete-row">
-
-                    <span>注文ステータス</span>
-
-                    <strong th:text="${order.shippingStatus}">
-                    </strong>
-
-                </div>
-
-            </div>
-
-            <!-- 投票券情報 -->
-            <div class="order-complete-ticket">
-
-                <!-- キャンセル済みの場合 -->
-                <th:block th:if="${order.cancelledAt != null}">
-
-                    <p>投票券の付与</p>
-
-                    <strong class="order-complete-ticket-count">
-                        付与対象外
-                    </strong>
-
-                    <p>
-                        キャンセルされた注文のため、
-                        投票券は付与されません。
-                    </p>
-
-                </th:block>
-
-                <!-- 発送済みの場合 -->
-                <th:block th:if="${order.cancelledAt == null
-                        and order.shippingStatus == '発送済み'}">
-
-                    <p>付与済みの投票券</p>
-
-                    <strong class="order-complete-ticket-count"
-                            th:text="${'+' + earnedTickets + '枚'}">
-                    </strong>
-
-                    <p>商品発送に伴い投票券が付与されました。</p>
-
-                </th:block>
-
-                <!-- 発送前の場合 -->
-                <th:block th:if="${order.cancelledAt == null
-                        and order.shippingStatus != '発送済み'}">
-
-                    <p>獲得予定の投票券</p>
-
-                    <strong class="order-complete-ticket-count"
-                            th:text="${'+' + earnedTickets + '枚'}">
-                    </strong>
-
-                    <p>※ 商品発送後に付与されます。</p>
-
-                </th:block>
-
-                <!-- 現在の保有投票券 -->
-                <div class="order-complete-ticket-balance">
-
-                    <span>現在の保有投票券</span>
-
-                    <strong th:text="${votingTickets + '枚'}">
-                    </strong>
-
-                </div>
-
-            </div>
-
-            <!-- 各画面への遷移 -->
-            <div class="order-complete-actions">
-
-                <a th:href="@{/vote}"
-                   class="btn btn-main btn-block">
-                    投票ページへ
-                </a>
-
-                <a th:href="@{/orders/history}"
-                   class="btn btn-line btn-block">
-                    注文履歴を見る
-                </a>
-
-                <a th:href="@{/products}"
-                   class="btn btn-line btn-block">
-                    お買い物を続ける
-                </a>
-
-            </div>
-
-        </section>
 
     </main>
 
