@@ -106,7 +106,7 @@ public class SecurityConfig {
                         .usernameParameter("username")
                         .passwordParameter("password")
                         // ログイン後の画面（/admin の画面がまだないため、注文一覧へ）
-                        .defaultSuccessUrl("/admin/order", true)
+                        .defaultSuccessUrl("/admin", true)
                         .failureUrl("/admin/login?error"))
                 .logout(logout -> logout
                         .logoutUrl("/admin/logout")
