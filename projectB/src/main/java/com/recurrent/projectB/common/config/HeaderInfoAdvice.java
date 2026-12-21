@@ -3,6 +3,8 @@ package com.recurrent.projectB.common.config;
 import java.util.List;
 import java.util.Map;
 
+import jakarta.servlet.http.HttpServletRequest;
+
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -11,7 +13,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
-import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -43,7 +44,8 @@ public class HeaderInfoAdvice {
      *   productCount … 販売中の商品数
      *   imageUrl     … カードの写真（販売中の商品の画像。おすすめ商品を優先。なければ null）
      */
-    public record MegaItem(int id, String name, int productCount, String imageUrl) {}
+    public record MegaItem(int id, String name, int productCount, String imageUrl) {
+    }
 
     /**
      * プルダウンの中身を、ショップ画面の Model に入れる（ログインしていなくても入れる）
@@ -105,6 +107,14 @@ public class HeaderInfoAdvice {
         // 管理画面
         if (request.getRequestURI().startsWith(request.getContextPath() + "/admin")) {
             model.addAttribute("adminName", loginId);
+
+            // 未対応のお問い合わせ件数を取得
+            Integer inquiryCount = jdbcTemplate.queryForObject(
+                    "SELECT COUNT(*) FROM inquiries WHERE status = '未対応'",
+                    Integer.class);
+
+            model.addAttribute("inquiryCount", inquiryCount);
+
             return;
         }
 

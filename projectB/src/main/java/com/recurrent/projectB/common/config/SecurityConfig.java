@@ -1,5 +1,11 @@
 package com.recurrent.projectB.common.config;
 
+import java.io.IOException;
+
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -9,11 +15,15 @@ import org.springframework.security.authentication.dao.DaoAuthenticationProvider
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler;
 import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
+import org.springframework.web.servlet.FlashMap;
+import org.springframework.web.servlet.support.SessionFlashMapManager;
 
 import com.recurrent.projectB.common.security.AdminUserDetailsService;
 import com.recurrent.projectB.common.security.MemberUserDetailsService;
@@ -46,6 +56,36 @@ public class SecurityConfig {
                 && !request.getRequestURI().matches(
                         ".*\\.(css|js|png|jpg|jpeg|gif|svg|webp|ico|map)$"));
         return cache;
+    }
+
+    /**
+     * 移動先の画面に通知（トースト）を1回だけ出す
+     * （Controller の redirectAttributes.addFlashAttribute("toast", ...) と同じ仕組み。
+     *   footer の .toast に表示される）
+     */
+    private static void addToast(HttpServletRequest request, HttpServletResponse response, String message) {
+        FlashMap flashMap = new FlashMap();
+        flashMap.put("toast", message);
+        new SessionFlashMapManager().saveOutputFlashMap(flashMap, request, response);
+    }
+
+    /**
+     * 会員ログイン成功時
+     * ・「ログインしました」の通知を出す
+     * ・ログイン前に開こうとした画面があればそこへ、なければトップへ
+     */
+    private SavedRequestAwareAuthenticationSuccessHandler memberLoginSuccessHandler() {
+        SavedRequestAwareAuthenticationSuccessHandler handler = new SavedRequestAwareAuthenticationSuccessHandler() {
+            @Override
+            public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
+                    Authentication authentication) throws IOException, ServletException {
+                addToast(request, response, "ログインしました");
+                super.onAuthenticationSuccess(request, response, authentication);
+            }
+        };
+        handler.setDefaultTargetUrl("/");
+        handler.setRequestCache(pageOnlyRequestCache());
+        return handler;
     }
 
     /** 管理者側（/admin/ で始まるURL） */
@@ -117,11 +157,16 @@ public class SecurityConfig {
                         .loginProcessingUrl("/login")
                         .usernameParameter("email")
                         .passwordParameter("password")
-                        .defaultSuccessUrl("/")
+                        // ログイン成功時に「ログインしました」の通知を出す
+                        .successHandler(memberLoginSuccessHandler())
                         .failureUrl("/login?error"))
                 .logout(logout -> logout
                         .logoutUrl("/logout")
-                        .logoutSuccessUrl("/"));
+                        // ログアウト後はトップへ戻り、「ログアウトしました」の通知を出す
+                        .logoutSuccessHandler((request, response, authentication) -> {
+                            addToast(request, response, "ログアウトしました");
+                            response.sendRedirect(request.getContextPath() + "/");
+                        }));
 
         return http.build();
     }
