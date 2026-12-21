@@ -21,6 +21,7 @@ import com.recurrent.projectB.entity.Product;
 import com.recurrent.projectB.entity.ProductAllergen;
 import com.recurrent.projectB.entity.Region;
 import com.recurrent.projectB.service.ProductService;
+import com.recurrent.projectB.service.VoteService;
 import com.recurrent.projectB.shop.form.ProductSearchForm;
 
 import lombok.RequiredArgsConstructor;
@@ -31,6 +32,7 @@ import lombok.RequiredArgsConstructor;
 public class ProductController {
 
     private final ProductService productService;
+    private final VoteService voteService;
 
     // 共通：カテゴリ一覧を取得
     @ModelAttribute("categories")
@@ -189,7 +191,12 @@ public class ProductController {
         model.addAttribute("product", product);
         model.addAttribute("productAllergens", productAllergens);
         model.addAttribute("relatedProducts", relatedProducts);
-
+        // 人気投票ランキングの順位・得票数（ランキング対象外の商品は入れない）
+        voteService.findRankingByProductId(productId)
+                .ifPresent(r -> {
+                    model.addAttribute("ranking", r.getRankNo());
+                    model.addAttribute("voteCount", r.getVoteCount());
+                });
         return "shop/product/detail";
     }
 
