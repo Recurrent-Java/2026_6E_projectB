@@ -49,11 +49,11 @@
       会員一覧
     </a>
 
-    <!-- 注文管理 -->
-		<a th:href="@{/admin/order}"
-		   th:classappend="${activeMenu == 'orders'} ? 'active' : ''">
-      注文管理
-    </a>
+	<!-- 注文管理 -->
+	<a th:href="@{/admin/orders}"
+	   th:classappend="${activeMenu == 'orders'} ? 'active' : ''">
+	    注文管理
+	</a>
 
     <!-- お問い合わせ管理 -->
     <a th:href="@{/admin/inquiries}"

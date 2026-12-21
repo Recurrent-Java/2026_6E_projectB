@@ -17,7 +17,7 @@ import lombok.RequiredArgsConstructor;
  * 管理者側の注文管理
  */
 @Controller
-@RequestMapping("/admin/order")
+@RequestMapping("/admin/orders")
 @RequiredArgsConstructor
 public class AdminOrderController {
 
@@ -76,7 +76,7 @@ public class AdminOrderController {
                         "errorMessage",
                         "不正な注文状況です。");
 
-                return "redirect:/admin/order";
+                return "redirect:/admin/orders";
         }
 
         // 更新結果のメッセージ
@@ -90,6 +90,6 @@ public class AdminOrderController {
                     "注文状況を変更できませんでした。現在の注文状況を確認してください。");
         }
 
-        return "redirect:/admin/order";
+        return "redirect:/admin/orders";
     }
 }
