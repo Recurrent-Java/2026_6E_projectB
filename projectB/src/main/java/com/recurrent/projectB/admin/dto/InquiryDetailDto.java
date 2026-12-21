@@ -19,6 +19,9 @@ public class InquiryDetailDto {
     // 会員ID
     private Integer userId;
 
+    // 現在の投票券枚数
+    private Integer votingTickets;
+
     // お問い合わせ受付日時
     private LocalDateTime inquiredAt;
 

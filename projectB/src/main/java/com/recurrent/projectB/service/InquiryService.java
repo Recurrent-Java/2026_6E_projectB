@@ -37,15 +37,13 @@ public class InquiryService {
     private final OrderRepository orderRepository;
     private final AdminRepository adminRepository;
 
-
     // ========================================
     // 会員側：会員情報取得
     // ========================================
     public User getActiveUser(Integer userId) {
 
         User user = userRepository.findById(userId)
-                .orElseThrow(() ->
-                        new IllegalArgumentException("会員情報が見つかりません"));
+                .orElseThrow(() -> new IllegalArgumentException("会員情報が見つかりません"));
 
         // 退会済み会員からの問い合わせを防止
         if (!User.STATUS_ACTIVE.equals(user.getStatus())) {
@@ -54,7 +52,6 @@ public class InquiryService {
 
         return user;
     }
-
 
     // ========================================
     // 会員側：本人の注文履歴取得
@@ -66,7 +63,6 @@ public class InquiryService {
         return orderRepository
                 .findByUserUserIdOrderByOrderedAtDesc(userId);
     }
-
 
     // ========================================
     // 会員側：お問い合わせ登録
@@ -84,9 +80,8 @@ public class InquiryService {
             orderRepository
                     .findByOrderIdAndUserUserId(
                             form.getOrderId(), userId)
-                    .orElseThrow(() ->
-                            new IllegalArgumentException(
-                                    "対象の注文情報が見つかりません"));
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "対象の注文情報が見つかりません"));
         }
 
         Inquiry inquiry = new Inquiry();
@@ -123,22 +118,16 @@ public class InquiryService {
         return savedInquiry.getInquiryId();
     }
 
- // ========================================
- // 会員側：お問い合わせ受付日時取得
- // ========================================
- public LocalDateTime getInquiryDate(
-         Integer inquiryId, Integer userId) {
+    // ========================================
+    // 会員側：お問い合わせ受付日時取得
+    // ========================================
+    public LocalDateTime getInquiryDate(
+            Integer inquiryId, Integer userId) {
 
-     Inquiry inquiry = findInquiry(inquiryId);
-
-     // ログイン中の会員本人のお問い合わせか確認
-     if (!Objects.equals(inquiry.getUserId(), userId)) {
-         throw new IllegalArgumentException(
-                 "お問い合わせ情報が見つかりません");
-     }
-
-     return inquiry.getInquiredAt();
- }
+        return inquiryRepository.findInquiredAt(inquiryId, userId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "お問い合わせ情報が見つかりません"));
+    }
 
     // ========================================
     // 管理者側：お問い合わせ一覧取得
@@ -152,6 +141,21 @@ public class InquiryService {
                 .toList();
     }
 
+    // ========================================
+    // 管理者側：お問い合わせ全件数取得
+    // ========================================
+    public long getTotalCount() {
+
+        return inquiryRepository.count();
+    }
+
+    // ========================================
+    // 管理者側：ステータス別件数取得
+    // ========================================
+    public long getStatusCount(String status) {
+
+        return inquiryRepository.countByStatus(status);
+    }
 
     // ========================================
     // 管理者側：お問い合わせ検索・絞り込み
@@ -165,26 +169,22 @@ public class InquiryService {
                 .stream()
 
                 // ステータスによる絞り込み
-                .filter(inquiry ->
-                        status == null
+                .filter(inquiry -> status == null
                         || status.isBlank()
                         || status.equals(inquiry.getStatus()))
 
                 // お問い合わせ種別による絞り込み
-                .filter(inquiry ->
-                        type == null
+                .filter(inquiry -> type == null
                         || type.isBlank()
                         || type.equals(inquiry.getType()))
 
                 // キーワード検索
-                .filter(inquiry ->
-                        matchesKeyword(inquiry, keyword))
+                .filter(inquiry -> matchesKeyword(inquiry, keyword))
 
                 // DTOへ変換
                 .map(this::toListDto)
                 .toList();
     }
-
 
     // ========================================
     // キーワード検索の判定
@@ -200,16 +200,15 @@ public class InquiryService {
         String searchWord = keyword.strip();
 
         return containsIgnoreCase(
-                    formatInquiryNumber(inquiry.getInquiryId()),
-                    searchWord)
+                formatInquiryNumber(inquiry.getInquiryId()),
+                searchWord)
                 || containsIgnoreCase(
-                    inquiry.getName(), searchWord)
+                        inquiry.getName(), searchWord)
                 || containsIgnoreCase(
-                    inquiry.getEmail(), searchWord)
+                        inquiry.getEmail(), searchWord)
                 || containsIgnoreCase(
-                    inquiry.getContent(), searchWord);
+                        inquiry.getContent(), searchWord);
     }
-
 
     // ========================================
     // 大文字・小文字を区別しない部分一致検索
@@ -223,7 +222,6 @@ public class InquiryService {
                                 java.util.Locale.ROOT));
     }
 
-
     // ========================================
     // 管理者側：お問い合わせ詳細取得
     // ========================================
@@ -234,7 +232,6 @@ public class InquiryService {
 
         return toDetailDto(inquiry);
     }
-
 
     // ========================================
     // 管理者側：ステータス変更
@@ -280,14 +277,12 @@ public class InquiryService {
         inquiryRepository.save(inquiry);
 
         // ステータス変更履歴を自動登録
-        String memoContent =
-                "ステータスを「" + oldStatus
+        String memoContent = "ステータスを「" + oldStatus
                 + "」から「" + newStatus
                 + "」に変更しました。";
 
         saveMemo(inquiry, admin, memoContent, true);
     }
-
 
     // ========================================
     // 管理者側：手動対応メモ登録
@@ -322,7 +317,6 @@ public class InquiryService {
         inquiryRepository.save(inquiry);
     }
 
-
     // ========================================
     // 共通処理：対応メモ保存
     // ========================================
@@ -348,18 +342,15 @@ public class InquiryService {
         inquiryMemoRepository.save(memo);
     }
 
-
     // ========================================
     // 共通処理：お問い合わせ情報取得
     // ========================================
     private Inquiry findInquiry(Integer inquiryId) {
 
         return inquiryRepository.findById(inquiryId)
-                .orElseThrow(() ->
-                        new IllegalArgumentException(
-                                "お問い合わせ情報が見つかりません"));
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "お問い合わせ情報が見つかりません"));
     }
-
 
     // ========================================
     // 共通処理：管理者情報取得
@@ -367,11 +358,9 @@ public class InquiryService {
     private Admin findAdmin(Integer adminId) {
 
         return adminRepository.findById(adminId)
-                .orElseThrow(() ->
-                        new IllegalArgumentException(
-                                "管理者情報が見つかりません"));
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "管理者情報が見つかりません"));
     }
-
 
     // ========================================
     // 共通処理：表示用お問い合わせ番号生成
@@ -382,7 +371,6 @@ public class InquiryService {
         return String.format(
                 java.util.Locale.ROOT, "Q%08d", inquiryId);
     }
-
 
     // ========================================
     // Entity → 一覧DTO変換
@@ -397,17 +385,19 @@ public class InquiryService {
 
         dto.setInquiredAt(inquiry.getInquiredAt());
         dto.setName(inquiry.getName());
+        dto.setEmail(inquiry.getEmail());
         dto.setType(inquiry.getType());
+        dto.setContent(inquiry.getContent());
+        dto.setOrderId(inquiry.getOrderId());
         dto.setStatus(inquiry.getStatus());
         dto.setUpdatedAt(inquiry.getUpdatedAt());
 
         return dto;
     }
 
-
-    // ========================================
-    // Entity → 詳細DTO変換
-    // ========================================
+    //========================================
+    //Entity → 詳細DTO変換
+    //========================================
     private InquiryDetailDto toDetailDto(Inquiry inquiry) {
 
         InquiryDetailDto dto = new InquiryDetailDto();
@@ -417,6 +407,14 @@ public class InquiryService {
                 formatInquiryNumber(inquiry.getInquiryId()));
 
         dto.setUserId(inquiry.getUserId());
+
+        // 現在の投票券枚数を取得
+        User user = userRepository.findById(inquiry.getUserId())
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "会員情報が見つかりません"));
+
+        dto.setVotingTickets(user.getVotingTickets());
+
         dto.setInquiredAt(inquiry.getInquiredAt());
         dto.setName(inquiry.getName());
         dto.setEmail(inquiry.getEmail());
@@ -429,19 +427,17 @@ public class InquiryService {
         dto.setAdminId(inquiry.getAdminId());
 
         // 対応メモを登録日時の昇順で取得
-        List<InquiryMemoDto> memos =
-                inquiryMemoRepository
-                        .findByInquiryIdOrderByCreatedAtAsc(
-                                inquiry.getInquiryId())
-                        .stream()
-                        .map(this::toMemoDto)
-                        .toList();
+        List<InquiryMemoDto> memos = inquiryMemoRepository
+                .findByInquiryIdOrderByCreatedAtAsc(
+                        inquiry.getInquiryId())
+                .stream()
+                .map(this::toMemoDto)
+                .toList();
 
         dto.setMemos(memos);
 
         return dto;
     }
-
 
     // ========================================
     // Entity → 対応メモDTO変換

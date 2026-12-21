@@ -15,9 +15,9 @@
     inquiry  ：お問い合わせ
     withdraw ：退会
 
-    ControllerからModelに渡す値
-    memberName    ：会員氏名
-    votingTickets ：投票券残枚数
+	HeaderInfoAdviceからModelに渡される共通情報
+	    loginName   ：会員氏名
+	    ticketCount ：投票券残枚数
 
     読み込みが必要なCSS
     /shop/css/mypage-sidebar.css
@@ -29,10 +29,10 @@
    <div class="mypage-member">
 
       <p>
-         <strong th:text="${memberName}"></strong>さん
+         <strong th:text="${loginName}"></strong>さん
       </p>
 
-      <span class="mypage-ticket" th:text="|投票券 ${votingTickets ?: 0}枚|">
+      <span class="mypage-ticket" th:text="|投票券 ${ticketCount ?: 0}枚|">
       </span>
 
    </div>

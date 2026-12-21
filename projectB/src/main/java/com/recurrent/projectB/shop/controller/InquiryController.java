@@ -138,7 +138,7 @@ public class InquiryController {
             return "redirect:/inquiry";
         }
 
-        // 会員情報・共通画面情報を設定
+     // お問い合わせ完了画面用の会員情報を設定
         setMemberModel(user, model);
 
         return "shop/inquiry/complete";
@@ -149,21 +149,9 @@ public class InquiryController {
     //========================================
     private void setMemberModel(User user, Model model) {
 
-        // 共通ヘッダー用
-        if (!model.containsAttribute("loginName")) {
-            model.addAttribute("loginName", user.getName());
-        }
-
-        if (!model.containsAttribute("ticketCount")) {
-            model.addAttribute("ticketCount", user.getVotingTickets());
-        }
-
-        // 会員情報
+        // お問い合わせ画面用の会員情報
         model.addAttribute("memberName", user.getName());
         model.addAttribute("memberEmail", user.getEmail());
-
-        // 投票券残枚数
-        model.addAttribute("votingTickets", user.getVotingTickets());
     }
 
     //========================================

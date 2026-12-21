@@ -1,5 +1,7 @@
 package com.recurrent.projectB.admin.controller;
 
+import java.util.List;
+
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
@@ -20,6 +22,7 @@ import com.recurrent.projectB.admin.dto.InquiryDetailDto;
 import com.recurrent.projectB.admin.form.InquiryMemoForm;
 import com.recurrent.projectB.admin.form.InquiryStatusForm;
 import com.recurrent.projectB.common.security.LoginUserDetails;
+import com.recurrent.projectB.entity.Inquiry;
 import com.recurrent.projectB.service.InquiryService;
 
 import lombok.RequiredArgsConstructor;
@@ -46,11 +49,36 @@ public class AdminInquiryController {
         // 管理者権限の確認
         getAdminId(loginUser);
 
-        // 検索・絞り込み結果を取得
-        model.addAttribute(
-                "inquiries",
-                inquiryService.searchInquiries(
-                        keyword, status, type));
+     // 検索・絞り込み結果を取得
+        var inquiries = inquiryService.searchInquiries(
+                keyword, status, type);
+
+        model.addAttribute("inquiries", inquiries);
+
+        // 検索結果件数
+        model.addAttribute("resultCount", inquiries.size());
+
+        // お問い合わせ全件数
+        model.addAttribute("totalCount",
+                inquiryService.getTotalCount());
+
+        // ステータス別件数
+        model.addAttribute("unhandledCount",
+                inquiryService.getStatusCount(Inquiry.STATUS_UNHANDLED));
+
+        model.addAttribute("inProgressCount",
+                inquiryService.getStatusCount(Inquiry.STATUS_IN_PROGRESS));
+
+        model.addAttribute("completedCount",
+                inquiryService.getStatusCount(Inquiry.STATUS_COMPLETED));
+
+        // お問い合わせ種別の選択肢
+        model.addAttribute("inquiryTypes", List.of(
+                "商品について",
+                "ご注文・配送について",
+                "会員登録・ログインについて",
+                "投票・ランキングについて",
+                "その他"));
 
         // 検索条件を画面に保持
         model.addAttribute("keyword", keyword);
