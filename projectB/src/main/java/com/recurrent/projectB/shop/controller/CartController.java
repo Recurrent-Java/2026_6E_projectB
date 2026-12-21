@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.recurrent.projectB.common.security.LoginUserDetails;
 import com.recurrent.projectB.common.util.CurrentUser;
@@ -27,27 +26,6 @@ import lombok.RequiredArgsConstructor;
 public class CartController {
 
     private final CartService cartService;
-
-    // カート追加
-    @PostMapping("/add")
-    public String addCart(
-            @RequestParam Integer productId,
-            @RequestParam Integer quantity,
-            RedirectAttributes redirectAttributes) {
-
-        Integer userId = getCurrentUserId();
-
-        try {
-            cartService.addCart(userId, productId, quantity);
-
-        } catch (IllegalArgumentException | IllegalStateException e) {
-
-            redirectAttributes.addFlashAttribute(
-                    "errorMessage", e.getMessage());
-        }
-
-        return "redirect:/cart";
-    }
 
     // 非同期通信によるカート追加
     @PostMapping("/add/ajax")

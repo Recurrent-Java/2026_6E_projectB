@@ -3,8 +3,12 @@
 
 <head>
     <title>注文詳細</title>
+
     <th:block th:replace="~{fragments/shop :: head}"></th:block>
+
     <link rel="stylesheet" th:href="@{/shop/css/order.css}">
+
+    <script th:src="@{/shop/js/order-list.js}" defer></script>
 </head>
 
 <body>
@@ -18,14 +22,9 @@
 
         <h1 class="order-history-title">注文詳細</h1>
 
-        <!-- 成功メッセージ -->
-        <div class="msg msg-ok"
-             th:if="${successMessage != null}"
-             th:text="${successMessage}">
-        </div>
-
         <!-- エラーメッセージ -->
-        <div class="msg msg-ng"
+        <div class="msg msg-ng mb-16"
+             role="alert"
              th:if="${errorMessage != null}"
              th:text="${errorMessage}">
         </div>
@@ -52,7 +51,6 @@
 
                         <dt>注文ステータス</dt>
                         <dd>
-
                             <span class="order-status"
                                   th:classappend="${order.cancelledAt != null
                                   ? 'status-cancelled'
@@ -65,7 +63,6 @@
                                   ? 'キャンセル済み'
                                   : order.shippingStatus}">
                             </span>
-
                         </dd>
 
                         <dt th:if="${order.shippedAt != null}">
@@ -109,7 +106,6 @@
 
                             <!-- 注文時の単価と数量 -->
                             <p>
-
                                 <span th:text="${'¥' +
                                       #numbers.formatInteger(
                                       detail.unitPrice, 1, 'COMMA')}">
@@ -119,7 +115,6 @@
 
                                 <span th:text="${detail.quantity + '個'}">
                                 </span>
-
                             </p>
 
                         </div>
@@ -244,7 +239,7 @@
 
                     <p>
                         商品発送前のため、
-                        注文履歴からキャンセルできます。
+                        この注文をキャンセルできます。
                     </p>
 
                 </div>
@@ -263,8 +258,22 @@
 
                 </div>
 
+                <!-- 注文キャンセルボタン -->
+                <button type="button"
+                        class="btn btn-ng btn-block order-cancel-button"
+                        th:if="${cancellable}"
+                        th:data-order-id="${order.orderId}"
+                        th:data-ordered-at="${#temporals.format(
+                        order.orderedAt, 'yyyy/MM/dd HH:mm')}"
+                        th:data-total-quantity="${earnedTickets}"
+                        th:data-total-amount="${order.totalAmount}">
+
+                    この注文をキャンセルする
+
+                </button>
+
                 <!-- 注文履歴へ戻る -->
-                <a th:href="@{/orders/history}"
+                <a th:href="@{/mypage/order}"
                    class="btn btn-main btn-block">
 
                     注文履歴へ戻る
@@ -272,7 +281,7 @@
                 </a>
 
                 <!-- 商品一覧へ戻る -->
-                <a th:href="@{/products}"
+                <a th:href="@{/product}"
                    class="btn btn-line btn-block">
 
                     お買い物を続ける
@@ -284,6 +293,80 @@
         </div>
 
     </main>
+
+    <!-- キャンセル確認モーダル -->
+    <dialog id="cancelModal"
+            class="order-cancel-modal"
+            aria-labelledby="cancelModalTitle">
+
+        <h2 id="cancelModalTitle">
+            この注文をキャンセルしますか？
+        </h2>
+
+        <!-- キャンセル対象の注文情報 -->
+        <div class="order-cancel-summary">
+
+            <span>
+                注文番号
+                <strong id="cancelOrderNumber"></strong>
+            </span>
+
+            <span id="cancelOrderedAt"></span>
+
+            <span id="cancelOrderSummary"></span>
+
+        </div>
+
+        <!-- キャンセル時の注意事項 -->
+        <p>
+            キャンセルすると、この注文の投票券（<span
+            id="cancelTicketCount"></span>枚）は付与されません。
+        </p>
+
+        <p>
+            キャンセル後は元に戻せません。
+        </p>
+
+        <!-- キャンセルフォーム -->
+        <form id="cancelOrderForm"
+              th:action="@{/mypage/order/cancel}"
+              method="post">
+
+            <input type="hidden"
+                   name="orderId"
+                   id="cancelOrderId">
+
+            <div class="order-cancel-modal-actions">
+
+                <button type="button"
+                        id="cancelBackButton"
+                        class="btn btn-line">
+
+                    戻る
+
+                </button>
+
+                <button type="submit"
+                        id="cancelSubmitButton"
+                        class="btn btn-ng">
+
+                    キャンセルする
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+    <!-- トースト通知 -->
+    <div id="orderToast"
+         class="order-toast"
+         role="status"
+         aria-live="polite"
+         th:data-message="${successMessage}">
+    </div>
 
     <footer th:replace="~{fragments/shop :: footer}"></footer>
 
