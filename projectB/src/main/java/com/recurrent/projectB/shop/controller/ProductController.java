@@ -10,6 +10,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
@@ -169,6 +170,7 @@ public class ProductController {
     @GetMapping("/{productId}")
     public String showProductDetail(
             @PathVariable("productId") Integer productId,
+            @RequestHeader(value = "Referer", required = false) String referer,
             Model model) {
 
         // 販売停止中の商品も含めて取得
@@ -197,7 +199,28 @@ public class ProductController {
                     model.addAttribute("ranking", r.getRankNo());
                     model.addAttribute("voteCount", r.getVoteCount());
                 });
+
+        // パンくずの種類（どの画面から来たか）
+        model.addAttribute("from", detectFrom(referer));
+
         return "shop/product/detail";
+    }
+
+    // 前の画面のURL → パンくずの種類
+    //   category … スイーツの種類から探す（カテゴリ別の一覧）から来た
+    //   ranking  … ご当地スイーツ人気投票ランキングから来た
+    //   region   … それ以外（地域から・トップ・検索・関連商品・URL直接入力など）
+    private String detectFrom(String referer) {
+        if (referer == null) {
+            return "region";
+        }
+        if (referer.contains("/product/category/")) {
+            return "category";
+        }
+        if (referer.contains("/ranking")) {
+            return "ranking";
+        }
+        return "region";
     }
 
     // アレルゲンのコード（egg など）→ アレルゲンIDに変換
