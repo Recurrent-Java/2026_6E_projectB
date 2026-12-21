@@ -250,3 +250,91 @@
 .cart-modal-actions .btn {
     min-width: 116px;
 }
+
+/* Ajaxによる表示・非表示の切り替え */
+
+.cart-page [hidden] {
+    display: none !important;
+}
+
+/* 通信中の削除ボタン */
+
+.cart-delete-button:disabled,
+.cart-modal-actions button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+/* 通信中の注文手続きボタン */
+
+#cartCheckoutButton[aria-disabled="true"] {
+    opacity: .5;
+    pointer-events: none;
+}
+
+/* トースト通知 */
+
+.cart-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 32px;
+    z-index: 1000;
+
+    width: max-content;
+    max-width: calc(100% - 32px);
+
+    padding: 14px 24px;
+    border-radius: 999px;
+
+    background: var(--ink);
+    color: #fff;
+    box-shadow: var(--shadow);
+
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+    text-align: center;
+    overflow-wrap: anywhere;
+
+    opacity: 0;
+    visibility: hidden;
+
+    transform: translate(-50%, 12px);
+
+    pointer-events: none;
+
+    transition:
+        opacity .2s ease,
+        transform .2s ease,
+        visibility .2s ease;
+}
+
+/* トースト通知の表示状態 */
+
+.cart-toast.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+}
+
+/* スマートフォンのトースト通知 */
+
+@media (max-width: 640px) {
+
+    .cart-toast {
+        bottom: 20px;
+        padding: 12px 20px;
+        font-size: 13px;
+    }
+
+}
+
+/* アニメーションを抑える設定への対応 */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .cart-toast {
+        transition: none;
+    }
+
+}
