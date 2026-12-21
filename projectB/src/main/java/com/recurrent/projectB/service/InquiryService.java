@@ -123,6 +123,22 @@ public class InquiryService {
         return savedInquiry.getInquiryId();
     }
 
+ // ========================================
+ // 会員側：お問い合わせ受付日時取得
+ // ========================================
+ public LocalDateTime getInquiryDate(
+         Integer inquiryId, Integer userId) {
+
+     Inquiry inquiry = findInquiry(inquiryId);
+
+     // ログイン中の会員本人のお問い合わせか確認
+     if (!Objects.equals(inquiry.getUserId(), userId)) {
+         throw new IllegalArgumentException(
+                 "お問い合わせ情報が見つかりません");
+     }
+
+     return inquiry.getInquiredAt();
+ }
 
     // ========================================
     // 管理者側：お問い合わせ一覧取得

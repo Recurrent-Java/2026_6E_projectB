@@ -110,6 +110,11 @@ public class InquiryController {
         // お問い合わせ種別を完了画面へ渡す
         redirectAttributes.addFlashAttribute(
                 "inquiryType", form.getType());
+        
+     // お問い合わせ受付日時を完了画面へ渡す
+        redirectAttributes.addFlashAttribute(
+                "inquiryDate",
+                inquiryService.getInquiryDate(inquiryId, userId));
 
         // 二重送信防止のためリダイレクト
         return "redirect:/inquiry/complete";
