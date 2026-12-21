@@ -29,9 +29,34 @@
 	<main>
 		<div class="wrap">
 
-			<!-- パンくずリスト -->
-			<nav th:replace="~{fragments/shop ::
-                crumb2('種類から探す', '/product', ${product.name})}">
+			<!-- パンくずリスト（どの画面から来たかで変える：from は ProductController で判定） -->
+			<nav class="crumb" aria-label="パンくずリスト">
+
+				<a th:href="@{/}">ホーム</a> ›
+
+				<!-- 種類から来た場合 -->
+				<th:block th:if="${from == 'category'}">
+					<a th:href="@{/product}">スイーツの種類から探す</a> ›
+					<a th:href="@{/product/category/{id}(id=${product.category.categoryId})}"
+						th:text="${product.category.name}">ケーキ・チーズケーキ</a> ›
+				</th:block>
+
+				<!-- ランキングから来た場合 -->
+				<th:block th:if="${from == 'ranking'}">
+					<a th:href="@{/ranking}">ご当地スイーツ人気投票ランキング</a> ›
+				</th:block>
+
+				<!-- それ以外（地域から・トップ・検索など） -->
+				<th:block th:if="${from == 'region'}">
+					<a th:href="@{/#top-map}">地域からスイーツを探す</a> ›
+					<a th:href="@{/area/{id}(id=${product.prefecture.region.regionId})}"
+						th:text="|${product.prefecture.region.name}地方|">九州・沖縄地方</a> ›
+					<a th:href="@{/product/prefecture/{id}(id=${product.prefecture.prefectureId})}"
+						th:text="${product.prefecture.name}">福岡県</a> ›
+				</th:block>
+
+				<span th:text="${product.name}">商品名</span>
+
 			</nav>
 
 			<!-- 投票結果メッセージ -->
