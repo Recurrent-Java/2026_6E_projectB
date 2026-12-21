@@ -162,9 +162,10 @@
 					</p>
 
 					<!-- 販売中の場合 -->
-					<!-- data-cart-add：画面を移動せずにカートに追加する（shop/js/header.js） -->
-					<form th:if="${product.salesStatus == '販売中'}" th:action="@{/cart/add}" method="post"
-						class="cart-form" data-cart-add>
+					<!-- 画面を移動せずにカートに追加する（shop/js/product-detail.js）
+					     未ログイン時は data-login-url（ログイン画面）へ移動 -->
+					<form th:if="${product.salesStatus == '販売中'}" th:action="@{/cart/add/ajax}" method="post"
+						class="cart-form" th:data-login-url="@{/login}">
 
 						<!-- 商品ID -->
 						<input type="hidden" name="productId" th:value="${product.productId}">
@@ -419,19 +420,6 @@
 
 	<!-- 共通フッター -->
 	<footer th:replace="~{fragments/shop :: footer}"></footer>
-
-	<!-- 数量の −・＋ ボタン（1より小さくはならない・上限なし） -->
-	<script>
-		document.querySelectorAll('.qty').forEach(function (box) {
-			const input = box.querySelector('input');
-			box.querySelector('.qty-minus').addEventListener('click', function () {
-				input.value = Math.max(1, (parseInt(input.value, 10) || 1) - 1);
-			});
-			box.querySelector('.qty-plus').addEventListener('click', function () {
-				input.value = (parseInt(input.value, 10) || 0) + 1;
-			});
-		});
-	</script>
 
 </body>
 

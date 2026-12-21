@@ -30,6 +30,9 @@
     cartCount   … カートの商品数（0 のときはバッジを出さない）
     megaRegions・megaCategories … グローバルナビのプルダウンに出す地方・カテゴリ
 
+  通知（トースト）… footer に入っている。Controller で次のように入れると、移動先の画面の下に表示される
+    redirectAttributes.addFlashAttribute("toast", "カートに追加しました（1点）");
+
   パンくず
     crumb1('現在の画面')
     crumb2('親の画面', '/親のURL', '現在の画面')
@@ -38,147 +41,214 @@
 
 <!-- ===== head の共通部分 ===== -->
 <th:block th:fragment="head">
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
-  <link rel="stylesheet" th:href="@{/common/css/common.css}" href="../../static/common/css/common.css">
-  <link rel="stylesheet" th:href="@{/shop/css/layout.css}" href="../../static/shop/css/layout.css">
-  <link rel="stylesheet" th:href="@{/shop/css/parts.css}" href="../../static/shop/css/parts.css">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link rel="stylesheet"
+		href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+	<link rel="stylesheet" th:href="@{/common/css/common.css}" href="../../static/common/css/common.css">
+	<link rel="stylesheet" th:href="@{/shop/css/layout.css}" href="../../static/shop/css/layout.css">
+	<link rel="stylesheet" th:href="@{/shop/css/parts.css}" href="../../static/shop/css/parts.css">
 </th:block>
 
-<!-- ===== ヘッダー（お知らせ帯・ロゴ・会員メニュー・グローバルナビ） ===== -->
+<!-- ===== ヘッダー（お知らせ帯・ロゴ・検索・会員メニュー・グローバルナビ） ===== -->
 <div th:fragment="header(active)" class="site-head">
-  <div class="topbar"><span class="tb-long">全国47都道府県のご当地スイーツをお届け！ </span>全商品 送料込みの価格です</div>
+	<div class="topbar"><span class="tb-long">全国47都道府県のご当地スイーツをお届け！ </span>全商品 送料込みの価格です</div>
 
-  <header class="site">
-    <div class="hd" th:classappend="${loginName != null} ? 'hd--member'">
-      <a class="logo" th:href="@{/}" href="#" aria-label="ふぉーてぃーせぶん♡すい〜つ トップへ">
-        <span><b>ふぉーてぃーせぶん♡すい〜つ</b><small>47 SWEETS MARKET</small></span>
-      </a>
+	<header class="site">
+		<div class="hd" th:classappend="${loginName != null} ? 'hd--member'">
+			<a class="logo" th:href="@{/}" href="#" aria-label="ふぉーてぃーせぶん♡すい〜つ トップへ">
+				<span><b>ふぉーてぃーせぶん♡すい〜つ</b><small>47 SWEETS MARKET</small></span>
+			</a>
 
-      <div class="hd-actions">
-        <!-- 未ログイン -->
-        <th:block th:if="${loginName == null}">
-          <a class="ic-btn" th:href="@{/login}" href="#">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h5v16h-5M4 12h11M11 8l4 4-4 4"/></svg>
-            <span class="lbl">ログイン</span>
-          </a>
-          <a class="ic-btn" th:href="@{/register}" href="#">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="8" r="4"/><path d="M3 21c1-4 3.5-6 7-6 2 0 3.6.6 4.8 1.8M18 14v6M15 17h6"/></svg>
-            <span class="lbl">新規会員登録</span>
-          </a>
-        </th:block>
+			<div class="hd-actions">
+				<!-- 未ログイン -->
+				<th:block th:if="${loginName == null}">
+					<a class="ic-btn" th:href="@{/login}" href="#">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+							stroke-linecap="round" stroke-linejoin="round">
+							<path d="M14 4h5v16h-5M4 12h11M11 8l4 4-4 4" />
+						</svg>
+						<span class="lbl">ログイン</span>
+					</a>
+					<a class="ic-btn" th:href="@{/register}" href="#">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+							stroke-linecap="round">
+							<circle cx="10" cy="8" r="4" />
+							<path d="M3 21c1-4 3.5-6 7-6 2 0 3.6.6 4.8 1.8M18 14v6M15 17h6" />
+						</svg>
+						<span class="lbl">新規会員登録</span>
+					</a>
+				</th:block>
 
-        <!-- ログイン中 -->
-        <th:block th:if="${loginName != null}">
-          <a class="hd-user" th:href="@{/mypage}" href="#" th:title="|マイページ（${loginName}様 ログイン中）|">
-            <span class="hd-user-ic">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>
-            </span>
-            <span class="hd-user-tx">
-              <span class="hd-user-st">ログイン中</span>
-              <span class="hd-user-nm"><b th:text="${loginName}">山田</b>様</span>
-            </span>
-          </a>
-          <span class="hd-sep" aria-hidden="true"></span>
-          <a class="ic-btn" th:href="@{/mypage/ticket}" href="#">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8a2 2 0 0 0 0 4v0a2 2 0 0 1 0 4v2h18v-2a2 2 0 0 1 0-4 2 2 0 0 1 0-4V6H3z"/></svg>
-            <span class="lbl" th:text="|投票券 ${ticketCount ?: 0}枚|">投票券 0枚</span>
-          </a>
-          <a class="ic-btn" th:href="@{/cart}" href="#">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 4h2l2.5 11h11L21 7H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>
-            <span class="lbl">カート</span>
-            <span class="badge" th:if="${cartCount != null and cartCount > 0}" th:text="${cartCount}">1</span>
-          </a>
-          <form class="hd-logout" th:action="@{/logout}" action="#" method="post">
-            <button type="submit" class="ic-btn">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 4h4v16h-4M10 16l-4-4 4-4M6 12h10"/></svg>
-              <span class="lbl">ログアウト</span>
-            </button>
-          </form>
-        </th:block>
-      </div>
-    </div>
+				<!-- ログイン中 -->
+				<th:block th:if="${loginName != null}">
+					<a class="hd-user" th:href="@{/mypage}" href="#" th:title="|マイページ（${loginName}様 ログイン中）|">
+						<span class="hd-user-ic">
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+								<circle cx="12" cy="8" r="4" />
+								<path d="M4 21c1-4 4-6 8-6s7 2 8 6" />
+							</svg>
+						</span>
+						<span class="hd-user-tx">
+							<span class="hd-user-st">ログイン中</span>
+							<span class="hd-user-nm"><b th:text="${loginName}">山田</b>様</span>
+						</span>
+					</a>
+					<span class="hd-sep" aria-hidden="true"></span>
+					<a class="ic-btn" th:href="@{/mypage/ticket}" href="#">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+							<path d="M3 8a2 2 0 0 0 0 4v0a2 2 0 0 1 0 4v2h18v-2a2 2 0 0 1 0-4 2 2 0 0 1 0-4V6H3z" />
+						</svg>
+						<span class="lbl" th:text="|投票券 ${ticketCount ?: 0}枚|">投票券 0枚</span>
+					</a>
+					<a class="ic-btn" th:href="@{/cart}" href="#">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+							stroke-linejoin="round">
+							<path d="M3 4h2l2.5 11h11L21 7H6.2" />
+							<circle cx="9" cy="19.5" r="1.5" />
+							<circle cx="17" cy="19.5" r="1.5" />
+						</svg>
+						<span class="lbl">カート</span>
+						<span class="badge" th:if="${cartCount != null and cartCount > 0}"
+							th:text="${cartCount}">1</span>
+					</a>
+					<form class="hd-logout" th:action="@{/logout}" action="#" method="post">
+						<button type="submit" class="ic-btn">
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+								<path d="M15 4h4v16h-4M10 16l-4-4 4-4M6 12h10" />
+							</svg>
+							<span class="lbl">ログアウト</span>
+						</button>
+					</form>
+				</th:block>
+			</div>
+		</div>
 
-    <!-- グローバルナビ（「地域から」「種類から」はマウスを乗せるとプルダウンが開く。スマホはタップで開閉：shop/js/header.js） -->
-    <nav class="gnav" aria-label="グローバルナビゲーション">
-      <ul>
-        <li class="gn-item has-sub">
-          <a class="gn-top" th:href="@{/area}" href="#" th:classappend="${active == 'area'} ? 'on'" aria-haspopup="true" aria-expanded="false"><span class="lb-pc">地域からスイーツを探す</span><span class="lb-sp">地域から探す</span><span class="gn-arrow"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></a>
-          <div class="mega" role="region" aria-label="地域からスイーツを探すメニュー">
-            <div class="mega-in">
-              <div class="mega-head"><b>地域からスイーツを探す</b><a th:href="@{/#top-map}" href="#">日本地図から探す <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></div>
-              <div class="mega-cats mega-rg">
-                <a class="mc" th:each="r : ${megaRegions}" th:href="@{/area/{id}(id=${r.id})}" href="#">
-                  <span class="mc-img">
-                    <img th:if="${r.imageUrl != null}" th:src="@{${r.imageUrl}}" alt="" loading="lazy">
-                    <i class="mc-dot" th:classappend="|rg-${r.id - 1}|"></i>
-                  </span>
-                  <span class="mc-lbl"><span><th:block th:text="|${r.name}地方|">地方</th:block><small th:text="|${r.productCount}商品|">0商品</small></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
-                </a>
-              </div>
-            </div>
-          </div>
-        </li>
-        <li class="gn-item has-sub">
-          <a class="gn-top" th:href="@{/product}" href="#" th:classappend="${active == 'product'} ? 'on'" aria-haspopup="true" aria-expanded="false"><span class="lb-pc">スイーツの種類から探す</span><span class="lb-sp">種類から探す</span><span class="gn-arrow"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></a>
-          <div class="mega" role="region" aria-label="スイーツの種類から探すメニュー">
-            <div class="mega-in">
-              <div class="mega-head"><b>スイーツの種類から探す</b><a th:href="@{/product}" href="#">すべての商品を見る <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></div>
-              <div class="mega-cats">
-                <a class="mc" th:each="c : ${megaCategories}" th:href="@{/product/category/{id}(id=${c.id})}" href="#">
-                  <span class="mc-img"><img th:if="${c.imageUrl != null}" th:src="@{${c.imageUrl}}" alt="" loading="lazy"></span>
-                  <span class="mc-lbl"><span><th:block th:text="${c.name}">カテゴリ</th:block><small th:text="|${c.productCount}商品|">0商品</small></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
-                </a>
-              </div>
-            </div>
-          </div>
-        </li>
-        <li class="gn-item"><a class="gn-top" th:href="@{/ranking}" href="#" th:classappend="${active == 'ranking'} ? 'on'"><span class="lb-pc">ご当地スイーツ人気投票ランキング</span><span class="lb-sp">人気投票ランキング</span></a></li>
-        <li class="gn-item"><a class="gn-top" th:href="@{/faq}" href="#" th:classappend="${active == 'faq'} ? 'on'"><span class="lb-pc">よくあるお問い合わせ</span><span class="lb-sp">よくあるお問い合わせ</span></a></li>
-      </ul>
-    </nav>
-    <script th:src="@{/shop/js/header.js}" src="../../static/shop/js/header.js" defer></script>
-  </header>
+		<!-- グローバルナビ（「地域から」「種類から」はクリックでプルダウンを開閉：shop/js/header.js） -->
+		<nav class="gnav" aria-label="グローバルナビゲーション">
+			<ul>
+				<li class="gn-item has-sub">
+					<a class="gn-top" th:href="@{/area}" href="#" th:classappend="${active == 'area'} ? 'on'"
+						aria-haspopup="true" aria-expanded="false"><span class="lb-pc">地域からスイーツを探す</span><span
+							class="lb-sp">地域から探す</span><span class="gn-arrow"><svg viewBox="0 0 24 24" width="14"
+								height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+								stroke-linejoin="round" aria-hidden="true">
+								<path d="M6 9l6 6 6-6" />
+							</svg></span></a>
+					<div class="mega" role="region" aria-label="地域からスイーツを探すメニュー">
+						<div class="mega-in">
+							<div class="mega-head"><b>地域からスイーツを探す</b><a th:href="@{/#top-map}" href="#">日本地図から探す <svg
+										viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+										stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"
+										aria-hidden="true">
+										<path d="M9 6l6 6-6 6" />
+									</svg></a></div>
+							<div class="mega-cats mega-rg">
+								<a class="mc" th:each="r : ${megaRegions}" th:href="@{/area/{id}(id=${r.id})}" href="#">
+									<span class="mc-img">
+										<img th:if="${r.imageUrl != null}" th:src="@{${r.imageUrl}}" alt=""
+											loading="lazy">
+										<i class="mc-dot" th:classappend="|rg-${r.id - 1}|"></i>
+									</span>
+									<span class="mc-lbl"><span>
+											<th:block th:text="|${r.name}地方|">地方</th:block><small
+												th:text="|${r.productCount}商品|">0商品</small>
+										</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none"
+											stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+											stroke-linejoin="round" aria-hidden="true">
+											<path d="M9 6l6 6-6 6" />
+										</svg></span>
+								</a>
+							</div>
+						</div>
+					</div>
+				</li>
+				<li class="gn-item has-sub">
+					<a class="gn-top" th:href="@{/product}" href="#" th:classappend="${active == 'product'} ? 'on'"
+						aria-haspopup="true" aria-expanded="false"><span class="lb-pc">スイーツの種類から探す</span><span
+							class="lb-sp">種類から探す</span><span class="gn-arrow"><svg viewBox="0 0 24 24" width="14"
+								height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+								stroke-linejoin="round" aria-hidden="true">
+								<path d="M6 9l6 6 6-6" />
+							</svg></span></a>
+					<div class="mega" role="region" aria-label="スイーツの種類から探すメニュー">
+						<div class="mega-in">
+							<div class="mega-head"><b>スイーツの種類から探す</b><a th:href="@{/product}" href="#">すべての商品を見る <svg
+										viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
+										stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"
+										aria-hidden="true">
+										<path d="M9 6l6 6-6 6" />
+									</svg></a></div>
+							<div class="mega-cats">
+								<a class="mc" th:each="c : ${megaCategories}"
+									th:href="@{/product/category/{id}(id=${c.id})}" href="#">
+									<span class="mc-img"><img th:if="${c.imageUrl != null}" th:src="@{${c.imageUrl}}"
+											alt="" loading="lazy"></span>
+									<span class="mc-lbl"><span>
+											<th:block th:text="${c.name}">カテゴリ</th:block><small
+												th:text="|${c.productCount}商品|">0商品</small>
+										</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none"
+											stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+											stroke-linejoin="round" aria-hidden="true">
+											<path d="M9 6l6 6-6 6" />
+										</svg></span>
+								</a>
+							</div>
+						</div>
+					</div>
+				</li>
+				<li class="gn-item"><a class="gn-top" th:href="@{/ranking}" href="#"
+						th:classappend="${active == 'ranking'} ? 'on'"><span class="lb-pc">ご当地スイーツ人気投票ランキング</span><span
+							class="lb-sp">人気投票ランキング</span></a></li>
+				<li class="gn-item"><a class="gn-top" th:href="@{/faq}" href="#"
+						th:classappend="${active == 'faq'} ? 'on'"><span class="lb-pc">よくあるお問い合わせ</span><span
+							class="lb-sp">よくあるお問い合わせ</span></a></li>
+			</ul>
+		</nav>
+		<script th:src="@{/shop/js/header.js}" src="../../static/shop/js/header.js" defer></script>
+	</header>
 </div>
 
 <!-- ===== フッター ===== -->
 <footer th:fragment="footer" class="site">
-  <div class="ft">
-    <a class="logo" th:href="@{/}" href="#" aria-label="ふぉーてぃーせぶん♡すい〜つ トップへ">
-      <span><b>ふぉーてぃーせぶん♡すい〜つ</b><small>47 SWEETS MARKET</small></span>
-    </a>
-    <p class="ft-desc">全国47都道府県のご当地スイーツを、地域や種類から探してご自宅に取り寄せられる通販サイト。</p>
-  </div>
-  <nav class="ft-links" aria-label="サイトのご案内">
-    <a th:href="@{/guide}" href="#">ご利用ガイド</a>
-    <a th:href="@{/faq}" href="#">よくあるお問い合わせ</a>
-    <a th:href="@{/terms}" href="#">利用規約</a>
-    <a th:href="@{/privacy}" href="#">プライバシーポリシー</a>
-    <a th:href="@{/law}" href="#">特定商取引法に基づく表記</a>
-  </nav>
-  <div class="copy">© 2026 47 SWEETS MARKET</div>
+	<div class="ft">
+		<a class="logo" th:href="@{/}" href="#" aria-label="ふぉーてぃーせぶん♡すい〜つ トップへ">
+			<span><b>ふぉーてぃーせぶん♡すい〜つ</b><small>47 SWEETS MARKET</small></span>
+		</a>
+		<p class="ft-desc">全国47都道府県のご当地スイーツを、地域や種類から探してご自宅に取り寄せられる通販サイト。</p>
+	</div>
+	<nav class="ft-links" aria-label="サイトのご案内">
+		<a th:href="@{/guide}" href="#">ご利用ガイド</a>
+		<a th:href="@{/faq}" href="#">よくあるお問い合わせ</a>
+		<a th:href="@{/terms}" href="#">利用規約</a>
+		<a th:href="@{/privacy}" href="#">プライバシーポリシー</a>
+		<a th:href="@{/law}" href="#">特定商取引法に基づく表記</a>
+	</nav>
+	<div class="copy">© 2026 47 SWEETS MARKET</div>
+
+	<!-- 通知（トースト）：Controller で redirectAttributes.addFlashAttribute("toast", "メッセージ") を入れると、移動先の画面の下に約2.6秒表示（shop/js/header.js） -->
+	<div class="toast" th:if="${toast != null}" th:text="${toast}" role="status" aria-live="polite">カートに追加しました（1点）</div>
 </footer>
 
 <!-- ===== パンくず ===== -->
 <nav th:fragment="crumb1(current)" class="crumb" aria-label="パンくずリスト">
-  <a th:href="@{/}" href="#">ホーム</a> ›
-  <span th:text="${current}">現在の画面</span>
+	<a th:href="@{/}" href="#">ホーム</a> ›
+	<span th:text="${current}">現在の画面</span>
 </nav>
 
 <nav th:fragment="crumb2(label1, url1, current)" class="crumb" aria-label="パンくずリスト">
-  <a th:href="@{/}" href="#">ホーム</a> ›
-  <a th:href="@{${url1}}" href="#" th:text="${label1}">親の画面</a> ›
-  <span th:text="${current}">現在の画面</span>
+	<a th:href="@{/}" href="#">ホーム</a> ›
+	<a th:href="@{${url1}}" href="#" th:text="${label1}">親の画面</a> ›
+	<span th:text="${current}">現在の画面</span>
 </nav>
 
 <nav th:fragment="crumb3(label1, url1, label2, url2, current)" class="crumb" aria-label="パンくずリスト">
-  <a th:href="@{/}" href="#">ホーム</a> ›
-  <a th:href="@{${url1}}" href="#" th:text="${label1}">親</a> ›
-  <a th:href="@{${url2}}" href="#" th:text="${label2}">子</a> ›
-  <span th:text="${current}">現在の画面</span>
+	<a th:href="@{/}" href="#">ホーム</a> ›
+	<a th:href="@{${url1}}" href="#" th:text="${label1}">親</a> ›
+	<a th:href="@{${url2}}" href="#" th:text="${label2}">子</a> ›
+	<span th:text="${current}">現在の画面</span>
 </nav>
 
 </html>
