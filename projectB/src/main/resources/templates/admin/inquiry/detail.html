@@ -1,12 +1,269 @@
 <!DOCTYPE html>
-<html lang="ja" xmlns:th="https://www.thymeleaf.org">
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
 <head>
-   <meta charset="UTF-8">
-   <meta name="viewport" content="width=device-width,initial-scale=1.0">
-   <title>Insert title here</title>
-   <link rel="stylesheet" href="javascript:void(0)">
+    <th:block th:replace="~{fragments/admin :: head}"></th:block>
+    <title>お問い合わせ詳細｜47 SWEETS 管理画面</title>
+    <link rel="stylesheet" th:href="@{/admin/css/inquiry.css}">
 </head>
-<body>
-   
+
+<body class="admin-inquiry-page">
+
+<div class="adm">
+
+    <!-- 共通サイドバー -->
+    <aside th:replace="~{fragments/admin-sidebar :: sidebar('inquiries')}"></aside>
+
+    <div class="adm-main">
+
+        <!-- 共通上部バー -->
+        <div th:replace="~{fragments/admin :: topbar('お問い合わせ管理')}"></div>
+
+        <main class="adm-body">
+
+            <!-- 一覧画面へ戻る -->
+            <a class="inquiry-back"
+               th:href="@{/admin/inquiries}">
+                ‹ お問い合わせ一覧へ戻る
+            </a>
+
+            <!-- 詳細画面の見出し -->
+            <div class="inquiry-detail-header">
+
+                <div class="inquiry-detail-title">
+                    <h1>お問い合わせ詳細</h1>
+                    <span class="inquiry-number"
+                          th:text="${inquiry.inquiryNumber}">
+                    </span>
+                </div>
+
+                <!-- ステータス変更フォーム -->
+                <form class="inquiry-status-form"
+                      th:action="@{/admin/inquiries/{id}/status(id=${inquiry.inquiryId})}"
+                      th:object="${inquiryStatusForm}"
+                      method="post">
+
+                    <label for="status">状況</label>
+
+                    <select id="status"
+                            class="select"
+                            th:field="*{status}"
+                            th:errorclass="is-error"
+                            onchange="this.form.requestSubmit()">
+
+                        <option value="未対応">未対応</option>
+                        <option value="対応中">対応中</option>
+                        <option value="対応済み">対応済み</option>
+
+                    </select>
+
+                    <!-- ステータス入力エラー -->
+                    <p class="err"
+                       th:if="${#fields.hasErrors('status')}"
+                       th:errors="*{status}">
+                    </p>
+
+                    <!-- ステータス変更処理エラー -->
+                    <div class="msg msg-ng"
+                         th:if="${#fields.hasGlobalErrors()}">
+
+                        <p th:each="error : ${#fields.globalErrors()}"
+                           th:text="${error}">
+                        </p>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+            <!-- 更新・登録完了メッセージ -->
+            <div class="msg inquiry-success"
+                 role="status"
+                 th:if="${successMessage != null}"
+                 th:text="${successMessage}">
+            </div>
+
+            <!-- お問い合わせ内容・お客様情報 -->
+            <div class="inquiry-detail-grid">
+
+                <!-- お問い合わせ内容 -->
+                <section class="card pad inquiry-detail-card">
+
+                    <h2>お問い合わせ内容</h2>
+
+                    <table class="spec">
+                        <tbody>
+
+                            <tr>
+                                <th>受付日時</th>
+                                <td th:text="${#temporals.format(inquiry.inquiredAt, 'yyyy/MM/dd HH:mm')}">
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th>種類</th>
+                                <td th:text="${inquiry.type}"></td>
+                            </tr>
+
+                            <tr>
+                                <th>注文番号</th>
+                                <td th:text="${inquiry.orderId != null ? inquiry.orderId : '指定なし'}">
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th>最終更新</th>
+                                <td th:text="${#temporals.format(inquiry.updatedAt, 'yyyy/MM/dd HH:mm')}">
+                                </td>
+                            </tr>
+
+                        </tbody>
+                    </table>
+
+                    <!-- お問い合わせ本文 -->
+                    <div class="inquiry-detail-content"
+                         th:text="${inquiry.content}">
+                    </div>
+
+                </section>
+
+                <!-- お客様情報 -->
+                <section class="card pad inquiry-detail-card">
+
+                    <h2>お客様情報</h2>
+
+                    <table class="spec">
+                        <tbody>
+
+                            <tr>
+                                <th>お名前</th>
+                                <td th:text="${inquiry.name}"></td>
+                            </tr>
+
+                            <tr>
+                                <th>メール</th>
+                                <td th:text="${inquiry.email}"></td>
+                            </tr>
+
+                            <tr>
+                                <th>電話番号</th>
+                                <td th:text="${inquiry.tel != null and inquiry.tel != '' ? inquiry.tel : '未入力'}">
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <th>会員</th>
+                                <td th:text="|会員ID ${inquiry.userId}（投票券 ${inquiry.votingTickets}枚）|">
+                                </td>
+                            </tr>
+
+                        </tbody>
+                    </table>
+
+                    <p class="inquiry-customer-note">
+                        ※この画面からメールは送信されません。
+                        返信内容は対応メモに記録してください。
+                    </p>
+
+                </section>
+
+            </div>
+
+            <!-- 対応メモ -->
+            <section class="card pad inquiry-memo-panel">
+
+                <h2>対応メモ</h2>
+
+                <!-- 対応メモが0件の場合 -->
+                <p class="inquiry-memo-empty"
+                   th:if="${#lists.isEmpty(inquiry.memos)}">
+                    まだ対応メモはありません。
+                </p>
+
+                <!-- 対応メモ履歴 -->
+                <div class="inquiry-memo-list"
+                     th:unless="${#lists.isEmpty(inquiry.memos)}">
+
+                    <article class="inquiry-memo-item"
+                             th:each="memo : ${inquiry.memos}"
+                             th:classappend="${memo.isSystem == true} ? 'inquiry-memo-system' : ''">
+
+                        <div class="inquiry-memo-meta">
+
+                            <strong th:text="${memo.adminUsername}">
+                            </strong>
+
+                            <span class="inquiry-memo-kind"
+                                  th:text="${memo.isSystem == true ? '自動記録' : '対応メモ'}">
+                            </span>
+
+                            <time th:text="${#temporals.format(memo.createdAt, 'yyyy/MM/dd HH:mm')}">
+                            </time>
+
+                        </div>
+
+                        <p class="inquiry-memo-content"
+                           th:text="${memo.content}">
+                        </p>
+
+                    </article>
+
+                </div>
+
+                <!-- 対応メモ登録フォーム -->
+                <form class="inquiry-memo-form"
+                      th:action="@{/admin/inquiries/{id}/memo(id=${inquiry.inquiryId})}"
+                      th:object="${inquiryMemoForm}"
+                      method="post"
+                      novalidate>
+
+                    <!-- メモ登録処理エラー -->
+                    <div class="msg msg-ng"
+                         th:if="${#fields.hasGlobalErrors()}">
+
+                        <p th:each="error : ${#fields.globalErrors()}"
+                           th:text="${error}">
+                        </p>
+
+                    </div>
+
+                    <div class="field">
+
+                        <textarea id="memoContent"
+                                  class="textarea"
+                                  th:field="*{content}"
+                                  th:errorclass="is-error"
+                                  rows="4"
+                                  aria-label="対応メモ"
+                                  placeholder="対応内容や返信内容を記録（社内用・お客様には表示されません）">
+                        </textarea>
+
+                    </div>
+
+                    <div class="inquiry-memo-actions">
+
+                        <!-- メモ入力エラー -->
+                        <p class="err"
+                           th:if="${#fields.hasErrors('content')}"
+                           th:errors="*{content}">
+                        </p>
+
+                        <button type="submit"
+                                class="btn btn-main">
+                            メモを追加
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</div>
+
 </body>
 </html>

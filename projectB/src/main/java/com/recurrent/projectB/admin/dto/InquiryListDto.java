@@ -21,8 +21,17 @@ public class InquiryListDto {
     // 会員氏名
     private String name;
 
+    // メールアドレス
+    private String email;
+
     // お問い合わせ種別
     private String type;
+
+    // お問い合わせ内容
+    private String content;
+
+    // 注文番号（任意）
+    private Integer orderId;
 
     // 対応ステータス
     private String status;

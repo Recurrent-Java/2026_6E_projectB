@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<th:block th:replace="~{fragments/shop :: head}"></th:block>
+	<title>マイページ｜47 SWEETS MARKET</title>
+	<link rel="stylesheet" th:href="@{/shop/css/mypage-sidebar.css}">
+	<link rel="stylesheet" th:href="@{/shop/css/mypage.css}">
+</head>
+
+<body>
+
+	<div th:replace="~{fragments/shop :: header('')}"></div>
+
+	<main>
+		<div class="wrap">
+
+			<nav th:replace="~{fragments/shop :: crumb1('マイページ')}"></nav>
+
+			<div class="mp">
+
+				<!-- 左：マイページ共通メニュー（児島さん担当） -->
+				<nav th:replace="~{fragments/mypage-sidebar :: sidebar('mypage')}"></nav>
+
+				<!-- 右：会員情報 -->
+				<section class="mypage-content card pad">
+
+					<h1 class="mypage-title">会員情報</h1>
+
+					<table class="member-info-table">
+						<tbody>
+							<tr>
+								<th>氏名</th>
+								<td th:text="${member.name}">山田 花子</td>
+							</tr>
+							<tr>
+								<th>メールアドレス</th>
+								<td th:text="${member.email}">hanako@example.com</td>
+							</tr>
+							<tr>
+								<th>電話番号</th>
+								<td th:text="${member.phoneNumber != null ? member.phoneNumber : '未登録'}">09012345678
+								</td>
+							</tr>
+							<tr>
+								<th>郵便番号</th>
+								<td th:text="${member.postalCode}">810-0000</td>
+							</tr>
+							<tr>
+								<th>住所</th>
+								<td th:text="${member.address}">福岡県福岡市</td>
+							</tr>
+							<tr>
+								<th>投票券</th>
+								<td>
+									<span class="ticket-pill" th:text="|${member.votingTickets}枚|">2枚</span>
+								</td>
+							</tr>
+							<tr>
+								<th>登録日</th>
+								<td
+									th:text="${member.createdAt != null ? #temporals.format(member.createdAt, 'yyyy/MM/dd') : '---'}">
+									2026/05/17
+								</td>
+							</tr>
+						</tbody>
+					</table>
+
+					<div class="mypage-actions">
+						<a class="btn btn-main" th:href="@{/mypage/edit}">編集する</a>
+					</div>
+
+				</section>
+
+			</div>
+
+		</div>
+	</main>
+
+	<footer th:replace="~{fragments/shop :: footer}"></footer>
+
+</body>
+
+</html>

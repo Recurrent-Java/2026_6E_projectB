@@ -1,0 +1,160 @@
+@charset "UTF-8";
+
+/* ========================================
+   マイページ（会員情報）
+======================================== */
+
+/* 左：共通メニュー ／ 右：本文 */
+.mp {
+	display: grid;
+	grid-template-columns: 240px minmax(0, 1fr);
+	gap: 24px;
+	align-items: start;
+	margin-bottom: 56px;
+}
+
+.mp .mypage-content {
+	max-width: none;
+	margin: 0;
+}
+
+.mypage-title {
+	margin: 0 0 14px;
+	font-size: 22px;
+	font-weight: 900;
+}
+
+.member-info-table {
+	width: 100%;
+	border-collapse: collapse;
+	table-layout: fixed;
+	border-top: 1px solid var(--line);
+}
+
+.member-info-table th,
+.member-info-table td {
+	padding: 10px 12px;
+	border-bottom: 1px solid var(--line);
+	font-size: 15px;
+	text-align: left;
+	vertical-align: middle;
+	overflow-wrap: anywhere;
+}
+
+.member-info-table th {
+	width: 150px;
+	background: var(--muted-bg);
+	font-weight: 700;
+}
+
+.ticket-pill {
+	display: inline-block;
+	padding: 2px 10px;
+	border-radius: 999px;
+	background: var(--accent);
+	color: #3F1603;
+	font-size: 12px;
+	font-weight: 900;
+}
+
+.mp .mypage-actions {
+	display: flex;
+	justify-content: flex-start;
+	gap: 12px;
+	margin-top: 16px;
+}
+
+@media (max-width: 860px) {
+	.mp {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media (max-width: 480px) {
+	.member-info-table th {
+		width: 96px;
+	}
+}
+
+
+/* ========================================
+   会員情報編集画面
+======================================== */
+
+/* 入力欄を2列（氏名・メール・住所は横幅いっぱい） */
+.form-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0 16px;
+}
+
+.form-grid .full {
+	grid-column: 1 / -1;
+}
+
+.form-grid .field {
+	align-self: start;
+}
+
+.field-error {
+	margin: 0;
+	color: var(--ng);
+	font-size: 12px;
+	font-weight: 700;
+}
+
+@media (max-width: 640px) {
+	.form-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+
+/* ========================================
+   退会画面
+======================================== */
+
+.mp-title {
+	margin: 0 0 14px;
+	font-size: 22px;
+	font-weight: 900;
+}
+
+.mp-info {
+	margin-bottom: 12px;
+	padding: 12px 16px;
+	border-radius: var(--r-md);
+	background: var(--muted-bg);
+	font-size: 15px;
+}
+
+.mp-list {
+	margin: 0 0 4px;
+	padding-left: 1.4em;
+	font-size: 14px;
+	line-height: 1.9;
+	list-style: disc;
+}
+
+.notice {
+	margin-top: 12px;
+	padding: 10px 14px;
+	border-radius: var(--r-md);
+	background: #FDECEA;
+	color: var(--ng);
+	font-size: 14px;
+	font-weight: 700;
+}
+
+/* ボタンを横並び・等間隔 */
+.mp-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	margin-top: 16px;
+}
+
+.mp-actions form {
+	margin: 0;
+}

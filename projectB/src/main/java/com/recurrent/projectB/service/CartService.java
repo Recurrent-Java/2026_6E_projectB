@@ -34,16 +34,8 @@ public class CartService {
                     "数量は1以上を指定してください。");
         }
 
-        // 会員情報取得
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "会員情報が見つかりません。"));
-
-        // 会員ステータスチェック
-        if (!User.STATUS_ACTIVE.equals(user.getStatus())) {
-            throw new IllegalStateException(
-                    "利用できないアカウントです。");
-        }
+        // 会員情報を排他ロック付きで取得
+        User user = lockActiveUser(userId);
 
         // 商品情報取得
         Product product = productRepository.findById(productId)
@@ -66,6 +58,7 @@ public class CartService {
 
             // 既にカートに存在する場合は数量を加算
             cart = existingCart.get();
+
             cart.setQuantity(
                     Math.addExact(cart.getQuantity(), quantity));
 
@@ -73,6 +66,7 @@ public class CartService {
 
             // カートに存在しない場合は新規登録
             cart = new Cart();
+
             cart.setUser(user);
             cart.setProduct(product);
             cart.setQuantity(quantity);
@@ -100,6 +94,9 @@ public class CartService {
                     "数量は1以上を指定してください。");
         }
 
+        // 会員情報を排他ロック付きで取得
+        lockActiveUser(userId);
+
         // ログイン会員本人のカート情報を取得
         Cart cart = cartRepository
                 .findByCartIdAndUserUserId(cartId, userId)
@@ -116,6 +113,9 @@ public class CartService {
     // カート内の商品を削除する
     @Transactional
     public void deleteCart(Integer userId, Integer cartId) {
+
+        // 会員情報を排他ロック付きで取得
+        lockActiveUser(userId);
 
         // ログイン会員本人のカート情報を取得
         Cart cart = cartRepository
@@ -142,5 +142,22 @@ public class CartService {
                 .mapToLong(cart -> (long) cart.getProduct().getPrice()
                         * cart.getQuantity())
                 .sum();
+    }
+
+    // 有効な会員情報を排他ロック付きで取得する
+    private User lockActiveUser(Integer userId) {
+
+        // 会員情報を排他ロック付きで取得
+        User user = userRepository.findByIdForUpdate(userId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "会員情報が見つかりません。"));
+
+        // 会員ステータスチェック
+        if (!User.STATUS_ACTIVE.equals(user.getStatus())) {
+            throw new IllegalStateException(
+                    "利用できないアカウントです。");
+        }
+
+        return user;
     }
 }

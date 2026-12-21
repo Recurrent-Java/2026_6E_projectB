@@ -1,5 +1,7 @@
 package com.recurrent.projectB.shop.controller;
 
+import java.util.List;
+
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
@@ -105,6 +107,15 @@ public class InquiryController {
                         "Q%08d",
                         inquiryId));
 
+        // お問い合わせ種別を完了画面へ渡す
+        redirectAttributes.addFlashAttribute(
+                "inquiryType", form.getType());
+        
+     // お問い合わせ受付日時を完了画面へ渡す
+        redirectAttributes.addFlashAttribute(
+                "inquiryDate",
+                inquiryService.getInquiryDate(inquiryId, userId));
+
         // 二重送信防止のためリダイレクト
         return "redirect:/inquiry/complete";
     }
@@ -120,40 +131,46 @@ public class InquiryController {
         // ログイン済み会員であることを確認
         Integer userId = getMemberId(loginUser);
 
-        inquiryService.getActiveUser(userId);
+        User user = inquiryService.getActiveUser(userId);
 
         // 完了画面への直接アクセスを防止
         if (!model.containsAttribute("inquiryNumber")) {
-
             return "redirect:/inquiry";
         }
+
+     // お問い合わせ完了画面用の会員情報を設定
+        setMemberModel(user, model);
 
         return "shop/inquiry/complete";
     }
 
-    // ========================================
-    // 共通処理：フォーム表示情報設定
-    // ========================================
-    private void setFormModel(
-            Integer userId, Model model) {
+    //========================================
+    //共通処理：会員情報設定
+    //========================================
+    private void setMemberModel(User user, Model model) {
+
+        // お問い合わせ画面用の会員情報
+        model.addAttribute("memberName", user.getName());
+        model.addAttribute("memberEmail", user.getEmail());
+    }
+
+    //========================================
+    //共通処理：フォーム表示情報設定
+    //========================================
+    private void setFormModel(Integer userId, Model model) {
 
         User user = inquiryService.getActiveUser(userId);
 
-        // 共通ヘッダー用
-        if (!model.containsAttribute("loginName")) {
-            model.addAttribute("loginName", user.getName());
-        }
+        // 共通の会員情報を設定
+        setMemberModel(user, model);
 
-        if (!model.containsAttribute("ticketCount")) {
-            model.addAttribute("ticketCount", user.getVotingTickets());
-        }
-
-        // お問い合わせ画面用
-        model.addAttribute("memberName", user.getName());
-        model.addAttribute("memberEmail", user.getEmail());
-
-        // 投票券残枚数
-        model.addAttribute("votingTickets", user.getVotingTickets());
+        // お問い合わせ種別一覧
+        model.addAttribute("inquiryTypes", List.of(
+                "商品について",
+                "ご注文・配送について",
+                "会員登録・ログインについて",
+                "投票・ランキングについて",
+                "その他"));
 
         // ログイン中の会員本人の注文履歴
         model.addAttribute(

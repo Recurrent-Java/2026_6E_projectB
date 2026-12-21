@@ -15,7 +15,7 @@
 
 	<!-- 投票用CSS -->
 	<link rel="stylesheet" th:href="@{/shop/css/vote.css}">
-	
+
 	<!-- 商品詳細画面専用JavaScript -->
 	<script th:src="@{/shop/js/product-detail.js}" defer></script>
 
@@ -29,9 +29,34 @@
 	<main>
 		<div class="wrap">
 
-			<!-- パンくずリスト -->
-			<nav th:replace="~{fragments/shop ::
-                crumb2('種類から探す', '/product', ${product.name})}">
+			<!-- パンくずリスト（どの画面から来たかで変える：from は ProductController で判定） -->
+			<nav class="crumb" aria-label="パンくずリスト">
+
+				<a th:href="@{/}">ホーム</a> ›
+
+				<!-- 種類から来た場合 -->
+				<th:block th:if="${from == 'category'}">
+					<a th:href="@{/product}">スイーツの種類から探す</a> ›
+					<a th:href="@{/product/category/{id}(id=${product.category.categoryId})}"
+						th:text="${product.category.name}">ケーキ・チーズケーキ</a> ›
+				</th:block>
+
+				<!-- ランキングから来た場合 -->
+				<th:block th:if="${from == 'ranking'}">
+					<a th:href="@{/ranking}">ご当地スイーツ人気投票ランキング</a> ›
+				</th:block>
+
+				<!-- それ以外（地域から・トップ・検索など） -->
+				<th:block th:if="${from == 'region'}">
+					<a th:href="@{/#top-map}">地域からスイーツを探す</a> ›
+					<a th:href="@{/area/{id}(id=${product.prefecture.region.regionId})}"
+						th:text="|${product.prefecture.region.name}地方|">九州・沖縄地方</a> ›
+					<a th:href="@{/product/prefecture/{id}(id=${product.prefecture.prefectureId})}"
+						th:text="${product.prefecture.name}">福岡県</a> ›
+				</th:block>
+
+				<span th:text="${product.name}">商品名</span>
+
 			</nav>
 
 			<!-- 投票結果メッセージ -->
@@ -109,12 +134,16 @@
 
 					</div>
 
-					<!-- 人気ランキング -->
-					<th:block th:if="${voteCount != null}">
+					<!-- 送料の説明（送料は価格に含む） -->
+					<p class="product-ship" th:text="|${product.shippingMethod}の送料を含む価格です|">
+						常温便の送料を含む価格です
+					</p>
 
-						<div th:replace="~{fragments/vote :: ranking}"></div>
-
-					</th:block>
+					<!-- 人気ランキング（順位のみ表示・ランキング外は「—」） -->
+					<p class="product-rank">
+						♛ 人気投票ランキング
+						<span th:text="${ranking != null} ? |${ranking}位| : '—'">1位</span>
+					</p>
 
 					<!-- アレルギー情報未確認の注意表示 -->
 					<p class="allergy-warning" th:if="${product.allergyStatus != '確認済み'}">
@@ -133,8 +162,9 @@
 					</p>
 
 					<!-- 販売中の場合 -->
+					<!-- data-cart-add：画面を移動せずにカートに追加する（shop/js/header.js） -->
 					<form th:if="${product.salesStatus == '販売中'}" th:action="@{/cart/add}" method="post"
-						class="cart-form">
+						class="cart-form" data-cart-add>
 
 						<!-- 商品ID -->
 						<input type="hidden" name="productId" th:value="${product.productId}">
@@ -144,12 +174,22 @@
 
 							<label for="quantity">数量</label>
 
-							<input type="number" id="quantity" name="quantity" value="1" min="1" required>
+							<div class="qty">
+								<button type="button" class="qty-minus" aria-label="減らす">−</button>
+								<input type="number" id="quantity" name="quantity" value="1" min="1" required>
+								<button type="button" class="qty-plus" aria-label="増やす">＋</button>
+							</div>
 
 						</div>
 
 						<!-- カート追加ボタン -->
-						<button type="submit" class="add-cart-button">
+						<button type="submit" class="btn btn-main btn-block btn-lg add-cart-button">
+							<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+								stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+								<path d="M3 4h2l2.5 11h11L21 7H6.2" />
+								<circle cx="9" cy="19.5" r="1.5" />
+								<circle cx="17" cy="19.5" r="1.5" />
+							</svg>
 							カートに追加
 						</button>
 
@@ -379,6 +419,19 @@
 
 	<!-- 共通フッター -->
 	<footer th:replace="~{fragments/shop :: footer}"></footer>
+
+	<!-- 数量の −・＋ ボタン（1より小さくはならない・上限なし） -->
+	<script>
+		document.querySelectorAll('.qty').forEach(function (box) {
+			const input = box.querySelector('input');
+			box.querySelector('.qty-minus').addEventListener('click', function () {
+				input.value = Math.max(1, (parseInt(input.value, 10) || 1) - 1);
+			});
+			box.querySelector('.qty-plus').addEventListener('click', function () {
+				input.value = (parseInt(input.value, 10) || 0) + 1;
+			});
+		});
+	</script>
 
 </body>
 

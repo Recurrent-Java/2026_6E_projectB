@@ -21,6 +21,7 @@ import com.recurrent.projectB.common.util.CurrentUser;
 import com.recurrent.projectB.entity.Cart;
 import com.recurrent.projectB.entity.Order;
 import com.recurrent.projectB.entity.OrderDetail;
+import com.recurrent.projectB.entity.User;
 import com.recurrent.projectB.service.CartService;
 import com.recurrent.projectB.service.OrderService;
 import com.recurrent.projectB.shop.form.OrderForm;
@@ -75,19 +76,22 @@ public class OrderController {
         // ログイン中の会員IDを取得
         Integer userId = getCurrentUserId();
 
-        // カート情報を取得
-        List<Cart> cartList = cartService.getCartList(userId);
-
-        // カートが空の場合はカート画面に戻る
-        if (cartList.isEmpty()) {
-            redirectAttributes.addFlashAttribute(
-                    "errorMessage", "カートに商品が入っていません。");
-
-            return "redirect:/cart";
-        }
-
         // 入力チェック
         if (bindingResult.hasErrors()) {
+
+            // 注文確認画面の再表示に必要なカート情報を取得
+            List<Cart> cartList = cartService.getCartList(userId);
+
+            // カートが空の場合はカート画面に戻る
+            if (cartList.isEmpty()) {
+                redirectAttributes.addFlashAttribute(
+                        "errorMessage",
+                        "カートに商品が入っていません。");
+
+                return "redirect:/cart";
+            }
+
+            // 注文確認画面の情報を設定
             setConfirmModel(model, cartList);
 
             return "shop/order/confirm";
@@ -96,6 +100,7 @@ public class OrderController {
         try {
 
             // 注文確定処理
+            // Service内で排他ロック取得後にカート情報を取得
             Integer orderId = orderService.createOrder(
                     userId, orderForm);
 
@@ -105,6 +110,17 @@ public class OrderController {
             return "redirect:/order/complete/{orderId}";
 
         } catch (IllegalArgumentException | IllegalStateException e) {
+
+            // 注文確定失敗後のカート情報を取得
+            List<Cart> cartList = cartService.getCartList(userId);
+
+            // カートが空の場合はカート画面に戻る
+            if (cartList.isEmpty()) {
+                redirectAttributes.addFlashAttribute(
+                        "errorMessage", e.getMessage());
+
+                return "redirect:/cart";
+            }
 
             // エラーメッセージを設定
             model.addAttribute("errorMessage", e.getMessage());
@@ -165,6 +181,9 @@ public class OrderController {
         // ログイン中の会員IDを取得
         Integer userId = getCurrentUserId();
 
+        // マイページ共通サイドバーの表示情報を設定
+        setMypageModel(model, userId);
+
         // 会員本人の注文履歴を取得
         List<Order> orderList = orderService.getOrderHistory(userId);
 
@@ -189,6 +208,9 @@ public class OrderController {
         Integer userId = getCurrentUserId();
 
         try {
+
+            // マイページ共通サイドバーの表示情報を設定
+            setMypageModel(model, userId);
 
             // 本人の注文情報を取得
             Order order = orderService.getOrder(userId, orderId);
@@ -268,6 +290,17 @@ public class OrderController {
 
         // 獲得予定投票券（商品1個につき1枚）
         model.addAttribute("earnedTickets", totalQuantity);
+    }
+
+    // マイページ共通サイドバーの表示情報を設定
+    private void setMypageModel(Model model, Integer userId) {
+
+        // 会員情報を取得
+        User user = orderService.getMemberInfo(userId);
+
+        // サイドバー用の会員情報を設定
+        model.addAttribute("memberName", user.getName());
+        model.addAttribute("votingTickets", user.getVotingTickets());
     }
 
     // ログイン中の会員IDを取得

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<th:block th:replace="~{fragments/shop :: head}"></th:block>
+	<title>会員情報編集｜47 SWEETS MARKET</title>
+	<link rel="stylesheet" th:href="@{/shop/css/mypage-sidebar.css}">
+	<link rel="stylesheet" th:href="@{/shop/css/mypage.css}">
+</head>
+
+<body>
+
+	<div th:replace="~{fragments/shop :: header('')}"></div>
+
+	<main>
+		<div class="wrap">
+
+			<nav th:replace="~{fragments/shop :: crumb2('マイページ', '/mypage', '会員情報編集')}"></nav>
+
+			<div class="mp">
+
+				<!-- 左：マイページ共通メニュー（児島さん担当） -->
+				<aside th:replace="~{fragments/mypage-sidebar :: sidebar('edit')}"></aside>
+
+				<!-- 右：会員情報編集 -->
+				<section class="mypage-content card pad">
+
+					<h1 class="mypage-title">会員情報編集</h1>
+
+					<form th:action="@{/mypage/edit}" th:object="${userEditForm}" method="post">
+
+						<div class="form-grid">
+
+							<!-- 氏名 -->
+							<div class="field full">
+								<label for="name">氏名</label>
+								<input class="input" type="text" th:field="*{name}">
+								<p class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></p>
+							</div>
+
+							<!-- メールアドレス -->
+							<div class="field full">
+								<label for="email">メールアドレス</label>
+								<input class="input" type="email" th:field="*{email}">
+								<p class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+							</div>
+
+							<!-- 電話番号 -->
+							<div class="field">
+								<label for="phoneNumber">電話番号</label>
+								<input class="input" type="tel" th:field="*{phoneNumber}">
+								<p class="field-error" th:if="${#fields.hasErrors('phoneNumber')}"
+									th:errors="*{phoneNumber}"></p>
+							</div>
+
+							<!-- 郵便番号 -->
+							<div class="field">
+								<label for="postalCode">郵便番号</label>
+								<input class="input" type="text" th:field="*{postalCode}">
+								<p class="field-error" th:if="${#fields.hasErrors('postalCode')}"
+									th:errors="*{postalCode}"></p>
+							</div>
+
+							<!-- 住所 -->
+							<div class="field full">
+								<label for="address">住所</label>
+								<input class="input" type="text" th:field="*{address}">
+								<p class="field-error" th:if="${#fields.hasErrors('address')}" th:errors="*{address}">
+								</p>
+							</div>
+
+						</div>
+
+						<div class="mypage-actions">
+							<button type="submit" class="btn btn-main">変更を保存</button>
+							<a class="btn btn-line" th:href="@{/mypage}">キャンセル</a>
+						</div>
+
+					</form>
+
+				</section>
+
+			</div>
+
+		</div>
+	</main>
+
+	<footer th:replace="~{fragments/shop :: footer}"></footer>
+
+</body>
+
+</html>

@@ -1,0 +1,439 @@
+/* 固定ページ全体 */
+.info-page {
+    padding-bottom: 48px;
+    color: var(--ink);
+}
+
+/* ページタイトル */
+.info-page .info-title {
+    max-width: 880px;
+    margin: 24px auto;
+}
+
+.info-page .info-title h1 {
+    margin: 0 0 8px;
+    font-size: 28px;
+    font-weight: 900;
+}
+
+.info-page .info-title p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--ink-2);
+}
+
+/* 固定ページの本文 */
+.info-page .doc-page {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 28px;
+    box-sizing: border-box;
+}
+
+/* 目次 */
+.info-page .doc-toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 18px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+}
+
+.info-page .doc-toc a {
+    padding: 6px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--surface);
+    text-decoration: none;
+}
+
+.info-page .doc-toc a:hover {
+    border-color: var(--main);
+    background: var(--muted-bg);
+}
+
+/* 各セクション */
+.info-page .doc-sec {
+    padding: 22px 0 6px;
+    scroll-margin-top: 16px;
+}
+
+.info-page .doc-sec + .doc-sec {
+    border-top: 1px dashed var(--line);
+}
+
+/* セクション見出し */
+.info-page .doc-sec h2 {
+    margin: 0 0 10px;
+    padding-left: 12px;
+    border-left: 5px solid var(--main);
+    font-size: 19px;
+    font-weight: 900;
+    color: var(--ink);
+}
+
+/* 小見出し */
+.info-page .doc-sec h3 {
+    margin: 16px 0 8px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+/* 本文 */
+.info-page .doc-sec p {
+    margin: 6px 0;
+    line-height: 1.85;
+    overflow-wrap: anywhere;
+}
+
+/* 箇条書き */
+.info-page .doc-ul {
+    margin: 6px 0;
+    padding-left: 1.3em;
+    line-height: 1.85;
+    list-style-type: disc;
+}
+
+.info-page .doc-ul li {
+    margin: 4px 0;
+}
+
+/* 番号付きリスト */
+.info-page .doc-ol {
+    margin: 6px 0;
+    padding-left: 1.5em;
+    line-height: 1.85;
+    list-style-type: decimal;
+}
+
+.info-page .doc-ol li {
+    margin: 4px 0;
+}
+
+/* 案内テーブル */
+.info-page .doc-tbl {
+    width: 100%;
+    margin: 10px 0;
+    border-collapse: collapse;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.info-page .doc-tbl th,
+.info-page .doc-tbl td {
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+
+.info-page .doc-tbl th {
+    width: 190px;
+    background: var(--muted-bg);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.info-page .doc-tbl td {
+    background: var(--surface);
+}
+
+.info-page .doc-tbl td small {
+    display: inline-block;
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: var(--ink-2);
+}
+
+/* 注意事項 */
+.info-page .doc-note {
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.8;
+}
+
+/* 本文中のリンク */
+.info-page .doc-link {
+    color: var(--main-strong);
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+.info-page .doc-link:hover {
+    color: var(--main-deep);
+}
+
+/* 操作ボタンの配置 */
+.info-page .doc-acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+/* お買い物の流れ */
+.info-page .doc-flow {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 8px 0;
+    padding: 0;
+    list-style: none;
+}
+
+.info-page .doc-flow li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface);
+}
+
+.info-page .doc-flow li > div {
+    min-width: 0;
+}
+
+/* お買い物の流れの番号 */
+.info-page .doc-flow .df-no {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--main-strong);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 900;
+}
+
+/* お買い物の流れの見出し */
+.info-page .doc-flow b {
+    display: block;
+    font-size: 15px;
+}
+
+/* お買い物の流れの説明 */
+.info-page .doc-flow p {
+    margin: 2px 0 0;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--ink-2);
+}
+
+/* 演習用サイトの注意事項 */
+.info-page .doc-demo {
+    margin: 24px 0 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--ink-2);
+}
+
+/* タブレット対応 */
+@media (max-width: 760px) {
+
+    .info-page .doc-flow {
+        grid-template-columns: 1fr;
+    }
+
+    .info-page .doc-tbl th {
+        width: auto;
+        white-space: normal;
+    }
+
+    .info-page .doc-page {
+        padding: 20px;
+    }
+}
+
+/* スマートフォン対応 */
+@media (max-width: 640px) {
+
+    .info-page {
+        padding-bottom: 32px;
+    }
+
+    .info-page .info-title {
+        margin: 20px auto;
+    }
+
+    .info-page .info-title h1 {
+        font-size: 24px;
+    }
+
+    .info-page .doc-page {
+        padding: 16px;
+    }
+
+    .info-page .doc-toc {
+        gap: 6px;
+    }
+
+    .info-page .doc-toc a {
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+
+    .info-page .doc-sec h2 {
+        font-size: 17px;
+    }
+
+    .info-page .doc-tbl,
+    .info-page .doc-tbl tbody,
+    .info-page .doc-tbl tr {
+        display: block;
+        width: 100%;
+    }
+
+    .info-page .doc-tbl th,
+    .info-page .doc-tbl td {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .info-page .doc-tbl th {
+        border-bottom: 0;
+    }
+
+    .info-page .doc-tbl tr + tr th {
+        border-top: 0;
+    }
+
+    .info-page .doc-acts {
+        flex-direction: column;
+    }
+
+    .info-page .doc-acts .btn {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+/* ========================================
+   よくあるお問い合わせ
+======================================== */
+
+/* FAQ全体のレイアウト */
+.info-page .faq-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+}
+
+/* FAQ一覧 */
+.info-page .faq-list {
+    min-width: 0;
+    padding: 24px;
+}
+
+/* 質問と回答 */
+.info-page .faq-item {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.info-page .faq-item:first-child {
+    padding-top: 8px;
+}
+
+.info-page .faq-item:last-child {
+    padding-bottom: 8px;
+    border-bottom: none;
+}
+
+/* 質問 */
+.info-page .faq-item summary {
+    font-size: 15px;
+    font-weight: 900;
+    line-height: 1.8;
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.info-page .faq-item summary:hover {
+    color: var(--main-strong);
+}
+
+/* 開いている質問 */
+.info-page .faq-item[open] summary {
+    color: var(--main-strong);
+}
+
+/* 回答 */
+.info-page .faq-item p {
+    margin: 12px 0 0;
+    padding: 14px;
+    border-radius: var(--r-sm);
+    background: var(--muted-bg);
+    font-size: 14px;
+    line-height: 1.85;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+}
+
+/* お問い合わせ案内 */
+.info-page .faq-contact {
+    padding: 24px;
+    text-align: center;
+}
+
+/* お問い合わせ案内の見出し */
+.info-page .faq-contact-title {
+    margin: 0 0 16px;
+    font-size: 16px;
+    font-weight: 900;
+    line-height: 1.8;
+}
+
+/* 未ログイン時の案内 */
+.info-page .faq-contact-note {
+    margin: 0 0 12px;
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--ink-2);
+}
+
+/* お問い合わせボタン */
+.info-page .faq-contact .btn {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* タブレット対応 */
+@media (max-width: 900px) {
+
+    .info-page .faq-layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+}
+
+/* スマートフォン対応 */
+@media (max-width: 640px) {
+
+    .info-page .faq-list,
+    .info-page .faq-contact {
+        padding: 16px;
+    }
+
+    .info-page .faq-item summary {
+        font-size: 14px;
+    }
+
+    .info-page .faq-item p {
+        padding: 12px;
+        font-size: 13px;
+    }
+}

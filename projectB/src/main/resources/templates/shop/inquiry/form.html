@@ -65,6 +65,98 @@
                         <input type="text" id="memberName" class="input" th:value="${memberName}" readonly>
 
                      </div>
+
+                     <!-- メールアドレス -->
+                     <div class="field">
+                        <label for="memberEmail">
+                           メールアドレス<span class="req">必須</span>
+                        </label>
+
+                        <input type="email" id="memberEmail" class="input" th:value="${memberEmail}" readonly>
+                     </div>
+
+                     <!-- 電話番号 -->
+                     <div class="field">
+                        <label for="tel">
+                           電話番号<span class="opt">任意</span>
+                        </label>
+
+                        <input type="tel" id="tel" class="input" th:field="*{tel}" th:errorclass="is-error"
+                           placeholder="090-1234-5678" maxlength="20">
+
+                        <p class="err" th:if="${#fields.hasErrors('tel')}" th:errors="*{tel}"></p>
+                     </div>
+
+                     <!-- お問い合わせ種別 -->
+                     <div class="field">
+                        <label for="type">
+                           お問い合わせ種別<span class="req">必須</span>
+                        </label>
+
+                        <select id="type" class="select" th:field="*{type}" th:errorclass="is-error">
+                           <option value="">選択してください</option>
+
+                           <option th:each="type : ${inquiryTypes}" th:value="${type}" th:text="${type}">
+                           </option>
+                        </select>
+
+                        <p class="err" th:if="${#fields.hasErrors('type')}" th:errors="*{type}"></p>
+                     </div>
+
+                     <!-- 注文番号 -->
+                     <div class="field inquiry-full">
+                        <label for="orderId">
+                           注文番号<span class="opt">任意・ご注文についての場合</span>
+                        </label>
+
+                        <select id="orderId" class="select" th:field="*{orderId}" th:errorclass="is-error">
+                           <option value="">選択しない</option>
+
+                           <option th:each="order : ${orders}" th:value="${order.orderId}"
+                              th:text="|注文番号：${order.orderId}（${#temporals.format(order.orderedAt, 'yyyy/MM/dd')}・${#numbers.formatInteger(order.totalAmount, 1, 'COMMA')}円）|">
+                           </option>
+                        </select>
+
+                        <p class="err" th:if="${#fields.hasErrors('orderId')}" th:errors="*{orderId}"></p>
+                     </div>
+
+                     <!-- お問い合わせ内容 -->
+                     <div class="field inquiry-full">
+                        <label for="content">
+                           お問い合わせ内容<span class="req">必須</span>
+                        </label>
+
+                        <textarea id="content" class="textarea" th:field="*{content}" th:errorclass="is-error" rows="8"
+                           minlength="10" maxlength="1000" placeholder="できるだけ詳しくご記入ください"></textarea>
+
+                        <div class="inquiry-content-info">
+
+                           <div>
+                              <p class="field-help">
+                                 10文字以上1000文字以内で入力してください。
+                              </p>
+
+                              <p class="err" th:if="${#fields.hasErrors('content')}" th:errors="*{content}"></p>
+                           </div>
+
+                           <span id="contentCount" class="inquiry-count">
+                              0 / 1000文字
+                           </span>
+
+                        </div>
+                     </div>
+
+                     <!-- inquiry-fieldsの閉じタグ -->
+                  </div>
+
+                  <!-- 送信ボタン -->
+                  <div class="inquiry-actions">
+                     <button type="submit" class="btn btn-main">
+                        送信する
+                     </button>
+                  </div>
+
+               </form>
             </section>
          </div>
       </div>
@@ -72,6 +164,7 @@
 
    <!-- 共通フッター -->
    <footer th:replace="~{fragments/shop :: footer}"></footer>
-</body>
+   <script th:src="@{/shop/js/inquiry.js}"></script>
+   </body>
 
 </html>

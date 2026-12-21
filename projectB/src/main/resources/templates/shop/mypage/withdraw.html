@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<th:block th:replace="~{fragments/shop :: head}"></th:block>
+	<title>退会｜47 SWEETS MARKET</title>
+	<link rel="stylesheet" th:href="@{/shop/css/mypage-sidebar.css}">
+	<link rel="stylesheet" th:href="@{/shop/css/mypage.css}">
+</head>
+
+<body>
+
+	<!-- ヘッダー -->
+	<div th:replace="~{fragments/shop :: header('')}"></div>
+
+	<main>
+		<div class="wrap">
+
+			<!-- パンくずリスト -->
+			<nav th:replace="~{fragments/shop :: crumb2('マイページ', '/mypage', '退会')}"></nav>
+
+			<div class="mp">
+
+				<!-- マイページ共通サイドバー（児島） -->
+				<aside th:replace="~{fragments/mypage-sidebar :: sidebar('withdraw')}"></aside>
+
+				<!-- 退会 -->
+				<section class="card pad">
+
+					<h1 class="mp-title">退会</h1>
+
+					<p class="mp-info" th:text="|退会すると、残っている投票券（${ticketCount ?: 0}枚）と注文履歴は見られなくなります。|">
+						退会すると、残っている投票券（0枚）と注文履歴は見られなくなります。
+					</p>
+
+					<ul class="mp-list">
+						<li>退会すると、会員情報は退会済みとして扱われます。</li>
+						<li>保有している投票券はすべて失効します。</li>
+						<li>退会後はログインできなくなります。</li>
+						<li>注文受付・発送準備中の注文がある場合は退会できません。</li>
+					</ul>
+
+					<!-- 未発送注文がある場合のエラー -->
+					<p class="notice" th:if="${param.error}">
+						発送前の注文（注文受付・発送準備中）があるため、退会できません。<br>
+						商品の発送後、または注文履歴から注文をキャンセルしてから、退会手続きをしてください。
+					</p>
+
+					<!-- ボタン -->
+					<div class="mp-actions">
+						<form th:action="@{/mypage/withdraw}" method="post"
+							onsubmit="return confirm('本当に退会しますか？\nこの操作は取り消せません。');">
+							<button type="submit" class="btn btn-ng">退会する</button>
+						</form>
+						<a class="btn btn-line" th:href="@{/mypage}">マイページに戻る</a>
+					</div>
+
+				</section>
+
+			</div>
+
+		</div>
+	</main>
+
+	<!-- フッター -->
+	<footer th:replace="~{fragments/shop :: footer}"></footer>
+
+</body>
+
+</html>
