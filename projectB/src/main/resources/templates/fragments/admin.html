@@ -22,34 +22,75 @@
     </body>
 
   head で読み込み済みのCSS
-    common.css・admin/css/layout.css・admin/css/parts.css（検索バー・一覧表・ステータス・入力フォームなど）
+    common.css・admin/css/layout.css・admin/css/sidebar.css・admin/css/parts.css（検索バー・一覧表・ステータス・入力フォームなど）
 
   topbar が使う値（common/config/HeaderInfoAdvice が全画面に自動で入れる）
     adminName … ログイン中の管理者のユーザー名
+
+  通知（トースト）… topbar に入っている。Controller で次のどれかを入れると、移動先の画面の下に約3秒表示
+    redirectAttributes.addFlashAttribute("toast", "商品を削除しました");           … 通常（茶色）
+    redirectAttributes.addFlashAttribute("successMessage", "商品を登録しました。"); … 通常（茶色）
+    redirectAttributes.addFlashAttribute("errorMessage", "削除できませんでした。");   … エラー（赤）
+  JavaScript からは showToast('メッセージ') ／ showToast('メッセージ', true)（エラー）で出せる
 -->
 
 <!-- ===== head の共通部分 ===== -->
 <th:block th:fragment="head">
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=1280">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
-  <link rel="stylesheet" th:href="@{/common/css/common.css}" href="../../static/common/css/common.css">
-  <link rel="stylesheet" th:href="@{/admin/css/layout.css}" href="../../static/admin/css/layout.css">
-  <link rel="stylesheet" th:href="@{/admin/css/sidebar.css}" href="../../static/admin/css/sidebar.css">
-  <link rel="stylesheet" th:href="@{/admin/css/parts.css}" href="../../static/admin/css/parts.css">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=1280">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link rel="stylesheet"
+		href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
+	<link rel="stylesheet" th:href="@{/common/css/common.css}" href="../../static/common/css/common.css">
+	<link rel="stylesheet" th:href="@{/admin/css/layout.css}" href="../../static/admin/css/layout.css">
+	<link rel="stylesheet" th:href="@{/admin/css/sidebar.css}" href="../../static/admin/css/sidebar.css">
+	<link rel="stylesheet" th:href="@{/admin/css/parts.css}" href="../../static/admin/css/parts.css">
 </th:block>
 
 <!-- ===== 上部バー（画面名・ログイン中の管理者・ログアウト） ===== -->
 <div th:fragment="topbar(pageTitle)" class="adm-top">
-  <b class="adm-ttl" th:text="${pageTitle}">画面名</b>
-  <div class="adm-who">
-    <span>ログイン中：<b th:text="${adminName}">admin</b></span>
-    <form th:action="@{/admin/logout}" action="#" method="post">
-      <button type="submit" class="btn btn-line btn-sm">ログアウト</button>
-    </form>
-  </div>
+	<b class="adm-ttl" th:text="${pageTitle}">画面名</b>
+	<div class="adm-who">
+		<span>ログイン中：<b th:text="${adminName}">admin</b></span>
+		<form th:action="@{/admin/logout}" action="#" method="post">
+			<button type="submit" class="btn btn-line btn-sm">ログアウト</button>
+		</form>
+	</div>
+
+	<!-- 通知（トースト）：画面の下に約3秒表示して消える -->
+	<div class="adm-toasts" aria-live="polite">
+		<div class="adm-toast" th:if="${toast != null}" th:text="${toast}" role="status">通知</div>
+		<div class="adm-toast" th:if="${successMessage != null}" th:text="${successMessage}" role="status">完了しました</div>
+		<div class="adm-toast adm-toast--ng" th:if="${errorMessage != null}" th:text="${errorMessage}" role="alert">エラー
+		</div>
+	</div>
+	<script>
+		(function () {
+			const box = document.currentScript.previousElementSibling;
+
+			function show(el) {
+				requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show')));
+				setTimeout(() => {
+					el.classList.remove('show');
+					setTimeout(() => el.remove(), 300);
+				}, 3000);
+			}
+
+			// ほかの画面から移動してきたときの通知
+			box.querySelectorAll('.adm-toast').forEach(show);
+
+			// JavaScript から出す通知：showToast('メッセージ') ／ showToast('メッセージ', true)
+			window.showToast = function (message, isError) {
+				const el = document.createElement('div');
+				el.className = 'adm-toast' + (isError ? ' adm-toast--ng' : '');
+				el.setAttribute('role', isError ? 'alert' : 'status');
+				el.textContent = message;
+				box.appendChild(el);
+				show(el);
+			};
+		})();
+	</script>
 </div>
 
 </html>

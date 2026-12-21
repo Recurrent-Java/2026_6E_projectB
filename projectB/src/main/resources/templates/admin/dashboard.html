@@ -1,80 +1,107 @@
 <!DOCTYPE html>
 <html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<!--
+  管理画面ダッシュボード（/admin）
+  Controller から受け取る値
+    summary      … 件数カードの値（本日の注文・未発送の注文・販売中の商品・会員数・未対応のお問い合わせ）
+    recentOrders … 最近の注文（新しい順に8件）
+  HeaderInfoAdvice が入れる値
+    adminName    … ログイン中の管理者名
+    inquiryCount … 未対応のお問い合わせ件数（サイドバーのバッジ）
+-->
 
 <head>
-	<link rel="stylesheet" th:href="@{/admin/css/dashboard.css}">
 	<th:block th:replace="~{fragments/admin :: head}"></th:block>
 	<title>ダッシュボード｜47 SWEETS 管理画面</title>
+	<link rel="stylesheet" th:href="@{/admin/css/sidebar.css}">
+	<link rel="stylesheet" th:href="@{/admin/css/dashboard.css}">
 </head>
 
 <body>
 
 	<div class="adm">
 
-		<!-- サイドバー -->
-		<aside th:replace="~{fragments/admin-sidebar :: sidebar('dashboard')}">
-		</aside>
+		<!-- サイドバー（谷） -->
+		<aside th:replace="~{fragments/admin-sidebar :: sidebar('dashboard')}"></aside>
 
-		<!-- メイン画面 -->
 		<div class="adm-main">
 
 			<!-- 上部バー -->
-			<div th:replace="~{fragments/admin :: topbar('ダッシュボード')}">
-			</div>
+			<div th:replace="~{fragments/admin :: topbar('ダッシュボード')}"></div>
 
 			<main class="adm-body">
 
+				<!-- あいさつ -->
+				<div class="card dash-greet">
+					<b th:text="|お疲れさまです、${adminName}さん。|">お疲れさまです、adminさん。</b>
+					<span th:if="${summary.pendingOrders > 0}">
+						未発送の注文が<b th:text="|${summary.pendingOrders}件|">2件</b>あります。発送状況を更新してください。
+					</span>
+					<span th:unless="${summary.pendingOrders > 0}">
+						未発送の注文はありません。本日もよろしくお願いします！
+					</span>
+				</div>
+
 				<h1>ダッシュボード</h1>
 
-				<p>管理画面の各種情報を確認できます。</p>
+				<!-- 件数カード -->
+				<div class="kpis dash-kpis">
+					<a class="kpi" th:href="@{/admin/orders}">
+						<span>本日の注文</span>
+						<b th:text="|${summary.todayOrders}件|">0件</b>
+					</a>
+					<a class="kpi" th:href="@{/admin/orders}">
+						<span>未発送の注文</span>
+						<b th:text="|${summary.pendingOrders}件|">0件</b>
+					</a>
+					<a class="kpi" th:href="@{/admin/products}">
+						<span>販売中の商品</span>
+						<b th:text="|${summary.onSaleProducts} / ${summary.allProducts}|">0 / 0</b>
+					</a>
+					<a class="kpi" th:href="@{/admin/users}">
+						<span>会員数</span>
+						<b th:text="|${summary.members}名|">0名</b>
+					</a>
+					<a class="kpi" th:href="@{/admin/inquiries}"
+						th:classappend="${summary.openInquiries > 0} ? 'kpi-alert'">
+						<span>未対応のお問い合わせ</span>
+						<b th:text="|${summary.openInquiries}件|">0件</b>
+					</a>
+				</div>
 
-				<!-- 管理情報 -->
-				<div class="dashboard-grid">
+				<!-- 最近の注文 -->
+				<div class="dash-row-h">
+					<h2>最近の注文</h2>
+					<a class="btn btn-line btn-sm" th:href="@{/admin/orders}">注文管理へ</a>
+				</div>
 
-					<section class="dashboard-card">
-						<h2>会員数</h2>
-						<p>
-							<strong th:text="${dashboard.userCount}">0</strong>
-							<span>人</span>
-						</p>
-						<a th:href="@{/admin/users}">
-							会員一覧を見る
-						</a>
-					</section>
-
-					<section class="dashboard-card">
-						<h2>商品数</h2>
-						<p>
-							<strong th:text="${dashboard.productCount}">0</strong>
-							<span>件</span>
-						</p>
-						<a th:href="@{/admin/product}">
-							商品管理を見る
-						</a>
-					</section>
-
-					<section class="dashboard-card">
-						<h2>注文件数</h2>
-						<p>
-							<strong th:text="${dashboard.orderCount}">0</strong>
-							<span>件</span>
-						</p>
-						<a th:href="@{/admin/order}">
-							注文管理を見る
-						</a>
-					</section>
-
-					<section class="dashboard-card">
-						<h2>未対応お問い合わせ</h2>
-						<p>
-							<strong th:text="${dashboard.inquiryCount}">0</strong>
-							<span>件</span>
-						</p>
-						<a th:href="@{/admin/inquiries}">
-							お問い合わせを確認する
-						</a>
-					</section>
-
+				<div class="tbl-wrap">
+					<table class="tbl">
+						<thead>
+							<tr>
+								<th>注文番号</th>
+								<th>注文日時</th>
+								<th>お届け先のお名前</th>
+								<th class="num">合計</th>
+								<th>状況</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="o : ${recentOrders}">
+								<td th:text="${o.orderId}">1</td>
+								<td th:text="${#temporals.format(o.orderedAt, 'yyyy/MM/dd HH:mm')}">2026/12/21 10:00
+								</td>
+								<td th:text="${o.name}">山田 花子</td>
+								<td class="num" th:text="|¥${#numbers.formatInteger(o.totalAmount, 1, 'COMMA')}|">¥3,280
+								</td>
+								<td><span class="st" th:classappend="|st-${o.statusNo()}|"
+										th:text="${o.status}">注文受付</span></td>
+							</tr>
+							<tr th:if="${#lists.isEmpty(recentOrders)}">
+								<td colspan="5" class="dash-empty">まだ注文はありません。</td>
+							</tr>
+						</tbody>
+					</table>
 				</div>
 
 			</main>

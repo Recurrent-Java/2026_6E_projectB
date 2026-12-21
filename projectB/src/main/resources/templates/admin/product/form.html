@@ -21,16 +21,12 @@
 	<div class="adm">
 
 		<!-- 共通サイドバー -->
-		<aside th:replace="~{fragments/admin-sidebar ::
-                             sidebar('products')}">
-		</aside>
+		<aside th:replace="~{fragments/admin-sidebar :: sidebar('products')}"></aside>
 
 		<div class="adm-main">
 
 			<!-- 共通上部バー -->
-			<div th:replace="~{fragments/admin ::
-                               topbar('商品管理')}">
-			</div>
+			<div th:replace="~{fragments/admin :: topbar('商品管理')}"></div>
 
 			<main class="adm-body">
 
@@ -41,17 +37,16 @@
                         ? '商品新規登録' : '商品編集'">
 					</h1>
 
-					<a th:href="@{/admin/product}" class="product-reset-btn">
+					<a th:href="@{/admin/products}" class="product-reset-btn">
 						商品一覧へ戻る
 					</a>
 
 				</div>
 
 				<!-- 商品登録・編集フォーム -->
-				<form class="admin-product-form" th:object="${productForm}" th:action="${productForm.productId == null}
-                          ? @{/admin/product/new}
-                          : @{/admin/product/{id}/edit(
-                              id=${productForm.productId})}" method="post">
+				<form class="admin-product-form" th:object="${productForm}"
+					th:action="${productForm.productId == null} ? @{/admin/products/new} : @{/admin/products/{id}/edit(id=${productForm.productId})}"
+					method="post">
 
 					<!-- 全体エラー -->
 					<div class="product-message error" th:if="${#fields.hasGlobalErrors()}">
@@ -191,7 +186,7 @@
 							</label>
 
 							<input type="text" th:field="*{imageUrl}" maxlength="500"
-								placeholder="/shop/images/products/example.png">
+								placeholder="/shop/images/product/p01.jpg">
 
 							<p class="field-error" th:errors="*{imageUrl}">
 							</p>
@@ -487,7 +482,7 @@
 
 					<div class="product-form-actions">
 
-						<a th:href="@{/admin/product}" class="product-reset-btn">
+						<a th:href="@{/admin/products}" class="product-reset-btn">
 							キャンセル
 						</a>
 

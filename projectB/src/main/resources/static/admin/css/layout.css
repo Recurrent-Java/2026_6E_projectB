@@ -2,31 +2,116 @@
    管理画面共通レイアウト（横幅 1280px 固定）
    ===================================================================== */
 body {
-  min-width: 1280px;
-  font-family: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+	min-width: 1280px;
+	font-family: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
 }
 
 /* ---------- 全体（左：サイドバー／右：本文） ---------- */
-.adm { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
-.adm-side {
-  display: flex; flex-direction: column; gap: 4px;
-  padding: 18px 12px; background: var(--ink); color: #FBEEDD;
+.adm {
+	display: grid;
+	grid-template-columns: 230px 1fr;
+	min-height: 100vh;
 }
-.adm-main { min-width: 0; padding-bottom: 40px; }
+
+.adm-side {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 18px 12px;
+	background: var(--ink);
+	color: #FBEEDD;
+}
+
+.adm-main {
+	min-width: 0;
+	padding-bottom: 40px;
+}
 
 /* ---------- 上部バー ---------- */
 .adm-top {
-  display: flex; justify-content: space-between; align-items: center; gap: 12px;
-  padding: 14px 24px; background: var(--surface); border-bottom: 1px solid var(--line);
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px;
+	padding: 14px 24px;
+	background: var(--surface);
+	border-bottom: 1px solid var(--line);
 }
-.adm-ttl { font-size: 16px; font-weight: 700; }
-.adm-who { display: flex; align-items: center; gap: 12px; font-size: 14px; }
-.adm-who form { margin: 0; }
+
+.adm-ttl {
+	font-size: 16px;
+	font-weight: 700;
+}
+
+.adm-who {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	font-size: 14px;
+}
+
+.adm-who form {
+	margin: 0;
+}
 
 /* ---------- 本文 ---------- */
-.adm-body { padding: 24px; }
-.adm-body h1 { margin-bottom: 16px; font-size: 22px; font-weight: 900; }
+.adm-body {
+	padding: 24px;
+}
+
+.adm-body h1 {
+	margin-bottom: 16px;
+	font-size: 22px;
+	font-weight: 900;
+}
+
+/* ---------- 通知（トースト）：fragments/admin.html の topbar に入っている ---------- */
+.adm-toasts {
+	position: fixed;
+	left: calc(50% + 115px);
+	bottom: 24px;
+	z-index: 50;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	transform: translateX(-50%);
+	pointer-events: none;
+}
+
+.adm-toast {
+	max-width: 720px;
+	padding: 10px 22px;
+	border-radius: 999px;
+	background: #3F1603;
+	color: #fff;
+	font-size: 14px;
+	font-weight: 700;
+	box-shadow: 0 6px 18px rgba(63, 22, 3, .2);
+	opacity: 0;
+	transform: translateY(16px);
+	transition: .25s;
+}
+
+.adm-toast.show {
+	opacity: 1;
+	transform: translateY(0);
+}
+
+.adm-toast--ng {
+	background: var(--ng);
+}
 
 /* ---------- ログイン画面 ---------- */
-.adm-login { display: grid; place-items: center; min-height: 100vh; padding: 16px; background: var(--sub); }
-.adm-login .card { width: 420px; padding: 32px; }
+.adm-login {
+	display: grid;
+	place-items: center;
+	min-height: 100vh;
+	padding: 16px;
+	background: var(--sub);
+}
+
+.adm-login .card {
+	width: 420px;
+	padding: 32px;
+}
