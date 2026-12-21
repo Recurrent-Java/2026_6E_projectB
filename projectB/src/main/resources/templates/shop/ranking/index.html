@@ -74,11 +74,12 @@
 					<!-- 商品画像 -->
 					<a class="ranking-image" th:href="@{/product/{id}(id=${item.productId})}">
 
-						<img th:if="${item.imageUrl != null}" th:src="@{${item.imageUrl}}" th:alt="${item.productName}" alt="商品画像"
-							loading="lazy">
+						<img th:if="${item.imageUrl != null}" th:src="@{${item.imageUrl}}" th:alt="${item.productName}"
+							alt="商品画像" loading="lazy">
 
 						<!-- 順位 -->
-						<span class="ranking-number" th:attr="data-rank=${item.rankNo}" data-rank="1" th:text="|${item.rankNo}位|">
+						<span class="ranking-number" th:attr="data-rank=${item.rankNo}" data-rank="1"
+							th:text="|${item.rankNo}位|">
 							1位
 						</span>
 
@@ -109,25 +110,20 @@
 
 						<div class="ranking-bottom">
 
-							<!-- 累計投票数 -->
-							<span class="ranking-count" th:text="|${item.voteCount}票|">
-								512票
-							</span>
-
 							<!-- 未ログイン -->
 							<a th:if="${loginName == null}" th:href="@{/login}" class="btn btn-pink ranking-vote">
 								♡ 投票
 							</a>
 
 							<!-- ログイン中 -->
-							<form th:if="${loginName != null}" th:action="@{/vote}" method="post" class="ranking-form" hidden
-								th:attr="hidden=${null}">
+							<form th:if="${loginName != null}" th:action="@{/vote}" method="post" class="ranking-form"
+								hidden th:attr="hidden=${null}">
 
 								<input type="hidden" name="productId" th:value="${item.productId}">
 
 								<!-- 投票確認ポップアップを開く -->
-								<button type="button" class="btn btn-pink ranking-vote" th:data-vote-name="${item.productName}"
-									aria-haspopup="dialog" disabled>
+								<button type="button" class="btn btn-pink ranking-vote"
+									th:data-vote-name="${item.productName}" aria-haspopup="dialog" disabled>
 									♡ 投票
 								</button>
 
@@ -192,9 +188,6 @@
 
 			card.querySelector('.ranking-name a')
 				.textContent = product[1];
-
-			card.querySelector('.ranking-count')
-				.textContent = product[2] + '票';
 
 			card.querySelector('.ranking-price strong')
 				.textContent = '¥' + product[3].toLocaleString('ja-JP');
