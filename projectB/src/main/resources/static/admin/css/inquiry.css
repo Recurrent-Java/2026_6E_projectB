@@ -4,39 +4,51 @@
    ===================================================================== */
 
 
-/* ========================================
-   一覧画面：ステータス別絞り込みタブ
-   ======================================== */
+   /* ========================================
+      一覧画面：ステータス別絞り込みタブ
+      ======================================== */
 
-.admin-inquiry-page .inquiry-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 16px;
-}
+   .admin-inquiry-page .inquiry-tabs {
+       display: inline-flex;
+       align-items: stretch;
+       border: 2px solid #FF6500;
+       border-radius: 30px;
+       background: var(--surface);
+       overflow: hidden;
+       margin-bottom: 16px;
+   }
 
-.admin-inquiry-page .inquiry-tab {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 7px 18px;
-    border: 1px solid var(--main-strong);
-    border-radius: 999px;
-    background: var(--surface);
-    color: var(--main-strong);
-    font-size: 13px;
-    font-weight: 700;
-    text-decoration: none;
-}
+   .admin-inquiry-page .inquiry-tab {
+       display: inline-flex;
+       align-items: center;
+       justify-content: center;
+       padding: 10px 18px;
+       background: transparent;
+       color: var(--ink);
+       border: none;
+       border-radius: 24px;
+       font-family: inherit;
+       font-size: 14px;
+       font-weight: 700;
+       white-space: nowrap;
+       cursor: pointer;
+       text-decoration: none;
+       transition: background-color 0.2s;
+   }
 
-.admin-inquiry-page .inquiry-tab:hover {
-    background: var(--muted-bg);
-}
+   .admin-inquiry-page .inquiry-tab:hover {
+       background: #FFF0E5;
+   }
 
-.admin-inquiry-page .inquiry-tab.active {
-    background: var(--main-strong);
-    color: var(--surface);
-}
+   .admin-inquiry-page .inquiry-tab.active {
+       background: #FF6500;
+       color: #FFFFFF;
+   }
+
+   .admin-inquiry-page .inquiry-tab:focus-visible {
+       outline: 2px solid var(--ink);
+       outline-offset: -3px;
+   }
 
 
 /* ========================================
