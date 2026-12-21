@@ -218,148 +218,110 @@
 /* ========================================
    注文完了画面
 ======================================== */
+
+/* 注文完了画面全体 */
+.order-complete-layout {
+    max-width: 620px;
+    margin: 0 auto 36px;
+}
+
+/* 購入ステップ */
+.order-complete-layout .checkout-steps {
+    margin: 0 0 24px;
+}
+
 /* 注文完了カード */
 .order-complete {
-    max-width: 680px;
-    margin: 32px auto 0;
-    padding: 40px;
+    width: 100%;
+    margin: 0;
+    padding: 32px 24px 24px;
     text-align: center;
     box-sizing: border-box;
 }
 
-/* 完了アイコン */
-.order-complete-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 80px;
-    height: 80px;
-    margin: 0 auto 24px;
-    border-radius: 50%;
-    background: var(--muted-bg);
-    color: var(--main);
-    font-size: 42px;
-    font-weight: 700;
-}
-
 /* 完了メッセージ */
 .order-complete h1 {
-    margin: 0 0 12px;
+    margin: 0 0 16px;
     font-size: 28px;
     font-weight: 700;
     color: var(--ink);
 }
 
-.order-complete-message {
-    margin: 0 0 28px;
-    font-size: 15px;
-    line-height: 1.8;
-    color: var(--ink-2);
-}
-
 /* 注文情報 */
 .order-complete-info {
-    padding: 8px 24px;
-    background: var(--muted-bg);
-    border: 1px solid var(--line);
-    border-radius: var(--r-md);
-    text-align: left;
-}
-
-/* 注文情報の各行 */
-.order-complete-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    padding: 16px 0;
-    border-bottom: 1px solid var(--line);
-}
-
-.order-complete-row:last-child {
-    border-bottom: none;
-}
-
-.order-complete-row span {
-    font-size: 14px;
-    color: var(--ink-2);
-}
-
-.order-complete-row strong {
+    margin: 0 0 4px;
     font-size: 16px;
+    line-height: 1.8;
     color: var(--ink);
+    overflow-wrap: anywhere;
 }
 
-/* 支払い合計金額 */
-.order-complete-row .order-complete-price {
-    font-size: 24px;
-    font-weight: 700;
-    color: var(--main-strong);
-    white-space: nowrap;
+/* 注文受付メッセージ */
+.order-complete-message {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--ink);
 }
 
 /* 投票券情報 */
 .order-complete-ticket {
-    margin: 24px 0;
+    margin: 20px 0 18px;
     padding: 24px;
-    background: var(--sub);
-    border: 1px solid var(--accent);
-    border-radius: var(--r-md);
+    background: linear-gradient(
+        120deg,
+        var(--accent),
+        #ffe58a
+    );
+    border-radius: var(--r-lg);
+    text-align: left;
+    color: var(--ink);
 }
 
+/* 投票券の説明 */
 .order-complete-ticket p {
-    margin: 0 0 8px;
-    font-size: 14px;
+    margin: 0 0 4px;
+    font-size: 16px;
     line-height: 1.7;
     color: var(--ink);
 }
 
-/* 獲得予定投票券枚数 */
-.order-complete-ticket-count {
-    display: block;
-    margin: 8px 0 12px;
-    font-size: 32px;
-    font-weight: 700;
-    color: var(--main-strong);
-}
-
-/* 現在の保有投票券 */
-.order-complete-ticket-balance {
+/* 投票券枚数と現在の保有枚数 */
+.order-complete-ticket-amount {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    margin-top: 20px;
-    padding-top: 20px;
-    border-top: 1px solid var(--line);
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px;
 }
 
-.order-complete-ticket-balance span {
+/* 投票券枚数 */
+.order-complete-ticket-count {
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--ink);
+}
+
+/* 投票券の単位・保有枚数 */
+.order-complete-ticket-amount span {
     font-size: 14px;
     color: var(--ink);
-}
-
-.order-complete-ticket-balance strong {
-    font-size: 22px;
-    font-weight: 700;
-    color: var(--ink);
-    white-space: nowrap;
 }
 
 /* 各画面への遷移ボタン */
 .order-complete-actions {
     display: flex;
-    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
     gap: 12px;
-    max-width: 400px;
-    margin: 28px auto 0;
+    margin: 0;
 }
 
 .order-complete-actions .btn {
-    width: 100%;
+    width: auto;
     box-sizing: border-box;
 }
-
 /* ========================================
    注文履歴画面
 ======================================== */
@@ -713,37 +675,51 @@
     .order-summary h2 {
         font-size: 18px;
     }
-    /* 注文完了画面 */
-    .order-complete {
-        margin-top: 20px;
-        padding: 24px 16px;
-    }
-    .order-complete h1 {
-        font-size: 22px;
-    }
-    .order-complete-icon {
-        width: 64px;
-        height: 64px;
-        font-size: 32px;
-    }
-    .order-complete-info {
-        padding: 8px 16px;
-    }
-    .order-complete-row {
-        gap: 8px;
-    }
-    .order-complete-row .order-complete-price {
-        font-size: 20px;
-    }
-    .order-complete-ticket {
-        padding: 20px 16px;
-    }
-    .order-complete-ticket-count {
-        font-size: 28px;
-    }
-    .order-complete-ticket-balance strong {
-        font-size: 20px;
-    }
+	/* 注文完了画面 */
+	.order-complete-layout {
+	    margin-bottom: 16px;
+	}
+
+	.order-complete-layout .checkout-steps {
+	    margin-bottom: 16px;
+	}
+
+	.order-complete {
+	    padding: 24px 16px;
+	}
+
+	.order-complete h1 {
+	    font-size: 22px;
+	}
+
+	.order-complete-info {
+	    font-size: 14px;
+	}
+
+	.order-complete-message {
+	    font-size: 14px;
+	}
+
+	.order-complete-ticket {
+	    padding: 20px 16px;
+	}
+
+	.order-complete-ticket p {
+	    font-size: 14px;
+	}
+
+	.order-complete-ticket-count {
+	    font-size: 32px;
+	}
+
+	.order-complete-actions {
+	    flex-direction: column;
+	    gap: 10px;
+	}
+
+	.order-complete-actions .btn {
+	    width: 100%;
+	}
     /* 注文履歴画面 */
     .order-history-title {
         font-size: 24px;

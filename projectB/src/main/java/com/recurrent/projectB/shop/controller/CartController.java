@@ -40,9 +40,6 @@ public class CartController {
         try {
             cartService.addCart(userId, productId, quantity);
 
-            redirectAttributes.addFlashAttribute(
-                    "successMessage", "カートに追加しました。");
-
         } catch (IllegalArgumentException | IllegalStateException e) {
 
             redirectAttributes.addFlashAttribute(
@@ -100,30 +97,6 @@ public class CartController {
         return "shop/cart/index";
     }
 
-    // カート内の商品数量を変更する
-    @PostMapping("/update")
-    public String updateQuantity(
-            @RequestParam Integer cartId,
-            @RequestParam Integer quantity,
-            RedirectAttributes redirectAttributes) {
-
-        Integer userId = getCurrentUserId();
-
-        try {
-            cartService.updateQuantity(userId, cartId, quantity);
-
-            redirectAttributes.addFlashAttribute(
-                    "successMessage", "数量を変更しました。");
-
-        } catch (IllegalArgumentException | IllegalStateException e) {
-
-            redirectAttributes.addFlashAttribute(
-                    "errorMessage", e.getMessage());
-        }
-
-        return "redirect:/cart";
-    }
-
     // 非同期通信による数量変更
     @PostMapping("/update/ajax")
     @ResponseBody
@@ -142,29 +115,6 @@ public class CartController {
         }
 
         return createCartResponse(userId, "数量を変更しました。");
-    }
-
-    // カート内の商品を削除する
-    @PostMapping("/delete")
-    public String deleteCart(
-            @RequestParam Integer cartId,
-            RedirectAttributes redirectAttributes) {
-
-        Integer userId = getCurrentUserId();
-
-        try {
-            cartService.deleteCart(userId, cartId);
-
-            redirectAttributes.addFlashAttribute(
-                    "successMessage", "商品を削除しました。");
-
-        } catch (IllegalArgumentException | IllegalStateException e) {
-
-            redirectAttributes.addFlashAttribute(
-                    "errorMessage", e.getMessage());
-        }
-
-        return "redirect:/cart";
     }
 
     // 非同期通信による商品削除
