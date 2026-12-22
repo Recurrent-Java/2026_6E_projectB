@@ -87,11 +87,11 @@ public class ProductForm {
 	@Size(max = 50, message = "お届け目安は50文字以内で入力してください。")
 	private String deliveryEstimate;
 
-	// 発送方法（初期値：常温）
+	// 発送方法
 	@NotBlank(message = "発送方法を選択してください。")
-	@Pattern(regexp = "常温|冷蔵|冷凍", message = "発送方法が正しくありません。")
+	@Pattern(regexp = "常温便|冷蔵便|冷凍便", message = "発送方法が正しくありません。")
 	@Size(max = 50, message = "発送方法は50文字以内で入力してください。")
-	private String shippingMethod = "常温";
+	private String shippingMethod = "常温便";
 
 	// スイーツソムリエのひとこと
 	private String sommelierComment;
