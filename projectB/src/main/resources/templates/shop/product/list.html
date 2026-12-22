@@ -17,11 +17,19 @@
 -->
 
 <head>
-	<th:block th:replace="~{fragments/shop :: head}"></th:block>
+
+	<th:block th:replace="~{fragments/shop :: head}">
+	</th:block>
+
 	<link rel="stylesheet" th:href="@{/shop/css/list.css}" href="../../../static/shop/css/list.css">
+
 	<title
 		th:text="${prefecture != null} ? |${prefecture.name}のスイーツ｜47 SWEETS MARKET| : 'スイーツの種類から探す｜47 SWEETS MARKET'">
-		スイーツの種類から探す｜47 SWEETS MARKET</title>
+
+		スイーツの種類から探す｜47 SWEETS MARKET
+
+	</title>
+
 </head>
 
 <body th:with="kwCount=${#arrays.length(#strings.arraySplit(searchForm.keyword == null ? '' : searchForm.keyword, ' 　'))},
@@ -29,343 +37,931 @@
                anyCond=${kwCount > 0 or !#lists.isEmpty(searchForm.cat) or !#lists.isEmpty(searchForm.alg)
                          or searchForm.region != null or searchForm.pref != null or searchForm.pick == 'rec'}">
 
-	<div th:replace="~{fragments/shop :: header(${prefecture != null} ? 'area' : 'product')}"></div>
+	<div th:replace="~{fragments/shop :: header(${prefecture != null} ? 'area' : 'product')}">
+	</div>
 
 	<main>
+
 		<div class="wrap">
+
 			<!-- パンくず -->
 			<th:block th:if="${prefecture != null}">
+
 				<nav
 					th:replace="~{fragments/shop :: crumb3('地域からスイーツを探す', '/#top-map', |${prefecture.region.name}地方|, |/area/${prefecture.region.regionId}|, ${prefecture.name})}">
 				</nav>
+
 			</th:block>
+
 			<th:block th:if="${prefecture == null and isSearch}">
-				<nav th:replace="~{fragments/shop :: crumb1('検索結果')}"></nav>
+
+				<nav th:replace="~{fragments/shop :: crumb1('検索結果')}">
+				</nav>
+
 			</th:block>
+
 			<th:block th:if="${prefecture == null and !isSearch}">
-				<nav th:replace="~{fragments/shop :: crumb1('スイーツの種類から探す')}"></nav>
+
+				<nav th:replace="~{fragments/shop :: crumb1('スイーツの種類から探す')}">
+				</nav>
+
 			</th:block>
+
 
 			<div class="list-layout">
+
 				<!-- ===== 左：絞り込み ===== -->
 				<aside class="filter card">
+
 					<form id="flt" th:action="@{/product}" action="#" method="get" role="search" aria-label="商品の絞り込み">
+
 						<input type="hidden" name="pref" th:value="${searchForm.pref}">
+
 						<input type="hidden" name="pick" th:value="${searchForm.pick}">
 
+
+						<!-- キーワード検索 -->
 						<details class="fg" open>
+
 							<summary>キーワード</summary>
+
 							<div class="kw">
+
 								<input class="input" type="text" name="keyword" th:value="${searchForm.keyword}"
 									placeholder="例：いちご 抹茶" aria-label="キーワード">
-								<button class="btn btn-main btn-sm" type="submit">検索</button>
+
+								<button class="btn btn-main btn-sm" type="submit">
+
+									検索
+
+								</button>
+
 							</div>
-							<p class="note">キーワードを入力していただくと、商品名・都道府県・原材料などから、ご希望のスイーツを探せます。</p>
+
+							<p class="note">
+								キーワードを入力していただくと、商品名・都道府県・原材料などから、ご希望のスイーツを探せます。
+							</p>
+
 						</details>
 
+
+						<!-- カテゴリー -->
 						<details class="fg" open>
+
 							<summary>種類（複数選択可）</summary>
+
 							<label class="chk" th:each="c : ${categories}">
+
 								<input type="checkbox" name="cat" th:value="${c.categoryId}"
 									th:checked="${#lists.contains(searchForm.cat, c.categoryId)}">
-								<span th:text="${c.name}">カテゴリ</span>
+
+								<span th:text="${c.name}">
+									カテゴリ
+								</span>
+
 								<small th:if="${categoryCounts != null}"
-									th:text="${categoryCounts.get(c.categoryId) ?: 0}">0</small>
+									th:text="${categoryCounts.get(c.categoryId) ?: 0}">
+
+									0
+
+								</small>
+
 							</label>
+
 						</details>
 
+
+						<!-- アレルギー -->
 						<details class="fg" th:open="${!#lists.isEmpty(searchForm.alg)}">
-							<summary>アレルギー（含む商品を除外）</summary>
-							<p class="note">チェックした品目を原材料に含む商品を表示しません。</p>
+
+							<summary>
+								アレルギー（含む商品を除外）
+							</summary>
+
+							<p class="note">
+								チェックした品目を原材料に含む商品を表示しません。
+							</p>
+
 							<div class="chk-grid">
+
 								<th:block th:each="a : ${allergens}">
+
 									<label class="chk" th:if="${a.allergenType == 1}">
+
 										<input type="checkbox" name="alg" th:value="${a.code}"
 											th:checked="${#lists.contains(searchForm.alg, a.code)}">
-										<span th:text="${a.name}">卵</span>
+
+										<span th:text="${a.name}">
+											卵
+										</span>
+
 									</label>
+
 								</th:block>
+
 							</div>
-							<!-- チェックが入っているときは product-list.js で開く -->
+
+
+							<!-- 特定原材料に準ずるもの -->
 							<details class="fg-sub">
-								<summary>特定原材料に準ずるもの</summary>
+
+								<summary>
+									特定原材料に準ずるもの
+								</summary>
+
 								<div class="chk-grid">
+
 									<th:block th:each="a : ${allergens}">
+
 										<label class="chk" th:if="${a.allergenType == 2}">
+
 											<input type="checkbox" name="alg" th:value="${a.code}"
 												th:checked="${#lists.contains(searchForm.alg, a.code)}">
-											<span th:text="${a.name}">大豆</span>
+
+											<span th:text="${a.name}">
+												大豆
+											</span>
+
 										</label>
+
 									</th:block>
+
 								</div>
+
 							</details>
-							<p class="note warn">アレルギー情報が未確認の商品は、安全が確認できないため絞り込み中は表示しません。</p>
+
+							<p class="note warn">
+								アレルギー情報が未確認の商品は、安全が確認できないため絞り込み中は表示しません。
+							</p>
+
 						</details>
 
+
+						<!-- 地域 -->
 						<details class="fg" open>
+
 							<summary>地域</summary>
+
 							<select class="select" name="region" aria-label="地域">
-								<option value="">すべての地域</option>
+
+								<option value="">
+									すべての地域
+								</option>
+
 								<option th:each="r : ${regions}" th:value="${r.regionId}" th:text="|${r.name}地方|"
-									th:selected="${searchForm.region == r.regionId}">地方</option>
+									th:selected="${searchForm.region == r.regionId}">
+
+									地方
+
+								</option>
+
 							</select>
+
 						</details>
 
+
+						<!-- 条件をすべて解除 -->
 						<a class="btn btn-line btn-sm btn-block" th:if="${anyCond}"
-							th:href="@{/product(sort=${searchForm.sort})}" href="#">条件をすべて解除</a>
+							th:href="@{/product(sort=${searchForm.sort})}" href="#">
+
+							条件をすべて解除
+
+						</a>
+
 					</form>
+
 				</aside>
 
-				<!-- ===== 右：結果 ===== -->
+
+				<!-- ===== 右：検索結果 ===== -->
 				<div class="list-main">
+
 					<div class="toolbar">
+
 						<h1 class="grow list-title">
-							<th:block th:text="${isSearch} ? '検索結果' : (${anyCond} ? '絞り込み結果' : 'すべてのスイーツ')">すべてのスイーツ
+
+							<th:block th:text="${isSearch} ? '検索結果' : (${anyCond} ? '絞り込み結果' : 'すべてのスイーツ')">
+
+								すべてのスイーツ
+
 							</th:block>
-							<span th:text="|${#lists.size(products)}件|">0件</span>
+
+							<span th:text="|${#lists.size(products)}件|">
+
+								0件
+
+							</span>
+
 						</h1>
-						<label class="sort-lbl">並び順
+
+
+						<!-- 並び順 -->
+						<label class="sort-lbl">
+
+							並び順
+
 							<select class="select" name="sort" form="flt" aria-label="並び順">
-								<option value="rec" th:selected="${searchForm.sort == 'rec'}">おすすめ順</option>
-								<option value="new" th:selected="${searchForm.sort == 'new'}">新着順</option>
-								<option value="low" th:selected="${searchForm.sort == 'low'}">価格の安い順</option>
-								<option value="high" th:selected="${searchForm.sort == 'high'}">価格の高い順</option>
+
+								<option value="rec" th:selected="${searchForm.sort == 'rec'}">
+
+									おすすめ順
+
+								</option>
+
+								<option value="new" th:selected="${searchForm.sort == 'new'}">
+
+									新着順
+
+								</option>
+
+								<option value="low" th:selected="${searchForm.sort == 'low'}">
+
+									価格の安い順
+
+								</option>
+
+								<option value="high" th:selected="${searchForm.sort == 'high'}">
+
+									価格の高い順
+
+								</option>
+
 							</select>
+
 						</label>
+
 					</div>
+
 
 					<!-- 選択中の条件（× で1つずつ解除） -->
 					<div class="chips" th:if="${anyCond}" aria-label="選択中の条件">
+
+
+						<!-- キーワード -->
 						<a class="chip-x" href="#" th:if="${isSearch}" data-remove="keyword"
 							th:aria-label="|キーワード：${#strings.trim(searchForm.keyword)}を解除|">
+
 							<th:block
 								th:text="|キーワード：${#strings.trim(searchForm.keyword)}${kwCount > 1 ? (searchForm.mode == 'or' ? '（いずれか）' : '（すべて）') : ''}|">
-								キーワード</th:block>
+
+								キーワード
+
+							</th:block>
+
 							<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor"
 								stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+
 								<path d="M6 6l12 12M18 6L6 18" />
+
 							</svg>
+
 						</a>
+
+
+						<!-- カテゴリー -->
 						<th:block th:each="c : ${categories}">
+
 							<a class="chip-x" href="#" th:if="${#lists.contains(searchForm.cat, c.categoryId)}"
 								data-remove="cat" th:data-value="${c.categoryId}" th:aria-label="|${c.name}を解除|">
-								<th:block th:text="${c.name}">カテゴリ</th:block>
+
+								<th:block th:text="${c.name}">
+									カテゴリ
+								</th:block>
+
 								<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor"
 									stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+
 									<path d="M6 6l12 12M18 6L6 18" />
+
 								</svg>
+
 							</a>
+
 						</th:block>
+
+
+						<!-- アレルギー -->
 						<th:block th:each="a : ${allergens}">
+
 							<a class="chip-x" href="#" th:if="${#lists.contains(searchForm.alg, a.code)}"
 								data-remove="alg" th:data-value="${a.code}" th:aria-label="|${a.name}を除外を解除|">
-								<th:block th:text="|${a.name}を除外|">卵を除外</th:block>
+
+								<th:block th:text="|${a.name}を除外|">
+
+									卵を除外
+
+								</th:block>
+
 								<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor"
 									stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+
 									<path d="M6 6l12 12M18 6L6 18" />
+
 								</svg>
+
 							</a>
+
 						</th:block>
+
+
+						<!-- 地域 -->
 						<th:block th:each="r : ${regions}">
+
 							<a class="chip-x" href="#" th:if="${searchForm.region == r.regionId}" data-remove="region"
 								th:aria-label="|${r.name}地方を解除|">
-								<th:block th:text="|${r.name}地方|">地方</th:block>
+
+								<th:block th:text="|${r.name}地方|">
+
+									地方
+
+								</th:block>
+
 								<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor"
 									stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+
 									<path d="M6 6l12 12M18 6L6 18" />
+
 								</svg>
+
 							</a>
+
 						</th:block>
+
+
+						<!-- 都道府県 -->
 						<a class="chip-x" href="#" th:if="${prefecture != null}" data-remove="pref"
 							th:aria-label="|${prefecture.name}を解除|">
-							<th:block th:text="${prefecture.name}">都道府県</th:block>
+
+							<th:block th:text="${prefecture.name}">
+
+								都道府県
+
+							</th:block>
+
 							<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor"
 								stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+
 								<path d="M6 6l12 12M18 6L6 18" />
+
 							</svg>
+
 						</a>
+
+
+						<!-- おすすめスイーツ -->
 						<a class="chip-x" href="#" th:if="${searchForm.pick == 'rec'}" data-remove="pick"
 							aria-label="おすすめスイーツを解除">
+
 							おすすめスイーツ
+
 							<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor"
 								stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+
 								<path d="M6 6l12 12M18 6L6 18" />
+
 							</svg>
+
 						</a>
-						<a class="linkish" th:href="@{/product(sort=${searchForm.sort})}" href="#">すべて解除</a>
+
+
+						<!-- 条件をすべて解除 -->
+						<a class="linkish" th:href="@{/product(sort=${searchForm.sort})}" href="#">
+
+							すべて解除
+
+						</a>
+
 					</div>
 
-					<p class="notice" th:if="${unknownCount != null and unknownCount > 0}"
-						th:text="|アレルギー情報が未確認の商品（${unknownCount}件）は、表示していません。|">アレルギー情報が未確認の商品（0件）は、表示していません。</p>
 
-					<!-- 商品 -->
+					<!-- アレルギー情報未確認商品の通知 -->
+					<p class="notice" th:if="${unknownCount != null and unknownCount > 0}"
+						th:text="|アレルギー情報が未確認の商品（${unknownCount}件）は、表示していません。|">
+
+						アレルギー情報が未確認の商品（0件）は、表示していません。
+
+					</p>
+
+
+					<!-- 商品一覧 -->
 					<div class="grid" th:unless="${#lists.isEmpty(products)}">
+
 						<th:block th:each="p : ${products}">
+
 							<article
 								th:replace="~{fragments/product-card :: card(${p}, ${newProductIds != null and #lists.contains(newProductIds, p.productId)})}">
+
 							</article>
+
 						</th:block>
+
 					</div>
 
-					<!-- 0件 -->
+
+					<!-- 検索結果が0件の場合 -->
 					<div class="empty card" th:if="${#lists.isEmpty(products)}">
-						<p>条件に合うスイーツが見つかりませんでした。<br>キーワードを変えるか、条件を減らしてみてください。</p>
+
+						<p>
+							条件に合うスイーツが見つかりませんでした。<br>
+							キーワードを変えるか、条件を減らしてみてください。
+						</p>
+
 						<div class="empty-acts">
-							<a class="btn btn-main" th:href="@{/product(sort=${searchForm.sort})}" href="#">条件をすべて解除</a>
+
+							<a class="btn btn-main" th:href="@{/product(sort=${searchForm.sort})}" href="#">
+
+								条件をすべて解除
+
+							</a>
+
 						</div>
+
 					</div>
+
 				</div>
+
 			</div>
+
 		</div>
+
 	</main>
 
-	<footer th:replace="~{fragments/shop :: footer}"></footer>
-	<!-- 絞り込み時のスクロール位置・開閉状態を維持する -->
+
+	<!-- 共通フッター -->
+	<footer th:replace="~{fragments/shop :: footer}">
+	</footer>
+
+
+	<!-- ========================================
+	     非同期通信による商品検索
+	======================================== -->
 	<script>
+
 		(function () {
 
-			const form = document.getElementById('flt');
+			// 通信中のリクエストを管理
+			let currentRequest = null;
 
-			if (!form) {
-				return;
+
+			// 絞り込みフォームを取得
+			function getForm() {
+
+				return document.getElementById('flt');
 			}
 
-			const storageKey = 'productListViewState';
 
-			// 絞り込み欄の取得
-			const details = form.querySelectorAll('details');
+			// フォームの入力内容から検索URLを作成
+			function createSearchUrl(form) {
 
-			// スクロール位置と開閉状態を保存
-			function saveViewState() {
+				const url = new URL(form.action);
 
-				try {
-
-					const state = {
-
-						scrollY: window.scrollY,
-
-						detailsOpen: Array.from(details)
-							.map(detail => detail.open),
-
-						path: new URL(form.action).pathname,
-
-						savedAt: Date.now()
-
-					};
-
-					sessionStorage.setItem(
-						storageKey,
-						JSON.stringify(state)
-					);
-
-				} catch (e) {
-					// 保存できない場合も通常の検索は実行する
-				}
-			}
-
-			// チェックボックス・地域・並び順の変更時
-			document.addEventListener('change', event => {
-
-				const target = event.target;
-
-				if (target.form === form &&
-					target.matches('input[type="checkbox"], select')) {
-
-					saveViewState();
-
-				}
-
-			}, true);
-
-			// キーワード検索時
-			form.addEventListener('submit', saveViewState, true);
-
-			// 絞り込み条件の解除時
-			document.addEventListener('click', event => {
-
-				if (event.ctrlKey || event.metaKey ||
-					event.shiftKey || event.altKey) {
-					return;
-				}
-
-				const link = event.target.closest(
-					'#flt a.btn-block, ' +
-					'.chips a[data-remove], ' +
-					'.chips a.linkish, ' +
-					'.empty-acts a'
+				const params = new URLSearchParams(
+					new FormData(form)
 				);
 
-				if (link) {
+				url.search = params.toString();
 
-					saveViewState();
+				return url;
+			}
 
+
+			// 非同期通信で商品一覧を更新
+			async function updateProducts(url, updateHistory = true) {
+
+				// 前の通信が残っている場合は中止
+				if (currentRequest) {
+
+					currentRequest.abort();
 				}
 
-			}, true);
+				const request = new AbortController();
 
-			// ページ再読み込み後の復元
-			function restoreViewState() {
+				currentRequest = request;
+
+
+				// 検索結果の読み込み中を設定
+				const listMain =
+					document.querySelector('.list-main');
+
+				if (listMain) {
+
+					listMain.setAttribute('aria-busy', 'true');
+				}
+
 
 				try {
 
-					const savedState =
-						sessionStorage.getItem(storageKey);
+					// サーバーから検索結果のHTMLを取得
+					const response = await fetch(url, {
 
-					if (!savedState) {
-						return;
-					}
+						method: 'GET',
 
-					// 復元は一度だけ行う
-					sessionStorage.removeItem(storageKey);
+						signal: request.signal,
 
-					const state = JSON.parse(savedState);
+						headers: {
 
-					// 絞り込み直後の商品一覧だけ復元する
-					if (state.path !== location.pathname ||
-						Date.now() - state.savedAt > 30000) {
-						return;
-					}
-
-					// 絞り込み欄の開閉状態を復元
-					details.forEach((detail, index) => {
-
-						if (typeof state.detailsOpen[index] === 'boolean') {
-
-							detail.open = state.detailsOpen[index];
+							'X-Requested-With': 'XMLHttpRequest'
 
 						}
 
 					});
 
-					// スクロール位置を復元
-					window.scrollTo({
-						top: state.scrollY,
-						behavior: 'instant'
+
+					// 通信に失敗した場合
+					if (!response.ok) {
+
+						throw new Error(
+							'商品の取得に失敗しました。'
+						);
+					}
+
+
+					const html = await response.text();
+
+
+					// 古い検索結果の場合は表示しない
+					if (currentRequest !== request) {
+
+						return;
+					}
+
+
+					// 取得したHTMLを解析
+					const parser = new DOMParser();
+
+					const newDocument =
+						parser.parseFromString(
+							html,
+							'text/html'
+						);
+
+
+					// 現在の商品一覧部分
+					const currentWrap =
+						document.querySelector('main .wrap');
+
+
+					// 新しい商品一覧部分
+					const newWrap =
+						newDocument.querySelector('main .wrap');
+
+
+					// 商品一覧が取得できない場合
+					if (!currentWrap || !newWrap ||
+						!newWrap.querySelector('#flt') ||
+						!newWrap.querySelector('.list-main')) {
+
+						throw new Error(
+							'商品一覧が見つかりません。'
+						);
+					}
+
+
+					// 現在のスクロール位置を取得
+					const scrollY = window.scrollY;
+
+
+					// 絞り込み欄の開閉状態を取得
+					const oldDetails =
+						currentWrap.querySelectorAll(
+							'#flt details'
+						);
+
+					const openStates =
+						Array.from(oldDetails)
+							.map(detail => detail.open);
+
+
+					// 操作中の入力欄を取得
+					const activeElement =
+						document.activeElement;
+
+					let focusInfo = null;
+
+					if (activeElement &&
+						activeElement.form === getForm()) {
+
+						focusInfo = {
+
+							name: activeElement.name,
+
+							type: activeElement.type,
+
+							value: activeElement.value
+
+						};
+					}
+
+
+					// ページ全体ではなく商品一覧部分だけ更新
+					currentWrap.replaceWith(newWrap);
+
+
+					// ページタイトルを更新
+					document.title = newDocument.title;
+
+
+					// 絞り込み欄の開閉状態を復元
+					const newDetails =
+						newWrap.querySelectorAll('#flt details');
+
+					newDetails.forEach((detail, index) => {
+
+						if (typeof openStates[index] === 'boolean') {
+
+							detail.open = openStates[index];
+						}
+
 					});
 
-				} catch (e) {
-					// 復元できない場合も通常どおり表示する
+
+					// 操作していた入力欄にフォーカスを戻す
+					if (focusInfo) {
+
+						const controls =
+							Array.from(getForm().elements);
+
+						const control = controls.find(element =>
+
+							element.name === focusInfo.name &&
+
+							(focusInfo.type !== 'checkbox' ||
+								element.value === focusInfo.value)
+
+						);
+
+						if (control) {
+
+							control.focus({
+
+								preventScroll: true
+
+							});
+						}
+					}
+
+
+					// URLに検索条件を反映
+					if (updateHistory &&
+						location.href !== url.toString()) {
+
+						history.pushState(
+
+							null,
+
+							'',
+
+							url.toString()
+
+						);
+					}
+
+
+					// スクロール位置を維持
+					window.scrollTo({
+
+						top: scrollY,
+
+						behavior: 'instant'
+
+					});
+
+
+				} catch (error) {
+
+					// 中止した通信は処理しない
+					if (error.name === 'AbortError') {
+
+						return;
+					}
+
+					// 古い通信のエラーの場合は処理しない
+					if (currentRequest !== request) {
+
+						return;
+					}
+
+					console.error(error);
+
+
+					// 非同期通信に失敗した場合は通常検索に切り替える
+					if (updateHistory) {
+
+						window.location.assign(url.toString());
+
+					} else {
+
+						window.location.reload();
+
+					}
+
+
+				} finally {
+
+					if (currentRequest === request) {
+
+						currentRequest = null;
+
+						const listMain =
+							document.querySelector('.list-main');
+
+						if (listMain) {
+
+							listMain.removeAttribute('aria-busy');
+						}
+					}
 				}
 			}
 
-			// 既存JavaScriptの初期化後に復元する
-			document.addEventListener('DOMContentLoaded', () => {
 
-				requestAnimationFrame(() => {
+			// チェックボックス・地域・並び順の変更
+			window.addEventListener('change', event => {
 
-					restoreViewState();
+				const form = getForm();
+
+				const target = event.target;
+
+				if (!form || target.form !== form) {
+
+					return;
+				}
+
+				if (target.matches(
+					'input[type="checkbox"], select'
+				)) {
+
+					// 既存の画面遷移処理を実行させない
+					event.stopImmediatePropagation();
+
+					// 非同期通信で検索
+					updateProducts(
+						createSearchUrl(form)
+					);
+				}
+
+			}, true);
+
+
+			// キーワード検索
+			window.addEventListener('submit', event => {
+
+				const form = getForm();
+
+				if (!form || event.target !== form) {
+
+					return;
+				}
+
+				// 通常のフォーム送信を停止
+				event.preventDefault();
+
+				event.stopImmediatePropagation();
+
+				// 非同期通信で検索
+				updateProducts(
+					createSearchUrl(form)
+				);
+
+			}, true);
+
+
+			// 検索ボタン・検索条件の解除
+			window.addEventListener('click', event => {
+
+				const form = getForm();
+
+				if (!form) {
+
+					return;
+				}
+
+
+				// 別タブで開く操作などは通常どおり
+				if (event.ctrlKey || event.metaKey ||
+					event.shiftKey || event.altKey) {
+
+					return;
+				}
+
+
+				// キーワード検索ボタン
+				const searchButton = event.target.closest(
+					'#flt button[type="submit"]'
+				);
+
+				if (searchButton) {
+
+					event.preventDefault();
+
+					event.stopImmediatePropagation();
+
+					updateProducts(
+						createSearchUrl(form)
+					);
+
+					return;
+				}
+
+
+				// 条件をすべて解除するリンク
+				const clearLink = event.target.closest(
+					'#flt a.btn-block, ' +
+					'.chips a.linkish, ' +
+					'.empty-acts a'
+				);
+
+				if (clearLink) {
+
+					event.preventDefault();
+
+					event.stopImmediatePropagation();
+
+					updateProducts(
+						new URL(clearLink.href)
+					);
+
+					return;
+				}
+
+
+				// 選択中の条件を1つずつ解除するリンク
+				const chip = event.target.closest(
+					'.chips a[data-remove]'
+				);
+
+				if (!chip) {
+
+					return;
+				}
+
+				event.preventDefault();
+
+				event.stopImmediatePropagation();
+
+
+				// 解除する条件を取得
+				const name = chip.dataset.remove;
+
+				const value = chip.dataset.value;
+
+
+				// 該当するフォームの値を解除
+				Array.from(form.elements).forEach(element => {
+
+					if (element.name !== name) {
+
+						return;
+					}
+
+					if (element.type === 'checkbox') {
+
+						if (value === undefined ||
+							element.value === value) {
+
+							element.checked = false;
+						}
+
+					} else {
+
+						element.value = '';
+					}
 
 				});
+
+
+				// 解除後の条件で検索
+				updateProducts(
+					createSearchUrl(form)
+				);
+
+			}, true);
+
+
+			// ブラウザの戻る・進むボタンへの対応
+			window.addEventListener('popstate', () => {
+
+				if (getForm()) {
+
+					updateProducts(
+
+						new URL(location.href),
+
+						false
+
+					);
+				}
 
 			});
 
 		})();
+
 	</script>
 
+
 	<!-- 既存の商品一覧JavaScript -->
-	<script th:src="@{/shop/js/product-list.js}"
-	    src="../../../static/shop/js/product-list.js"></script>
+	<script th:src="@{/shop/js/product-list.js}" src="../../../static/shop/js/product-list.js">
+	</script>
 
-	</body>
+</body>
 
-	</html>
+</html>
