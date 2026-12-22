@@ -220,7 +220,152 @@
 	</main>
 
 	<footer th:replace="~{fragments/shop :: footer}"></footer>
-	<script th:src="@{/shop/js/product-list.js}" src="../../../static/shop/js/product-list.js"></script>
-</body>
+	<!-- 絞り込み時のスクロール位置・開閉状態を維持する -->
+	<script>
+		(function () {
 
-</html>
+			const form = document.getElementById('flt');
+
+			if (!form) {
+				return;
+			}
+
+			const storageKey = 'productListViewState';
+
+			// 絞り込み欄の取得
+			const details = form.querySelectorAll('details');
+
+			// スクロール位置と開閉状態を保存
+			function saveViewState() {
+
+				try {
+
+					const state = {
+
+						scrollY: window.scrollY,
+
+						detailsOpen: Array.from(details)
+							.map(detail => detail.open),
+
+						path: new URL(form.action).pathname,
+
+						savedAt: Date.now()
+
+					};
+
+					sessionStorage.setItem(
+						storageKey,
+						JSON.stringify(state)
+					);
+
+				} catch (e) {
+					// 保存できない場合も通常の検索は実行する
+				}
+			}
+
+			// チェックボックス・地域・並び順の変更時
+			document.addEventListener('change', event => {
+
+				const target = event.target;
+
+				if (target.form === form &&
+					target.matches('input[type="checkbox"], select')) {
+
+					saveViewState();
+
+				}
+
+			}, true);
+
+			// キーワード検索時
+			form.addEventListener('submit', saveViewState, true);
+
+			// 絞り込み条件の解除時
+			document.addEventListener('click', event => {
+
+				if (event.ctrlKey || event.metaKey ||
+					event.shiftKey || event.altKey) {
+					return;
+				}
+
+				const link = event.target.closest(
+					'#flt a.btn-block, ' +
+					'.chips a[data-remove], ' +
+					'.chips a.linkish, ' +
+					'.empty-acts a'
+				);
+
+				if (link) {
+
+					saveViewState();
+
+				}
+
+			}, true);
+
+			// ページ再読み込み後の復元
+			function restoreViewState() {
+
+				try {
+
+					const savedState =
+						sessionStorage.getItem(storageKey);
+
+					if (!savedState) {
+						return;
+					}
+
+					// 復元は一度だけ行う
+					sessionStorage.removeItem(storageKey);
+
+					const state = JSON.parse(savedState);
+
+					// 絞り込み直後の商品一覧だけ復元する
+					if (state.path !== location.pathname ||
+						Date.now() - state.savedAt > 30000) {
+						return;
+					}
+
+					// 絞り込み欄の開閉状態を復元
+					details.forEach((detail, index) => {
+
+						if (typeof state.detailsOpen[index] === 'boolean') {
+
+							detail.open = state.detailsOpen[index];
+
+						}
+
+					});
+
+					// スクロール位置を復元
+					window.scrollTo({
+						top: state.scrollY,
+						behavior: 'instant'
+					});
+
+				} catch (e) {
+					// 復元できない場合も通常どおり表示する
+				}
+			}
+
+			// 既存JavaScriptの初期化後に復元する
+			document.addEventListener('DOMContentLoaded', () => {
+
+				requestAnimationFrame(() => {
+
+					restoreViewState();
+
+				});
+
+			});
+
+		})();
+	</script>
+
+	<!-- 既存の商品一覧JavaScript -->
+	<script th:src="@{/shop/js/product-list.js}"
+	    src="../../../static/shop/js/product-list.js"></script>
+
+	</body>
+
+	</html>
