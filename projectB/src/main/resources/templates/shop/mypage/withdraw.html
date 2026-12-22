@@ -2,68 +2,121 @@
 <html lang="ja" xmlns:th="http://www.thymeleaf.org">
 
 <head>
-	<th:block th:replace="~{fragments/shop :: head}"></th:block>
-	<title>退会｜47 SWEETS MARKET</title>
-	<link rel="stylesheet" th:href="@{/shop/css/mypage-sidebar.css}">
-	<link rel="stylesheet" th:href="@{/shop/css/mypage.css}">
+    <th:block th:replace="~{fragments/shop :: head}"></th:block>
+    <title>退会｜47 SWEETS MARKET</title>
+    <link rel="stylesheet" th:href="@{/shop/css/mypage-sidebar.css}">
+    <link rel="stylesheet" th:href="@{/shop/css/mypage.css}">
 </head>
 
 <body>
 
-	<!-- ヘッダー -->
-	<div th:replace="~{fragments/shop :: header('')}"></div>
+    <!-- ヘッダー -->
+    <div th:replace="~{fragments/shop :: header('')}"></div>
 
-	<main>
-		<div class="wrap">
+    <main>
+        <div class="wrap">
 
-			<!-- パンくずリスト -->
-			<nav th:replace="~{fragments/shop :: crumb2('マイページ', '/mypage', '退会')}"></nav>
+            <!-- パンくずリスト -->
+            <nav th:replace="~{fragments/shop :: crumb2('マイページ', '/mypage', '退会')}"></nav>
 
-			<div class="mp">
+            <div class="mp">
 
-				<!-- マイページ共通サイドバー（児島） -->
-				<aside th:replace="~{fragments/mypage-sidebar :: sidebar('withdraw')}"></aside>
+                <!-- マイページ共通サイドバー -->
+                <aside th:replace="~{fragments/mypage-sidebar :: sidebar('withdraw')}"></aside>
 
-				<!-- 退会 -->
-				<section class="card pad">
+                <!-- 退会 -->
+                <section class="card pad">
 
-					<h1 class="mp-title">退会</h1>
+                    <h1 class="mp-title">退会</h1>
 
-					<p class="mp-info" th:text="|退会すると、残っている投票券（${ticketCount ?: 0}枚）と注文履歴は見られなくなります。|">
-						退会すると、残っている投票券（0枚）と注文履歴は見られなくなります。
-					</p>
+                    <p class="mp-info"
+                       th:text="|退会すると、残っている投票券（${ticketCount ?: 0}枚）と注文履歴は見られなくなります。|">
+                        退会すると、残っている投票券（0枚）と注文履歴は見られなくなります。
+                    </p>
 
-					<ul class="mp-list">
-						<li>退会すると、会員情報は退会済みとして扱われます。</li>
-						<li>保有している投票券はすべて失効します。</li>
-						<li>退会後はログインできなくなります。</li>
-						<li>注文受付・発送準備中の注文がある場合は退会できません。</li>
-					</ul>
+                    <ul class="mp-list">
+                        <li>退会すると、会員情報は退会済みとして扱われます。</li>
+                        <li>保有している投票券はすべて失効します。</li>
+                        <li>退会後はログインできなくなります。</li>
+                        <li>注文受付・発送準備中の注文がある場合は退会できません。</li>
+                    </ul>
 
-					<!-- 未発送注文がある場合のエラー -->
-					<p class="notice" th:if="${param.error}">
-						発送前の注文（注文受付・発送準備中）があるため、退会できません。<br>
-						商品の発送後、または注文履歴から注文をキャンセルしてから、退会手続きをしてください。
-					</p>
+                    <!-- 未発送注文がある場合のエラー -->
+                    <p class="notice" th:if="${param.error}">
+                        発送前の注文（注文受付・発送準備中）があるため、退会できません。<br>
+                        商品の発送後、または注文履歴から注文をキャンセルしてから、退会手続きをしてください。
+                    </p>
 
-					<!-- ボタン -->
-					<div class="mp-actions">
-						<form th:action="@{/mypage/withdraw}" method="post"
-							onsubmit="return confirm('本当に退会しますか？\nこの操作は取り消せません。');">
-							<button type="submit" class="btn btn-ng">退会する</button>
-						</form>
-						<a class="btn btn-line" th:href="@{/mypage}">マイページに戻る</a>
-					</div>
+                    <!-- ボタン -->
+                    <div class="mp-actions">
 
-				</section>
+                        <button type="button"
+                                class="btn btn-ng"
+                                onclick="openWithdrawModal()">
+                            退会する
+                        </button>
 
-			</div>
+                        <a class="btn btn-line" th:href="@{/mypage}">
+                            マイページに戻る
+                        </a>
 
-		</div>
-	</main>
+                    </div>
 
-	<!-- フッター -->
-	<footer th:replace="~{fragments/shop :: footer}"></footer>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- 退会確認モーダル -->
+    <dialog id="withdrawModal"
+            class="withdraw-modal"
+            aria-labelledby="withdrawModalTitle">
+
+        <h2 id="withdrawModalTitle">本当に退会しますか？</h2>
+
+        <p>
+            保有している投票券はすべて失効します。
+        </p>
+
+        <p class="withdraw-modal-warning">
+            この操作は取り消せません。
+        </p>
+
+        <div class="withdraw-modal-actions">
+
+            <button type="button"
+                    class="btn btn-line"
+                    onclick="closeWithdrawModal()"
+                    autofocus>
+                戻る
+            </button>
+
+            <form th:action="@{/mypage/withdraw}" method="post">
+
+                <button type="submit" class="btn btn-ng">
+                    退会する
+                </button>
+
+            </form>
+
+        </div>
+
+    </dialog>
+
+    <!-- フッター -->
+    <footer th:replace="~{fragments/shop :: footer}"></footer>
+
+    <script>
+        // 退会確認モーダルを表示
+        function openWithdrawModal() {
+            document.getElementById("withdrawModal").showModal();
+        }
+
+        // 退会確認モーダルを閉じる
+        function closeWithdrawModal() {
+            document.getElementById("withdrawModal").close();
+        }
+    </script>
 
 </body>
 
