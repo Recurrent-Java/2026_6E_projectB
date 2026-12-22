@@ -1,182 +1,44 @@
-@charset "UTF-8";
-
 /* ========================================
-   管理者：商品一覧画面
+   管理画面・商品一覧
 ======================================== */
 
-/* ページタイトル */
-.admin-product-heading {
+/* 見出し */
+.product-admin-list h1 {
+	font-size: 22px;
+	font-weight: 900;
+	margin-bottom: 16px;
+}
+
+/* 検索・商品件数・追加ボタン */
+.product-admin-list .product-toolbar {
 	display: flex;
-	justify-content: space-between;
 	align-items: center;
-	gap: 16px;
-	margin-bottom: 24px;
-}
-
-.admin-product-heading h1 {
-	margin: 0;
-	color: #542c18;
-	font-size: 26px;
-	font-weight: 700;
-}
-
-/* 商品新規登録ボタン */
-.product-create-btn {
-	display: inline-block;
-	padding: 11px 20px;
-	border-radius: 6px;
-	background: #ff6415;
-	color: #fff;
-	font-size: 14px;
-	font-weight: 700;
-	text-decoration: none;
-	white-space: nowrap;
-}
-
-.product-create-btn:hover {
-	background: #e9570d;
-}
-
-
-/* ========================================
-   メッセージ
-======================================== */
-
-.product-message {
-	margin-bottom: 20px;
-	padding: 14px 18px;
-	border: 1px solid;
-	border-radius: 6px;
-	font-size: 14px;
-}
-
-/* 成功メッセージ */
-.product-message.success {
-	border-color: #a8d5b5;
-	background: #eaf6ed;
-	color: #29663f;
-}
-
-/* エラーメッセージ */
-.product-message.error {
-	border-color: #e7b6b6;
-	background: #fcecec;
-	color: #a33a3a;
-}
-
-
-/* ========================================
-   商品検索
-======================================== */
-
-.admin-product-search {
-	margin-bottom: 24px;
-	padding: 20px;
-	border: 1px solid #e5d8c6;
-	border-radius: 8px;
-	background: #fff;
-}
-
-/* 検索項目の横並び */
-.product-search-fields {
-	display: grid;
-	grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
-	gap: 16px;
-}
-
-/* 入力欄 */
-.admin-product-search .search-field {
-	min-width: 0;
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-}
-
-/* ラベル */
-.admin-product-search .search-field label {
-	color: #542c18;
-	font-size: 13px;
-	font-weight: 700;
-}
-
-/* テキスト入力・プルダウン */
-.admin-product-search .search-field input,
-.admin-product-search .search-field select {
-	box-sizing: border-box;
-	width: 100%;
-	min-width: 0;
-	min-height: 40px;
-	padding: 9px 12px;
-	border: 1px solid #d8cbbc;
-	border-radius: 5px;
-	background: #fff;
-	color: #542c18;
-	font-family: inherit;
-	font-size: 13px;
-}
-
-/* フォーカス時 */
-.admin-product-search .search-field input:focus,
-.admin-product-search .search-field select:focus {
-	border-color: #ff6415;
-	outline: 2px solid #ffe0cc;
-}
-
-/* 検索・クリアボタン */
-.product-search-actions {
-	display: flex;
-	justify-content: flex-end;
+	flex-wrap: wrap;
 	gap: 10px;
-	margin-top: 18px;
+	margin-bottom: 16px;
 }
 
-.product-search-btn,
-.product-reset-btn {
-	display: inline-block;
-	padding: 9px 22px;
-	border-radius: 5px;
-	font-family: inherit;
+/* 商品検索欄 */
+.product-search {
+	width: 360px;
+	max-width: 100%;
+	padding: 12px;
+	border: 2px solid #f1dfc6;
+	border-radius: 8px;
+	background: #ffffff;
+	color: #3f1603;
+	font: inherit;
+	outline: none;
+}
+
+.product-search:focus {
+	border-color: #fc5f13;
+}
+
+/* 商品件数 */
+#productCount {
 	font-size: 13px;
-	font-weight: 700;
-	text-align: center;
-	text-decoration: none;
-	cursor: pointer;
-}
-
-.product-search-btn {
-	border: 1px solid #ff6415;
-	background: #ff6415;
-	color: #fff;
-}
-
-.product-search-btn:hover {
-	background: #e9570d;
-}
-
-.product-reset-btn {
-	border: 1px solid #cdbba8;
-	background: #fff;
-	color: #542c18;
-}
-
-.product-reset-btn:hover {
-	background: #f8f1e7;
-}
-
-
-/* ========================================
-   商品件数
-======================================== */
-
-.admin-product-count {
-	margin: 0 0 12px;
-	color: #76533e;
-	font-size: 14px;
-}
-
-.admin-product-count strong {
-	color: #542c18;
-	font-size: 18px;
+	white-space: nowrap;
 }
 
 
@@ -184,481 +46,183 @@
    商品一覧テーブル
 ======================================== */
 
-.admin-product-list {
+/* テーブルの外枠 */
+.list-table-wrap {
 	overflow-x: auto;
-	border: 1px solid #e5d8c6;
-	border-radius: 8px;
-	background: #fff;
+	background: #ffffff;
+	border: 1px solid #f1dfc6;
+	border-radius: 12px;
 }
 
+/* テーブル本体 */
 .admin-product-table {
 	width: 100%;
-	min-width: 920px;
 	border-collapse: collapse;
-	font-size: 12px;
-	color: #542c18;
+	font-size: 13px;
+	color: #3f1603;
 }
 
-/* テーブルの見出し */
-.admin-product-table thead th {
-	padding: 13px 8px;
-	border-bottom: 1px solid #dfd1c2;
-	background: #f5ece0;
-	color: #542c18;
-	font-weight: 700;
-	text-align: center;
+/* セル共通 */
+.admin-product-table th,
+.admin-product-table td {
+	padding: 9px 12px;
+	border-bottom: 1px solid #f1dfc6;
+	text-align: left;
 	white-space: nowrap;
-}
-
-/* テーブルの内容 */
-.admin-product-table tbody td {
-	padding: 12px 8px;
-	border-bottom: 1px solid #eee5da;
 	vertical-align: middle;
-	text-align: center;
 }
 
-/* 最後の行 */
+/* 見出し */
+.admin-product-table th {
+	background: #fbf1e3;
+	font-weight: 700;
+}
+
+/* 価格・投票数を右揃え */
+.admin-product-table .num {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+/* 商品画像 */
+.admin-product-table img {
+	display: block;
+	width: 54px;
+	height: 40px;
+	object-fit: cover;
+	border-radius: 6px;
+}
+
+/* 商品名 */
+.admin-product-table td b {
+	font-weight: 700;
+}
+
+/* 最終行 */
 .admin-product-table tbody tr:last-child td {
 	border-bottom: none;
 }
 
-/* 偶数行の背景 */
-.admin-product-table tbody tr:nth-child(even) {
-	background: #fdfaf6;
-}
-
-/* マウスを乗せた行 */
-.admin-product-table tbody tr:hover {
-	background: #fff5e9;
-}
-
-
-/* ========================================
-   商品画像・商品名・価格
-======================================== */
-
-.admin-product-thumb {
-	display: block;
-	width: 64px;
-	height: 64px;
-	margin: 0 auto;
-	border-radius: 6px;
-	object-fit: cover;
-}
-
-.admin-product-table .admin-product-name {
-	min-width: 130px;
-	max-width: 220px;
-	font-weight: 700;
-	text-align: left;
-	line-height: 1.6;
-	overflow-wrap: anywhere;
-}
-
-.admin-product-table .admin-product-price {
-	color: #bc4c1b;
-	font-weight: 700;
-	white-space: nowrap;
-}
-
-
-/* ========================================
-   おすすめ表示
-======================================== */
-
-.recommend-mark {
-	color: #d99519;
-	font-size: 20px;
-}
-
-
-/* ========================================
-   ステータス表示
-======================================== */
-
-.product-status {
-	display: inline-block;
-	padding: 5px 9px;
-	border-radius: 20px;
-	font-size: 11px;
-	font-weight: 700;
-	white-space: nowrap;
-}
-
-/* 販売中 */
-.product-status.on-sale {
-	background: #e4f4e9;
-	color: #277344;
-}
-
-/* 販売停止 */
-.product-status.stopped {
-	background: #f1e8e3;
-	color: #805645;
-}
-
-/* アレルギー確認済み */
-.product-status.confirmed {
-	background: #e5f1f8;
-	color: #376b91;
-}
-
-/* アレルギー未確認 */
-.product-status.unknown {
-	background: #fff0bb;
-	color: #896214;
-}
-
-
-/* ========================================
-   操作ボタン
-======================================== */
-
-.product-row-actions {
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	gap: 6px;
-}
-
-.product-row-actions form {
-	margin: 0;
-}
-
-/* 共通ボタン設定 */
-.product-edit-btn,
-.product-status-btn {
-	display: inline-block;
-	padding: 6px 10px;
-	border-radius: 4px;
-	font-family: inherit;
-	font-size: 11px;
-	font-weight: 700;
-	text-align: center;
-	text-decoration: none;
-	white-space: nowrap;
-	cursor: pointer;
-}
-
-/* 編集ボタン */
-.product-edit-btn {
-	border: 1px solid #ff6415;
-	background: #fff;
-	color: #cf5216;
-}
-
-.product-edit-btn:hover {
-	background: #fff0e4;
-}
-
-/* 販売停止・再開ボタン */
-.product-status-btn {
-	border: 1px solid #cdbba8;
-	background: #fff;
-	color: #76533e;
-}
-
-.product-status-btn:hover {
-	background: #f5ece0;
-}
-
-
-/* ========================================
-   商品が存在しない場合
-======================================== */
-
-.admin-product-table .product-empty {
-	padding: 45px 20px;
-	color: #927c6c;
-	font-size: 14px;
-	text-align: center;
-}
-
-
-/* ========================================
-   キーボード操作
-======================================== */
-
-.product-create-btn:focus-visible,
-.product-search-btn:focus-visible,
-.product-reset-btn:focus-visible,
-.product-edit-btn:focus-visible,
-.product-status-btn:focus-visible {
-	outline: 2px solid #c44c15;
-	outline-offset: 3px;
-}
-
-/* ========================================
-   管理者：商品登録・編集画面
-======================================== */
-
-.admin-product-form {
-	max-width: 1000px;
-}
-
-
-/* ========================================
-   入力フォームの各セクション
-======================================== */
-
-.product-form-section {
-	margin-bottom: 24px;
-	padding: 24px 28px;
-	border: 1px solid #e5d8c6;
-	border-radius: 8px;
-	background: #fff;
-}
-
-.product-form-section h2 {
-	margin: 0 0 24px;
-	padding-bottom: 12px;
-	border-bottom: 2px solid #ff6415;
-	color: #542c18;
-	font-size: 18px;
-	font-weight: 700;
-}
-
-
-/* ========================================
-   入力項目
-======================================== */
-
-.product-form-field {
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-	margin-bottom: 20px;
-}
-
-.product-form-field:last-child {
-	margin-bottom: 0;
-}
-
-/* 項目名 */
-.product-form-field label {
-	color: #542c18;
-	font-size: 14px;
-	font-weight: 700;
-}
-
-/* 必須マーク */
-.required-mark {
-	display: inline-block;
-	margin-left: 8px;
-	padding: 2px 7px;
-	border-radius: 4px;
-	background: #fff0e5;
-	color: #c44c15;
-	font-size: 11px;
-	font-weight: 700;
-}
-
-/* 入力欄・選択欄・テキストエリア */
-.product-form-field input:not([type="checkbox"]),
-.product-form-field select,
-.product-form-field textarea {
-	box-sizing: border-box;
-	width: 100%;
-	padding: 11px 14px;
-	border: 1px solid #d8cbbc;
-	border-radius: 5px;
-	background: #fff;
-	color: #542c18;
-	font-family: inherit;
-	font-size: 14px;
-}
-
-/* 選択欄 */
-.product-form-field select {
-	min-height: 42px;
-	cursor: pointer;
-}
-
-/* テキストエリア */
-.product-form-field textarea {
-	min-height: 100px;
-	line-height: 1.8;
-	resize: vertical;
-}
-
-/* 補足説明 */
-.product-form-field small {
-	color: #927c6c;
-	font-size: 12px;
-}
-
-/* フォーカス時 */
-.product-form-field input:focus,
-.product-form-field select:focus,
-.product-form-field textarea:focus {
-	border-color: #ff6415;
-	outline: 2px solid #ffe0cc;
-}
-
-
-/* ========================================
-   入力エラー
-======================================== */
-
-.field-error {
-	margin: 0;
-	color: #c0392b;
-	font-size: 12px;
-	font-weight: 700;
-}
-
-.field-error:empty {
+/* 非表示の行 */
+.admin-product-table tr[hidden] {
 	display: none;
 }
 
-
-/* ========================================
-   商品画像
-======================================== */
-
-.product-image-preview {
-	display: flex;
-	align-items: center;
-	margin-top: 16px;
-	padding: 16px;
-	border: 1px solid #e5d8c6;
-	border-radius: 8px;
-	background: #faf7f2;
-}
-
-.product-image-preview img {
-	display: block;
-	width: 180px;
-	height: 180px;
-	border-radius: 8px;
-	object-fit: contain;
-	background: #fff;
+/* 商品なし */
+.admin-product-table .product-empty {
+	padding: 32px;
+	text-align: center;
+	color: #7a5236;
 }
 
 
 /* ========================================
-   チェックボックス
+   販売状況のトグルスイッチ
 ======================================== */
 
-.product-checkbox {
+.sales-form {
 	display: flex;
 	align-items: center;
-	gap: 8px;
-	color: #542c18;
-	font-size: 14px;
-	font-weight: 500;
-	cursor: pointer;
-}
-
-.product-checkbox input[type="checkbox"] {
-	width: 17px;
-	height: 17px;
+	gap: 5px;
 	margin: 0;
+}
+
+/* 販売停止中 */
+.sales-switch {
+	position: relative;
+	display: inline-block;
 	flex-shrink: 0;
-	accent-color: #ff6415;
+	width: 44px;
+	height: 24px;
+	padding: 0;
+	border: none;
+	border-radius: 999px;
+	background: #cdbba8;
 	cursor: pointer;
+	transition: background 0.15s;
 }
 
-
-/* ========================================
-   アレルギー情報
-======================================== */
-
-/* 注意書き */
-.allergy-form-notice {
-	margin: 16px 0 20px;
-	padding: 14px 18px;
-	border: 1px solid #ead399;
-	border-radius: 6px;
-	background: #fff5d2;
-	color: #79551f;
-	font-size: 13px;
-	line-height: 1.8;
+/* スイッチの白い丸 */
+.sales-switch::before {
+	content: "";
+	position: absolute;
+	width: 18px;
+	height: 18px;
+	top: 3px;
+	left: 3px;
+	background: #ffffff;
+	border-radius: 50%;
+	transition: transform 0.15s;
 }
 
-/* アレルギー品目のグループ */
-.allergen-form-group {
-	min-width: 0;
-	margin: 0 0 24px;
-	padding: 20px;
-	border: 1px solid #e5d8c6;
-	border-radius: 8px;
-	background: #fdfaf6;
+/* 販売中 */
+.sales-switch.on {
+	background: #2f7d4f;
 }
 
-.allergen-form-group legend {
-	padding: 0 10px;
-	color: #542c18;
-	font-size: 14px;
-	font-weight: 700;
+/* 販売中の丸の位置 */
+.sales-switch.on::before {
+	transform: translateX(20px);
 }
 
-/* アレルギー品目を4列で表示 */
-.allergen-checkbox-grid {
-	display: grid;
-	grid-template-columns: repeat(4, minmax(0, 1fr));
-	gap: 12px;
+/* 販売状況の文字 */
+.sales-form span {
+	font-size: 12px;
+	white-space: nowrap;
 }
 
-.allergen-checkbox-grid .product-checkbox {
-	min-width: 0;
-	padding: 10px;
-	border: 1px solid #e5d8c6;
-	border-radius: 5px;
-	background: #fff;
-	font-size: 13px;
-}
-
-.allergen-checkbox-grid .product-checkbox:hover {
-	border-color: #ff6415;
-	background: #fff5e9;
-}
-
-/* 選択中のアレルギー品目 */
-.allergen-checkbox-grid .product-checkbox:has(input:checked) {
-	border-color: #ff6415;
-	background: #ffe6d5;
-	color: #a54517;
-	font-weight: 700;
-}
-
-
-/* ========================================
-   登録・更新ボタン
-======================================== */
-
-.product-form-actions {
-	display: flex;
-	justify-content: flex-end;
-	align-items: center;
-	gap: 16px;
-	margin: 28px 0 50px;
-}
-
-.product-form-actions .product-reset-btn {
-	padding: 12px 28px;
-}
-
-/* 保存ボタン */
-.product-save-btn {
-	padding: 12px 32px;
-	border: 1px solid #ff6415;
-	border-radius: 6px;
-	background: #ff6415;
-	color: #fff;
-	font-family: inherit;
-	font-size: 14px;
-	font-weight: 700;
-	cursor: pointer;
-	transition: background 0.2s;
-}
-
-.product-save-btn:hover {
-	background: #e9570d;
-}
-
-.product-save-btn:focus-visible {
-	outline: 2px solid #c44c15;
+/* キーボード操作 */
+.sales-switch:focus-visible {
+	outline: 2px solid #fc5f13;
 	outline-offset: 3px;
+}
+
+
+/* ========================================
+   商品追加・編集・削除ボタン
+======================================== */
+
+.product-admin-list .product-actions {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.product-admin-list .btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 6px 14px;
+	border: 2px solid transparent;
+	border-radius: 999px;
+	font-size: 13px;
+	font-weight: 700;
+	line-height: 1.7;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+/* 商品追加 */
+.product-admin-list .btn-main {
+	background: #fc5f13;
+	color: #ffffff;
+}
+
+/* 編集 */
+.product-admin-list .btn-line {
+	background: #ffffff;
+	border-color: #3f1603;
+	color: #3f1603;
+}
+
+/* 削除 */
+.product-admin-list .btn-ng {
+	background: #ffffff;
+	border-color: #c0392b;
+	color: #c0392b;
+}
+
+.product-admin-list .btn[disabled] {
+	opacity: 0.45;
+	cursor: not-allowed;
 }
