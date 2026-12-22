@@ -5,6 +5,7 @@
 	<th:block th:replace="~{fragments/shop :: head}"></th:block>
 	<link rel="stylesheet" th:href="@{/shop/css/map.css}" href="../../../static/shop/css/map.css">
 	<link rel="stylesheet" th:href="@{/shop/css/top.css}" href="../../../static/shop/css/top.css">
+	<script th:src="@{/shop/js/top-hero.js}" src="../../../static/shop/js/top-hero.js" defer></script>
 	<title>ふぉーてぃーせぶん♡すい〜つ｜47 SWEETS MARKET</title>
 </head>
 
@@ -12,58 +13,50 @@
 	<div th:replace="~{fragments/shop :: header('')}"></div>
 
 	<main>
-		<!-- ===== サイトの紹介 ===== -->
-		<section class="concept">
-			<div class="wrap concept-in">
-				<div class="concept-txt">
-					<p class="concept-kicker">全国47都道府県のご当地スイーツ 通販サイト</p>
-					<h1>ひとくちで、<br>旅するしあわせ。</h1>
-					<p class="concept-lead">
-						ふぉーてぃーせぶん♡すい〜つは、全国47都道府県のご当地スイーツを1つのサイトで探して、ご自宅にお取り寄せできる通販サイトです。購入するともらえる投票券で、お気に入りのスイーツを応援する人気投票にも参加できます。
-					</p>
-					<ul class="concept-points">
-						<li>
-							<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor"
-								stroke-width="2" stroke-linejoin="round">
-								<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z" />
-								<path d="M9 4v14M15 6v14" />
-							</svg>
-							<b>地域から探せる</b><span>日本地図の6つの地方から選べます</span>
-						</li>
-						<li>
-							<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor"
-								stroke-width="2.2" stroke-linecap="round">
-								<circle cx="11" cy="11" r="6.5" />
-								<path d="M16 16l4.5 4.5" />
-							</svg>
-							<b>種類・キーワードで探せる</b><span>アレルギーで除外して探せます</span>
-						</li>
-						<li>
-							<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor"
-								stroke-width="2" stroke-linejoin="round">
-								<path
-									d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8z" />
-							</svg>
-							<b>スイーツソムリエが厳選</b><span>各都道府県の自慢の一品</span>
-						</li>
-						<li>
-							<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor"
-								stroke-width="2" stroke-linejoin="round">
-								<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" />
-							</svg>
-							<b>ご当地スイーツ人気投票</b><span>購入した商品1個につき投票券1枚</span>
-						</li>
-					</ul>
-					<div class="concept-acts">
-						<a class="btn btn-main" th:href="@{/product}" href="#">スイーツを探す</a>
-						<a class="btn btn-line" th:href="@{/guide}" href="#">ご利用ガイド</a>
-					</div>
+		<!-- ===== メインビジュアル（画像が時間でふわっと切り替わる：shop/js/top-hero.js） =====
+		     画像を増やすときは .hero-slide を1つ増やし、data-caption に画像の中央に出す1文を書く -->
+		<section class="hero" aria-roledescription="スライドショー" aria-label="ふぉーてぃーせぶん♡すい〜つの紹介">
+
+			<!-- ページの見出し（画面には出さず、読み上げ・検索用にだけ置く） -->
+			<h1 class="hero-heading">ふぉーてぃーせぶん♡すい〜つ｜全国47都道府県のご当地スイーツ通販</h1>
+
+			<div class="hero-slides">
+				<div class="hero-slide is-active" data-caption="ひとくちで、旅するしあわせ。">
+					<img th:src="@{/shop/images/top/slide1.jpg}" src="../../../static/shop/images/top/slide1.jpg"
+						alt="">
 				</div>
-				<div class="concept-img">
-					<img th:src="@{/shop/images/top/hero.jpg}" src="../../../static/shop/images/top/hero.jpg"
-						alt="ご当地スイーツのイメージ">
+				<div class="hero-slide" data-caption="47のまちから、とっておきのひと皿。">
+					<img th:src="@{/shop/images/top/slide2.jpg}" src="../../../static/shop/images/top/slide2.jpg" alt=""
+						loading="lazy">
 				</div>
+				<div class="hero-slide" data-caption="ほろ苦さに、その土地の物語をひとさじ。">
+					<img th:src="@{/shop/images/top/slide3.jpg}" src="../../../static/shop/images/top/slide3.jpg" alt=""
+						loading="lazy">
+				</div>
+				<div class="hero-slide" data-caption="お茶の時間に、遠くの町の香りを。">
+					<img th:src="@{/shop/images/top/slide4.jpg}" src="../../../static/shop/images/top/slide4.jpg" alt=""
+						loading="lazy">
+				</div>
+				<div class="hero-slide" data-caption="箱をあけたら、もう旅のはじまり。">
+					<img th:src="@{/shop/images/top/slide5.jpg}" src="../../../static/shop/images/top/slide5.jpg" alt=""
+						loading="lazy">
+				</div>
+				<div class="hero-slide" data-caption="つるんと、ふるさとの涼しさ。">
+					<img th:src="@{/shop/images/top/slide6.jpg}" src="../../../static/shop/images/top/slide6.jpg" alt=""
+						loading="lazy">
+				</div>
+				<div class="hero-slide" data-caption="受け継がれてきた、ふるさとのやさしい甘み。">
+					<img th:src="@{/shop/images/top/slide7.jpg}" src="../../../static/shop/images/top/slide7.jpg" alt=""
+						loading="lazy">
+				</div>
+
+				<!-- 画像の中央に出す1文（画像と一緒に切り替わる） -->
+				<p class="hero-caption" aria-live="polite"><span>ひとくちで、</span><span>旅するしあわせ。</span></p>
 			</div>
+
+			<!-- 画像の下：切り替えの点 -->
+			<div class="hero-dots" role="tablist" aria-label="表示する画像を選ぶ"></div>
+
 		</section>
 
 		<!-- ===== 日本地図（左）／ランキング・新着・おすすめ（右） ===== -->
