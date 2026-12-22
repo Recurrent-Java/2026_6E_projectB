@@ -84,11 +84,12 @@
 
 
 /* ---------- 順位 ---------- */
+
 .ranking-number {
   position: absolute; top: 10px; left: 10px;
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 40px; padding: 4px 10px;
-  background: var(--accent); color: var(--ink);
+  background: var(--surface); color: var(--ink);
   border-radius: 20px;
   font-size: 14px; font-weight: 900;
 }
@@ -96,7 +97,6 @@
 .ranking-number[data-rank="1"] { background: #FFD43B; }
 .ranking-number[data-rank="2"] { background: #E4E4E4; }
 .ranking-number[data-rank="3"] { background: #E9BC91; }
-
 
 /* ---------- 商品情報 ---------- */
 .ranking-info {
