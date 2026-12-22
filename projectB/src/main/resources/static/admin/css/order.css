@@ -167,37 +167,27 @@
 	color: #806B5C;
 }
 
-/* ===== 注文状況の更新結果 ===== */
 
-.order-success,
+/* ---------- 更新失敗メッセージ ---------- */
 .order-error {
 	margin-bottom: 16px;
 	padding: 12px 16px;
+	border: 1px solid #ffb4a8;
 	border-radius: 10px;
+	background-color: #fff0ed;
+	color: #b42318;
 	font-size: 14px;
 	font-weight: 600;
 }
 
-/* 更新成功 */
-.order-success {
-	background-color: #edf7ed;
-	border: 1px solid #a5d6a7;
-	color: #256029;
-}
 
-/* 更新失敗 */
-.order-error {
-	background-color: #fff0ed;
-	border: 1px solid #ffb4a8;
-	color: #b42318;
-}
-
-/* 注文状況の変更フォーム */
+/* ---------- 注文状況の変更フォーム ---------- */
 .order-table form {
 	margin: 0;
 }
 
-/* 変更できない注文状況 */
+
+/* ---------- 変更できない注文状況 ---------- */
 .order-status:disabled {
 	background-color: #f5f5f5;
 	color: #777;
@@ -205,20 +195,22 @@
 	opacity: 1;
 }
 
+
 /* ========================================
-   注文状況の更新完了通知
+   注文状況の更新完了通知（トースト）
 ======================================== */
 
+/* 画面下部の中央に表示 */
 .adm-main .order-success {
 	position: fixed;
-	top: 42px;
+	top: auto;
+	bottom: 24px;
 	left: 50%;
 	transform: translateX(-50%);
 	z-index: 1000;
 
 	box-sizing: border-box;
 	width: max-content;
-	min-width: min(360px, calc(100vw - 32px));
 	max-width: calc(100vw - 32px);
 
 	margin: 0;
@@ -229,23 +221,28 @@
 	background: #401902;
 	color: #ffffff;
 
-	font-size: 16px;
+	box-shadow: 0 4px 16px rgba(64, 25, 2, 0.18);
+
+	font-size: 14px;
 	font-weight: 700;
 	line-height: 1.7;
 	text-align: center;
 	overflow-wrap: anywhere;
 
 	opacity: 1;
+	pointer-events: none;
+
 	animation: order-toast-in 0.2s ease;
 	transition: opacity 0.2s, transform 0.2s;
 }
 
-/* 通知が表示されるとき */
+
+/* 下からふわっと表示する */
 @keyframes order-toast-in {
 
 	from {
 		opacity: 0;
-		transform: translate(-50%, -8px);
+		transform: translate(-50%, 12px);
 	}
 
 	to {
@@ -254,16 +251,19 @@
 	}
 }
 
+
 /* 通知が消えるとき */
 .adm-main .order-success.is-hiding {
 	opacity: 0;
-	transform: translate(-50%, -8px);
+	transform: translate(-50%, 12px);
 }
+
 
 /* 通知の非表示 */
 .adm-main .order-success[hidden] {
 	display: none;
 }
+
 
 /* アニメーションを減らす設定への対応 */
 @media (prefers-reduced-motion: reduce) {
@@ -274,8 +274,10 @@
 	}
 }
 
+
 /* ========================================
    注文管理画面のみ共通の成功通知を非表示
+   通知の重複表示を防止
 ======================================== */
 
 .order-management-page .adm-toasts .adm-toast:not(.adm-toast--ng) {

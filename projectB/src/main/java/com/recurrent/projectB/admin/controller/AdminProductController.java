@@ -97,6 +97,11 @@ public class AdminProductController {
 		model.addAttribute("products", products);
 		model.addAttribute("productCount", products.size());
 
+		// 商品ごとの投票数を画面に渡す
+		model.addAttribute(
+				"voteCounts",
+				adminProductService.findVoteCounts());
+
 		// 検索条件を画面に渡す
 		model.addAttribute("keyword", keyword);
 		model.addAttribute("categoryId", categoryId);

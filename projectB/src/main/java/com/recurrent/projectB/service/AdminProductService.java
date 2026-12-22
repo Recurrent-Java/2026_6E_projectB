@@ -9,8 +9,10 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 
 import javax.imageio.ImageIO;
@@ -18,6 +20,7 @@ import javax.imageio.ImageReader;
 import javax.imageio.stream.ImageInputStream;
 
 import org.springframework.data.domain.Sort;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -48,6 +51,9 @@ public class AdminProductService {
 	private final AllergenRepository allergenRepository;
 	private final ProductAllergenRepository productAllergenRepository;
 
+	// 投票数を取得するためのJdbcTemplate
+	private final JdbcTemplate jdbcTemplate;
+
 	// 商品画像の保存先
 	public static final Path PRODUCT_IMAGE_DIRECTORY = Path.of(
 			System.getProperty("user.home"),
@@ -66,6 +72,35 @@ public class AdminProductService {
 
 		return productRepository.findAll(
 				Sort.by(Sort.Direction.ASC, "productId"));
+	}
+
+	// 管理者用：商品ごとの投票数を取得
+	@Transactional(readOnly = true)
+	public Map<Integer, Long> findVoteCounts() {
+
+		String sql = """
+				SELECT
+				    p.product_id,
+				    COUNT(v.vote_id) AS vote_count
+				FROM products p
+				LEFT JOIN votes v
+				    ON p.product_id = v.product_id
+				GROUP BY p.product_id
+				""";
+
+		return jdbcTemplate.query(sql, rs -> {
+
+			Map<Integer, Long> voteCounts = new LinkedHashMap<>();
+
+			while (rs.next()) {
+
+				voteCounts.put(
+						rs.getInt("product_id"),
+						rs.getLong("vote_count"));
+			}
+
+			return voteCounts;
+		});
 	}
 
 	// 管理者用：削除済み以外の商品をIDから取得
@@ -399,6 +434,7 @@ public class AdminProductService {
 			ProductAllergen productAllergen = new ProductAllergen();
 
 			productAllergen.setProduct(product);
+
 			productAllergen.setAllergen(allergen);
 
 			// 商品アレルギー情報を保存
@@ -655,5 +691,4 @@ public class AdminProductService {
 		return allergenRepository
 				.findAllByOrderByAllergenTypeAscAllergenIdAsc();
 	}
-
 }
