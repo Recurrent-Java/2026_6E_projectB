@@ -68,7 +68,7 @@
                     <th:block th:if="${order.cancelledAt == null
                             and order.shippingStatus == '発送済み'}">
 
-                        <p>商品発送に伴い、投票券をお付けしました</p>
+                        <p>商品発送に伴い、投票券を付与致しました</p>
 
                         <div class="order-complete-ticket-amount">
 
@@ -89,7 +89,7 @@
                     <th:block th:if="${order.cancelledAt == null
                             and order.shippingStatus != '発送済み'}">
 
-                        <p>商品の発送後に、投票券をお付けします</p>
+                        <p>商品の発送後に、投票券を付与致します</p>
 
                         <div class="order-complete-ticket-amount">
 
