@@ -174,6 +174,25 @@ public class AdminOrderService {
 					"投票券の付与に失敗しました。");
 		}
 	}
+	
+	/**
+	 * 発送時に付与する投票券の枚数を取得
+	 * 購入商品1個につき投票券1枚
+	 */
+	@Transactional(readOnly = true)
+	public int getVotingTicketCount(Integer orderId) {
+
+	    String sql = """
+	            SELECT COALESCE(SUM(quantity), 0)
+	            FROM order_details
+	            WHERE order_id = ?
+	            """;
+
+	    Integer ticketCount = jdbcTemplate.queryForObject(
+	            sql, Integer.class, orderId);
+
+	    return ticketCount == null ? 0 : ticketCount;
+	}
 
 	/**
 	 * 注文一覧画面の表示用データ

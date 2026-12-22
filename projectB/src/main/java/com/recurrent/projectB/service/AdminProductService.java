@@ -7,6 +7,7 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
@@ -272,6 +273,7 @@ public class AdminProductService {
 
 				// 画像サイズを取得
 				int width = reader.getWidth(0);
+
 				int height = reader.getHeight(0);
 
 				// 画像サイズの確認
@@ -521,11 +523,93 @@ public class AdminProductService {
 					"削除済みの商品は販売状況を変更できません。");
 		}
 
-		// 販売ステータスを変更
-		product.setSalesStatus(salesStatus);
+		// 変更前の販売状況を取得
+		String oldStatus = product.getSalesStatus();
 
-		// 更新内容を保存
-		return productRepository.save(product);
+		// 対象商品の都道府県IDを取得
+		Integer prefectureId = product.getPrefecture().getPrefectureId();
+
+		// 販売状況に変更がない場合
+		if (salesStatus.equals(oldStatus)) {
+
+			return product;
+		}
+
+		// 販売再開する場合
+		if ("販売中".equals(salesStatus)) {
+
+			// 同じ都道府県の販売中の商品を取得
+			List<Product> activeProducts = productRepository
+					.findByPrefecture_PrefectureIdAndSalesStatus(
+							prefectureId, "販売中");
+
+			// 対象商品以外を販売停止にする
+			for (Product activeProduct : activeProducts) {
+
+				if (!productId.equals(activeProduct.getProductId())) {
+
+					activeProduct.setSalesStatus("販売停止");
+				}
+			}
+
+			// 既存商品の販売状況を保存
+			productRepository.saveAll(activeProducts);
+
+			// 対象商品を販売中に変更
+			product.setSalesStatus("販売中");
+
+			// 販売再開した商品を保存して返す
+			return productRepository.save(product);
+		}
+
+		// 販売停止する場合
+		product.setSalesStatus("販売停止");
+
+		// 販売停止を保存
+		Product updatedProduct = productRepository.save(product);
+
+		// 販売中の商品を停止した場合
+		if ("販売中".equals(oldStatus)) {
+
+			// 同じ都道府県の販売中の商品を取得
+			List<Product> activeProducts = productRepository
+					.findByPrefecture_PrefectureIdAndSalesStatus(
+							prefectureId, "販売中");
+
+			// 販売中の商品がなくなった場合
+			if (activeProducts.isEmpty()) {
+
+				// 同じ都道府県の販売停止中の商品を取得
+				List<Product> oldProducts = productRepository
+						.findByPrefecture_PrefectureIdAndSalesStatus(
+								prefectureId, "販売停止");
+
+				// 対象商品より前に登録された商品のうち
+				// 最も新しい商品を取得して販売再開
+				oldProducts.stream()
+
+						// 対象商品より前の商品に限定
+						.filter(oldProduct -> oldProduct.getProductId() < productId)
+
+						// 最も新しい商品を取得
+						.max(Comparator.comparing(
+								Product::getProductId))
+
+						// 該当する商品が存在する場合
+						.ifPresent(oldProduct -> {
+
+							// 以前の商品を販売中に戻す
+							oldProduct.setSalesStatus("販売中");
+
+							// 販売状況を保存
+							productRepository.save(oldProduct);
+
+						});
+			}
+		}
+
+		// 更新対象の商品を返す
+		return updatedProduct;
 	}
 
 	// 商品の論理削除

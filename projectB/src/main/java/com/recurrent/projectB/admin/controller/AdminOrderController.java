@@ -21,75 +21,114 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class AdminOrderController {
 
-    private final AdminOrderService adminOrderService;
+	private final AdminOrderService adminOrderService;
 
-    /**
-     * 注文一覧画面を表示
-     */
-    @GetMapping
-    public String list(Model model) {
+	/**
+	 * 注文一覧画面を表示
+	 */
+	@GetMapping
+	public String list(Model model) {
 
-        // ログイン中の管理者名を取得
-        CurrentUser.get().ifPresent(user -> {
-            model.addAttribute("adminName", user.getDisplayName());
-        });
+		// ログイン中の管理者名を取得
+		CurrentUser.get().ifPresent(user -> {
+			model.addAttribute("adminName", user.getDisplayName());
+		});
 
-        // 注文一覧を取得
-        model.addAttribute(
-                "orders",
-                adminOrderService.getOrderList());
+		// 注文一覧を取得
+		model.addAttribute(
+				"orders",
+				adminOrderService.getOrderList());
 
-        // 注文一覧画面へ遷移
-        return "admin/order/list";
-    }
-    
-    /**
-     * 注文状況を変更
-     */
-    @PostMapping("/status")
-    public String updateStatus(
-            @RequestParam("orderId") Integer orderId,
-            @RequestParam("status") String status,
-            RedirectAttributes redirectAttributes) {
+		// 注文一覧画面へ遷移
+		return "admin/order/list";
+	}
 
-        boolean updated;
+	/**
+	 * 注文状況を変更
+	 */
+	@PostMapping("/status")
+	public String updateStatus(
+			@RequestParam("orderId") Integer orderId,
+			@RequestParam("status") String status,
+			RedirectAttributes redirectAttributes) {
 
-        switch (status) {
+		boolean updated;
 
-            // 発送準備中に変更
-            case "発送準備中":
-                updated = adminOrderService.prepareOrder(orderId);
-                break;
+		// 更新完了メッセージ
+		String successMessage;
 
-            // 発送済みに変更・投票券付与
-            case "発送済み":
-                updated = adminOrderService.shipOrder(orderId);
-                break;
+		try {
 
-            // 管理者によるキャンセル
-            case "キャンセル":
-                updated = adminOrderService.cancelOrderByAdmin(orderId);
-                break;
+			switch (status) {
 
-            default:
-                redirectAttributes.addFlashAttribute(
-                        "errorMessage",
-                        "不正な注文状況です。");
+				// 発送準備中に変更
+				case "発送準備中":
 
-                return "redirect:/admin/orders";
-        }
+					updated = adminOrderService.prepareOrder(orderId);
 
-        // 更新結果のメッセージ
-        if (updated) {
-            redirectAttributes.addFlashAttribute(
-                    "successMessage",
-                    "注文状況を変更しました。");
-        } else {
-            redirectAttributes.addFlashAttribute(
-                    "errorMessage",
-                    "注文状況を変更できませんでした。現在の注文状況を確認してください。");
-        }
+					successMessage = "注文" + orderId
+							+ "を「発送準備中」に更新";
 
-        return "redirect:/admin/orders";
-    }
+					break;
+
+				// 発送済みに変更・投票券付与
+				case "発送済み":
+
+					// 購入数量から投票券の枚数を取得
+					int ticketCount = adminOrderService.getVotingTicketCount(orderId);
+
+					// 発送処理
+					updated = adminOrderService.shipOrder(orderId);
+
+					successMessage = "注文" + orderId
+							+ "を「発送済み」に更新"
+							+ "（投票券" + ticketCount + "枚を付与）";
+
+					break;
+
+				// 管理者によるキャンセル
+				case "キャンセル":
+
+					updated = adminOrderService.cancelOrderByAdmin(orderId);
+
+					successMessage = "注文" + orderId
+							+ "を「キャンセル済み」に更新";
+
+					break;
+
+				default:
+
+					redirectAttributes.addFlashAttribute(
+							"errorMessage",
+							"不正な注文状況です。");
+
+					return "redirect:/admin/orders";
+			}
+
+			// 更新に成功した場合
+			if (updated) {
+
+				redirectAttributes.addFlashAttribute(
+						"successMessage",
+						successMessage);
+
+			} else {
+
+				// 更新に失敗した場合
+				redirectAttributes.addFlashAttribute(
+						"errorMessage",
+						"注文状況を変更できませんでした。現在の注文状況を確認してください。");
+			}
+
+		} catch (IllegalStateException e) {
+
+			// 投票券付与などの処理に失敗した場合
+			redirectAttributes.addFlashAttribute(
+					"errorMessage",
+					"注文状況の変更に失敗しました。");
+		}
+
+		return "redirect:/admin/orders";
+	}
+
 }
