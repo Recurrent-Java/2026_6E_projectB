@@ -1,6 +1,10 @@
 package com.recurrent.projectB.common.security;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.Collection;
+import java.util.HexFormat;
 import java.util.List;
 
 import org.springframework.security.core.CredentialsContainer;
@@ -21,6 +25,9 @@ public class LoginUserDetails implements UserDetails, CredentialsContainer {
     private String passwordHash;
     private final Role role;
 
+    // 管理者の認証情報変更検知用
+    private final String credentialFingerprint;
+
     public LoginUserDetails(Integer id, String displayName, String loginId,
                             String passwordHash, Role role) {
         this.id = id;
@@ -28,6 +35,12 @@ public class LoginUserDetails implements UserDetails, CredentialsContainer {
         this.loginId = loginId;
         this.passwordHash = passwordHash;
         this.role = role;
+
+        // 管理者の場合のみ変更検知用の識別値を生成
+        this.credentialFingerprint =
+                role == Role.ADMIN
+                    ? createCredentialFingerprint(passwordHash)
+                    : null;
     }
 
     @Override
@@ -49,5 +62,31 @@ public class LoginUserDetails implements UserDetails, CredentialsContainer {
     @Override
     public void eraseCredentials() {
         this.passwordHash = null;
+    }
+
+    /**
+     * 管理者の認証情報変更を検知するための識別値を生成
+     */
+    public static String createCredentialFingerprint(String passwordHash) {
+
+        if (passwordHash == null) {
+            return null;
+        }
+
+        try {
+
+            MessageDigest digest =
+                    MessageDigest.getInstance("SHA-256");
+
+            byte[] hash = digest.digest(
+                    passwordHash.getBytes(StandardCharsets.UTF_8));
+
+            return HexFormat.of().formatHex(hash);
+
+        } catch (NoSuchAlgorithmException e) {
+
+            throw new IllegalStateException(
+                    "認証情報の識別値を生成できませんでした。", e);
+        }
     }
 }

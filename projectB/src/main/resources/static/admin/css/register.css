@@ -1,0 +1,279 @@
+/* ========================================
+   管理者登録画面
+======================================== */
+
+/* 2カラムレイアウト */
+
+.admin-register-page .admin-register-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.admin-register-page .admin-list-section {
+    min-width: 0;
+}
+
+
+/* ========================================
+   管理者一覧テーブル
+======================================== */
+
+.admin-register-page .admin-register-table th,
+.admin-register-page .admin-register-table td {
+    padding: 14px 12px;
+    vertical-align: middle;
+}
+
+.admin-register-page .admin-register-table th:last-child,
+.admin-register-page .admin-register-table td:last-child {
+    text-align: center;
+}
+
+.admin-register-page .admin-username {
+    font-weight: 700;
+}
+
+.admin-register-page .admin-password-mask {
+    letter-spacing: 2px;
+}
+
+
+/* ログイン中バッジ */
+
+.admin-register-page .admin-login-badge {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 6px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #E5F3E8;
+    color: #28783D;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+
+/* ========================================
+   編集・削除ボタン
+======================================== */
+
+.admin-register-page .admin-row-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+}
+
+.admin-register-page .admin-row-actions .btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 56px;
+    padding: 6px 12px;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.admin-register-page .admin-delete-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid var(--ng);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ng);
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color .2s;
+}
+
+.admin-register-page .admin-delete-btn:hover:not(:disabled) {
+    background: #FFF0ED;
+}
+
+.admin-register-page .admin-delete-btn:disabled {
+    opacity: .35;
+    cursor: not-allowed;
+}
+
+
+/* ========================================
+   インライン編集
+======================================== */
+
+.admin-register-page .admin-edit[hidden],
+.admin-register-page .admin-view[hidden] {
+    display: none !important;
+}
+
+.admin-register-page .edit-username,
+.admin-register-page .edit-password {
+    width: 100%;
+    min-width: 0;
+    padding: 8px 10px;
+    font-size: 13px;
+}
+
+.admin-register-page .edit-username {
+    min-width: 90px;
+}
+
+.admin-register-page .edit-password {
+    min-width: 150px;
+}
+
+
+/* ========================================
+   新規管理者登録フォーム
+======================================== */
+
+.admin-register-page .admin-register-card {
+    padding: 24px;
+    border-radius: var(--r-lg);
+}
+
+.admin-register-page .admin-register-card h2 {
+    margin: 0 0 20px;
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--ink);
+}
+
+.admin-register-page .admin-register-card .field {
+    margin-bottom: 16px;
+}
+
+.admin-register-page .admin-confirm-section {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+}
+
+.admin-register-page .admin-help {
+    margin-top: 8px;
+    color: var(--ink-2);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.admin-register-page .admin-register-submit {
+    width: 100%;
+    min-height: 44px;
+    margin-top: 8px;
+    border-radius: 999px;
+}
+
+
+/* 注意事項 */
+
+.admin-register-page .admin-register-note {
+    margin-top: 20px;
+    color: var(--ink-2);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+
+/* ========================================
+   本人確認モーダル
+======================================== */
+
+.admin-register-page .admin-confirm-modal {
+    position: fixed;
+    inset: 0;
+    width: 440px;
+    max-width: calc(100% - 32px);
+    margin: auto;
+    padding: 28px 24px;
+    border: none;
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    color: var(--ink);
+    text-align: center;
+    box-shadow: 0 8px 32px rgba(63, 22, 3, .15);
+}
+
+.admin-register-page .admin-confirm-modal::backdrop {
+    background: rgba(30, 12, 2, .5);
+}
+
+.admin-register-page .admin-confirm-modal h2 {
+    margin: 0 0 16px;
+    font-size: 16px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.admin-register-page .admin-modal-help {
+    margin-bottom: 16px;
+    color: var(--ink-2);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.admin-register-page .admin-confirm-modal .field {
+    text-align: left;
+}
+
+.admin-register-page .admin-confirm-modal .input {
+    width: 100%;
+}
+
+.admin-register-page .admin-confirm-modal .input.is-error {
+    border-color: var(--main);
+}
+
+.admin-register-page .admin-confirm-modal .err {
+    margin-top: 6px;
+    color: var(--ng);
+    font-size: 12px;
+}
+
+
+/* モーダル内の操作ボタン */
+
+.admin-register-page .admin-modal-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.admin-register-page .admin-modal-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 124px;
+    height: 44px;
+    padding: 0;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    box-sizing: border-box;
+}
+
+
+/* ========================================
+   トースト通知
+======================================== */
+
+.admin-register-page .adm-toasts {
+    top: 24px;
+    bottom: auto;
+    left: 50%;
+    z-index: 100;
+}
+
+.admin-register-page .adm-toast {
+    transform: translateY(-16px);
+}
+
+.admin-register-page .adm-toast.show {
+    transform: translateY(0);
+}

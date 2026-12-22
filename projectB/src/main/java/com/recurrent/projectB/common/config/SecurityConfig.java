@@ -20,14 +20,17 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler;
 import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
 import org.springframework.web.servlet.FlashMap;
 import org.springframework.web.servlet.support.SessionFlashMapManager;
 
+import com.recurrent.projectB.common.security.AdminSessionFilter;
 import com.recurrent.projectB.common.security.AdminUserDetailsService;
 import com.recurrent.projectB.common.security.LoginUserDetails;
 import com.recurrent.projectB.common.security.MemberUserDetailsService;
+import com.recurrent.projectB.repository.AdminRepository;
 
 @Configuration
 @EnableWebSecurity
@@ -108,10 +111,15 @@ public class SecurityConfig {
     @Bean
     @Order(1)
     public SecurityFilterChain adminFilterChain(HttpSecurity http,
-            AdminUserDetailsService adminUds, PasswordEncoder encoder) throws Exception {
+            AdminUserDetailsService adminUds, PasswordEncoder encoder,
+            AdminRepository adminRepository) throws Exception {
         http
                 .securityMatcher("/admin/**")
                 .authenticationManager(authenticationManager(adminUds, encoder))
+                // 管理者のセッション有効性チェック
+                .addFilterBefore(
+                        new AdminSessionFilter(adminRepository),
+                        AuthorizationFilter.class)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/admin/login", "/admin/css/**").permitAll()
                         .anyRequest().hasRole("ADMIN"))

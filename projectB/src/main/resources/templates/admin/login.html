@@ -23,6 +23,8 @@
 
 			<p class="msg msg-ng" th:if="${param.error}">ユーザー名またはパスワードが違います</p>
 			<p class="msg msg-ok" th:if="${param.logout}">ログアウトしました</p>
+			<p class="msg msg-ok" th:if="${param.updated}">管理者情報を変更しました。再度ログインしてください。</p>
+			<p class="msg msg-ng" th:if="${param.sessionInvalid}">認証情報が変更されたか、アカウントが削除されました。再度ログインしてください。</p>
 
 			<form th:action="@{/admin/login}" method="post">
 				<div class="field">
