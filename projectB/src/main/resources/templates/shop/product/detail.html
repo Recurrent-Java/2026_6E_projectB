@@ -238,28 +238,17 @@
 			<!-- 商品詳細・関連商品 -->
 			<div class="product-bottom">
 
-				<!-- 詳細情報 -->
+				<!-- 詳細情報（原材料・アレルギーも同じ表にまとめる） -->
 				<div class="product-information">
 
-					<!-- 商品詳細・アレルギー情報のタブ -->
-					<div class="product-tabs" role="tablist" aria-label="商品情報">
+					<section class="detail-panel" id="product-detail" aria-labelledby="product-detail-title">
 
-						<button type="button" id="detail-tab" class="product-tab active" role="tab" aria-selected="true"
-							aria-controls="product-detail">
-							商品詳細
-						</button>
+						<h2 id="product-detail-title">商品詳細</h2>
 
-						<button type="button" id="allergy-tab" class="product-tab" role="tab" aria-selected="false"
-							aria-controls="allergy-detail" tabindex="-1">
-							原材料・アレルギー
-						</button>
-
-					</div>
-
-					<!-- 商品詳細 -->
-					<section class="detail-panel" id="product-detail">
-
-						<h2>商品詳細</h2>
+						<!-- アレルギーの注意書き -->
+						<p class="allergy-guide">
+							ご購入前に原材料とアレルギー情報を必ずご確認ください。
+						</p>
 
 						<table class="product-table">
 
@@ -302,70 +291,51 @@
 									</td>
 								</tr>
 
-							</tbody>
-
-						</table>
-
-					</section>
-
-					<!-- 原材料・アレルギー情報 -->
-					<section class="detail-panel" id="allergy-detail">
-
-						<h2>原材料・アレルギー</h2>
-
-						<p class="allergy-guide">
-
-							ご購入前に原材料とアレルギー情報を
-							必ずご確認ください。
-
-						</p>
-
-						<!-- アレルギー情報確認済みの場合 -->
-						<div th:if="${product.allergyStatus == '確認済み'}">
-
-							<h3>アレルギー情報</h3>
-
-							<!-- 含まれるアレルギー品目 -->
-							<div class="allergen-list">
-
-								<span class="allergen-item" th:each="pa : ${productAllergens}"
-									th:text="${pa.allergen.name}">
-									小麦
-								</span>
-
-							</div>
-
-							<!-- 登録されている品目がない場合 -->
-							<p th:if="${#lists.isEmpty(productAllergens)}">
-								登録されているアレルギー品目はありません。
-							</p>
-
-						</div>
-
-						<!-- アレルギー情報未確認の場合 -->
-						<div class="allergy-unknown-box" th:if="${product.allergyStatus != '確認済み'}">
-
-							<h3>
-								この商品のアレルギー情報は未確認です
-							</h3>
-
-							<p>
-								アレルギー品目を含むかどうか
-								確認できていません。
-								含まないという意味ではありません。
-								ご購入前に製造者へご確認ください。
-							</p>
-
-						</div>
-
-						<!-- 原材料・製造設備 -->
-						<table class="product-table">
-
-							<tbody>
-
 								<tr>
 									<th>原材料</th>
 									<td th:text="${product.ingredients}"></td>
+								</tr>
+
+								<!-- 商品ページ上部の「原材料・アレルギー情報をご確認ください。」のリンク先 -->
+								<tr id="allergy-detail">
+									<th>アレルギー</th>
+									<td>
+
+										<!-- アレルギー情報確認済みの場合 -->
+										<th:block th:if="${product.allergyStatus == '確認済み'}">
+
+											<!-- 含まれるアレルギー品目 -->
+											<div class="allergen-list" th:unless="${#lists.isEmpty(productAllergens)}">
+												<span class="allergen-item" th:each="pa : ${productAllergens}"
+													th:text="${pa.allergen.name}">
+													小麦
+												</span>
+											</div>
+
+											<!-- 登録されている品目がない場合 -->
+											<p class="allergen-none" th:if="${#lists.isEmpty(productAllergens)}">
+												登録されているアレルギー品目はありません。
+											</p>
+
+										</th:block>
+
+										<!-- アレルギー情報未確認の場合 -->
+										<div class="allergy-unknown-box" th:if="${product.allergyStatus != '確認済み'}">
+
+											<h3>
+												この商品のアレルギー情報は未確認です
+											</h3>
+
+											<p>
+												アレルギー品目を含むかどうか
+												確認できていません。
+												含まないという意味ではありません。
+												ご購入前に製造者へご確認ください。
+											</p>
+
+										</div>
+
+									</td>
 								</tr>
 
 								<tr>
@@ -393,7 +363,7 @@
 
 				</div>
 
-				<!-- 関連商品 -->
+				<!-- 関連商品（横に3つ並べる） -->
 				<aside class="related-products" th:if="${!#lists.isEmpty(relatedProducts)}">
 
 					<h2>この商品を見た人はこちらもチェック</h2>
