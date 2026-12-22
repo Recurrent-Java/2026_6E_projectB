@@ -161,17 +161,19 @@
 
 /* ---------- 共通トーストの表示位置調整 ---------- */
 
-/* 会員一覧画面のみ上部中央に表示 */
+/* 会員一覧画面のみ下部中央に表示 */
+
 .admin-user-page .adm-toasts {
-    top: 24px;
-    bottom: auto;
+    top: auto;
+    bottom: 32px;
     left: 50%;
     z-index: 100;
 }
 
-/* 上から現れるアニメーション */
+/* 下から現れるアニメーション */
+
 .admin-user-page .adm-toast {
-    transform: translateY(-16px);
+    transform: translateY(16px);
 }
 
 .admin-user-page .adm-toast.show {
