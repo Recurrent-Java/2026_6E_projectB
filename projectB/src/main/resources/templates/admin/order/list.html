@@ -16,7 +16,7 @@
 	<link rel="stylesheet" th:href="@{/admin/css/order.css}" href="../../../static/admin/css/order.css">
 </head>
 
-<body>
+<body class="order-management-page">
 
 	<div class="adm">
 
@@ -52,10 +52,13 @@
 				<b class="adm-ttl">注文管理</b>
 
 				<div class="adm-who">
+
 					<span>ログイン中：<b>admin</b></span>
+
 					<button type="button" class="btn btn-line btn-sm">
 						ログアウト
 					</button>
+
 				</div>
 
 			</div>
@@ -65,12 +68,16 @@
 
 				<h1>注文管理</h1>
 
-				<!-- 注文状況の更新結果 -->
+
+				<!-- 更新完了通知：画面上部に表示 -->
 				<p th:if="${successMessage}" th:text="${successMessage}" class="order-success" role="status">
 				</p>
 
+
+				<!-- エラーメッセージ -->
 				<p th:if="${errorMessage}" th:text="${errorMessage}" class="order-error" role="alert">
 				</p>
+
 
 				<!-- 注文状況別の絞り込み -->
 				<div class="order-filter">
@@ -78,30 +85,45 @@
 					<div class="order-tabs" role="group" aria-label="注文状況">
 
 						<button type="button" class="active" data-status="">
+
 							すべて
+
 						</button>
 
 						<button type="button" data-status="注文受付">
+
 							注文受付（<span>0</span>）
+
 						</button>
 
 						<button type="button" data-status="発送準備中">
+
 							発送準備中（<span>0</span>）
+
 						</button>
 
 						<button type="button" data-status="発送済み">
+
 							発送済み（<span>0</span>）
+
 						</button>
 
 						<button type="button" data-status="キャンセル">
+
 							キャンセル済み（<span>0</span>）
+
 						</button>
 
 					</div>
 
-					<span class="order-limit">最新100件を表示</span>
+					<span class="order-limit">
+
+						最新100件を表示
+
+					</span>
 
 				</div>
+
 
 				<!-- 注文一覧 -->
 				<div class="order-table-wrap">
@@ -109,6 +131,7 @@
 					<table class="order-table">
 
 						<thead>
+
 							<tr>
 								<th>注文番号</th>
 								<th>注文日時</th>
@@ -118,6 +141,7 @@
 								<th>お届け先</th>
 								<th>状況</th>
 							</tr>
+
 						</thead>
 
 						<tbody id="orderList">
@@ -126,65 +150,86 @@
 							<tr th:each="order : ${orders}">
 
 								<!-- 注文番号 -->
-								<td th:text="${order.orderId}"></td>
+								<td th:text="${order.orderId}">
+								</td>
 
 								<!-- 注文日時 -->
 								<td th:text="${#temporals.format(
-						        order.orderedAt, 'yyyy/MM/dd HH:mm')}"></td>
+									order.orderedAt, 'yyyy/MM/dd HH:mm')}">
+								</td>
 
 								<!-- 会員名 -->
-								<td th:text="${order.memberName}"></td>
+								<td th:text="${order.memberName}">
+								</td>
 
 								<!-- 商品名・数量 -->
 								<td class="order-products">
+
 									<div th:each="product : ${order.products}" th:text="${product}">
 									</div>
+
 								</td>
 
 								<!-- 合計金額 -->
 								<td class="order-price" th:text="${'¥' + #numbers.formatInteger(
-						        order.totalAmount, 1, 'COMMA')}">
+										order.totalAmount, 1, 'COMMA')}">
 								</td>
 
 								<!-- お届け先 -->
 								<td th:text="${'〒' + order.shippingPostalCode
-						        + ' ' + order.shippingAddress}">
+									+ ' ' + order.shippingAddress}">
 								</td>
 
 								<!-- 注文状況 -->
 								<td>
+
 									<form th:action="@{/admin/orders/status}" method="post">
 
 										<!-- 注文番号 -->
 										<input type="hidden" name="orderId" th:value="${order.orderId}">
 
 										<!-- 注文状況の変更 -->
-										<select class="order-status" name="status" th:aria-label="${'注文' + order.orderId + 'の状況'}"
+										<select class="order-status" name="status"
+											th:aria-label="${'注文' + order.orderId + 'の状況'}"
 											th:data-current="${order.shippingStatus}" th:disabled="${order.shippingStatus == '発送済み'
-								                    or order.shippingStatus == 'キャンセル'}">
+												or order.shippingStatus == 'キャンセル'}">
 
+											<!-- 注文受付 -->
 											<option value="注文受付" th:if="${order.shippingStatus == '注文受付'}"
 												th:selected="${order.shippingStatus == '注文受付'}">
+
 												注文受付
+
 											</option>
 
+											<!-- 発送準備中 -->
 											<option value="発送準備中" th:if="${order.shippingStatus == '注文受付'
-								                        or order.shippingStatus == '発送準備中'}" th:selected="${order.shippingStatus == '発送準備中'}">
+													or order.shippingStatus == '発送準備中'}" th:selected="${order.shippingStatus == '発送準備中'}">
+
 												発送準備中
+
 											</option>
 
+											<!-- 発送済み -->
 											<option value="発送済み" th:if="${order.shippingStatus == '発送準備中'
-								                        or order.shippingStatus == '発送済み'}" th:selected="${order.shippingStatus == '発送済み'}">
+													or order.shippingStatus == '発送済み'}" th:selected="${order.shippingStatus == '発送済み'}">
+
 												発送済み
+
 											</option>
 
+											<!-- キャンセル済み -->
 											<option value="キャンセル" th:if="${order.shippingStatus != '発送済み'}"
 												th:selected="${order.shippingStatus == 'キャンセル'}">
+
 												キャンセル済み
+
 											</option>
 
 										</select>
+
 									</form>
+
 								</td>
 
 							</tr>
@@ -193,8 +238,11 @@
 
 					</table>
 
+					<!-- 該当する注文がない場合 -->
 					<p id="orderEmpty" class="order-empty" hidden>
+
 						該当する注文はありません。
+
 					</p>
 
 				</div>
@@ -205,13 +253,22 @@
 
 	</div>
 
-	<!-- 表示確認用：注文状況の絞り込み -->
-	<script>
-		const tabs = document.querySelectorAll('.order-tabs button');
-		const rows = document.querySelectorAll('#orderList tr');
 
+	<script>
+
+		// 注文状況別の絞り込みタブ
+		const tabs =
+			document.querySelectorAll('.order-tabs button');
+
+		// 注文一覧
+		const rows =
+			document.querySelectorAll('#orderList tr');
+
+		// 選択中の注文状況
 		let currentStatus = '';
 
+
+		// 注文一覧の絞り込み
 		function updateOrders() {
 
 			let displayCount = 0;
@@ -220,74 +277,125 @@
 			tabs.forEach(tab => {
 
 				const status = tab.dataset.status;
+
 				const count = tab.querySelector('span');
 
-				tab.classList.toggle('active', status === currentStatus);
-				tab.setAttribute('aria-pressed', status === currentStatus);
+				// 選択中のタブを切り替える
+				tab.classList.toggle(
+					'active',
+					status === currentStatus
+				);
 
+				tab.setAttribute(
+					'aria-pressed',
+					status === currentStatus
+				);
+
+				// 注文状況別の件数を取得
 				if (count) {
-					count.textContent = Array.from(rows).filter(row =>
-						row.querySelector('.order-status').value === status
-					).length;
+
+					count.textContent = Array.from(rows)
+						.filter(row =>
+							row.querySelector('.order-status').value
+							=== status
+						).length;
+
 				}
+
 			});
+
 
 			// 選択したステータスの注文を表示
 			rows.forEach(row => {
 
-				const status = row.querySelector('.order-status').value;
-				const match = currentStatus === '' || currentStatus === status;
+				const status =
+					row.querySelector('.order-status').value;
 
-				row.hidden = !match || displayCount >= 100;
+				const match =
+					currentStatus === ''
+					|| currentStatus === status;
 
-				if (!row.hidden) displayCount++;
+				// 最新100件まで表示
+				row.hidden =
+					!match || displayCount >= 100;
+
+				if (!row.hidden) {
+
+					displayCount++;
+
+				}
+
 			});
 
-			document.getElementById('orderEmpty').hidden = displayCount > 0;
+
+			// 該当する注文がない場合
+			document.getElementById('orderEmpty').hidden =
+				displayCount > 0;
+
 		}
+
 
 		// 絞り込みタブのクリック
 		tabs.forEach(tab => {
+
 			tab.addEventListener('click', () => {
+
 				currentStatus = tab.dataset.status;
+
 				updateOrders();
+
 			});
+
 		});
+
 
 		// 注文状況の変更
-		document.querySelectorAll('.order-status').forEach(select => {
+		document.querySelectorAll('.order-status')
+			.forEach(select => {
 
-			select.addEventListener('change', () => {
+				select.addEventListener('change', () => {
 
-				const current = select.dataset.current;
-				const next = select.value;
+					// 注文状況が変更された場合のみ送信
+					if (select.value !== select.dataset.current) {
 
-				let message = '注文状況を「' + next + '」に変更しますか？';
+						// 確認ダイアログを表示せず更新
+						select.form.requestSubmit();
 
-				// 発送時の確認
-				if (next === '発送済み') {
-					message = '発送済みに変更しますか？\n'
-						+ '購入数量分の投票券が付与されます。\n'
-						+ '変更後は元に戻せません。';
-				}
+					}
 
-				// キャンセル時の確認
-				if (next === 'キャンセル') {
-					message = 'この注文をキャンセルしますか？\n'
-						+ '変更後は元に戻せません。';
-				}
+				});
 
-				// 確認後に送信
-				if (confirm(message)) {
-					select.form.requestSubmit();
-				} else {
-					select.value = current;
-				}
 			});
-		});
+
 
 		// 初期表示
 		updateOrders();
+
+
+		// 更新完了通知を取得
+		const orderToast =
+			document.querySelector('.order-success');
+
+
+		// 更新完了通知がある場合
+		if (orderToast) {
+
+			// 3秒後に通知を非表示にする
+			setTimeout(() => {
+
+				orderToast.classList.add('is-hiding');
+
+				// フェードアウト完了後に非表示
+				setTimeout(() => {
+
+					orderToast.hidden = true;
+
+				}, 200);
+
+			}, 3000);
+
+		}
+
 	</script>
 
 </body>

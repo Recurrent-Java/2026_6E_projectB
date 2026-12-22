@@ -4,146 +4,280 @@
 
 /* ---------- 注文状況の絞り込み ---------- */
 .order-filter {
-  display: flex; align-items: center; gap: 12px;
-  margin-bottom: 16px;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 16px;
 }
 
 .order-tabs {
-  display: inline-flex; align-items: stretch;
-  border: 2px solid #FF6500; border-radius: 30px;
-  background: var(--surface); overflow: hidden;
+	display: inline-flex;
+	align-items: stretch;
+	border: 2px solid #FF6500;
+	border-radius: 30px;
+	background: var(--surface);
+	overflow: hidden;
 }
 
 .order-tabs button {
-  padding: 10px 18px;
-  background: transparent; color: var(--ink);
-  border: none; border-radius: 24px;
-  font-family: inherit; font-size: 14px; font-weight: 700;
-  white-space: nowrap; cursor: pointer;
-  transition: background-color 0.2s;
+	padding: 10px 18px;
+	background: transparent;
+	color: var(--ink);
+	border: none;
+	border-radius: 24px;
+	font-family: inherit;
+	font-size: 14px;
+	font-weight: 700;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: background-color 0.2s;
 }
 
-.order-tabs button:hover { background: #FFF0E5; }
+.order-tabs button:hover {
+	background: #FFF0E5;
+}
 
 .order-tabs button.active {
-  background: #FF6500; color: #FFFFFF;
+	background: #FF6500;
+	color: #FFFFFF;
 }
 
 .order-tabs button:focus-visible {
-  outline: 2px solid var(--ink); outline-offset: -3px;
+	outline: 2px solid var(--ink);
+	outline-offset: -3px;
 }
 
 .order-limit {
-  font-size: 12px; color: #806B5C;
+	font-size: 12px;
+	color: #806B5C;
 }
 
 
 /* ---------- 注文一覧テーブル ---------- */
 .order-table-wrap {
-  background: var(--surface);
-  border: 1px solid var(--line); border-radius: 12px;
-  overflow-x: auto;
+	background: var(--surface);
+	border: 1px solid var(--line);
+	border-radius: 12px;
+	overflow-x: auto;
 }
 
 .order-table {
-  width: 100%; border-collapse: collapse;
-  font-size: 13px; color: var(--ink);
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 13px;
+	color: var(--ink);
 }
 
 .order-table th,
 .order-table td {
-  padding: 12px; text-align: left;
-  vertical-align: middle;
-  border-bottom: 1px solid var(--line);
+	padding: 12px;
+	text-align: left;
+	vertical-align: middle;
+	border-bottom: 1px solid var(--line);
 }
 
 .order-table th {
-  background: #FAF1E3;
-  font-size: 13px; font-weight: 700;
-  white-space: nowrap;
+	background: #FAF1E3;
+	font-size: 13px;
+	font-weight: 700;
+	white-space: nowrap;
 }
 
-.order-table tbody tr:last-child td { border-bottom: none; }
-.order-table tbody tr:hover { background: #FFF8F0; }
+.order-table tbody tr:last-child td {
+	border-bottom: none;
+}
+
+.order-table tbody tr:hover {
+	background: #FFF8F0;
+}
 
 
 /* ---------- 各列の横幅 ---------- */
-.order-table th:nth-child(1) { width: 8%; }
-.order-table th:nth-child(2) { width: 13%; }
-.order-table th:nth-child(3) { width: 9%; }
-.order-table th:nth-child(4) { width: 26%; }
-.order-table th:nth-child(5) { width: 8%; }
-.order-table th:nth-child(6) { width: 22%; }
-.order-table th:nth-child(7) { width: 14%; }
+.order-table th:nth-child(1) {
+	width: 8%;
+}
+
+.order-table th:nth-child(2) {
+	width: 13%;
+}
+
+.order-table th:nth-child(3) {
+	width: 9%;
+}
+
+.order-table th:nth-child(4) {
+	width: 26%;
+}
+
+.order-table th:nth-child(5) {
+	width: 8%;
+}
+
+.order-table th:nth-child(6) {
+	width: 22%;
+}
+
+.order-table th:nth-child(7) {
+	width: 14%;
+}
 
 .order-table td:nth-child(1),
 .order-table td:nth-child(2),
-.order-table td:nth-child(3) { white-space: nowrap; }
+.order-table td:nth-child(3) {
+	white-space: nowrap;
+}
 
 
 /* ---------- 商品・合計金額 ---------- */
-.order-products { line-height: 1.6; }
+.order-products {
+	line-height: 1.6;
+}
 
 .order-table .order-price {
-  text-align: right; white-space: nowrap;
+	text-align: right;
+	white-space: nowrap;
 }
 
 
 /* ---------- 注文状況プルダウン ---------- */
 .order-status {
-  width: 100%; min-width: 120px;
-  padding: 8px 10px;
-  background: var(--surface); color: var(--ink);
-  border: 1px solid var(--line); border-radius: 8px;
-  font-family: inherit; font-size: 13px;
-  cursor: pointer;
+	width: 100%;
+	min-width: 120px;
+	padding: 8px 10px;
+	background: var(--surface);
+	color: var(--ink);
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	font-family: inherit;
+	font-size: 13px;
+	cursor: pointer;
 }
 
 .order-status:focus {
-  outline: 2px solid #FF6500; outline-offset: 1px;
+	outline: 2px solid #FF6500;
+	outline-offset: 1px;
 }
 
 
 /* ---------- 注文が0件の場合 ---------- */
 .order-empty {
-  padding: 40px 24px; text-align: center;
-  font-size: 14px; color: #806B5C;
+	padding: 40px 24px;
+	text-align: center;
+	font-size: 14px;
+	color: #806B5C;
 }
 
 /* ===== 注文状況の更新結果 ===== */
 
 .order-success,
 .order-error {
-    margin-bottom: 16px;
-    padding: 12px 16px;
-    border-radius: 10px;
-    font-size: 14px;
-    font-weight: 600;
+	margin-bottom: 16px;
+	padding: 12px 16px;
+	border-radius: 10px;
+	font-size: 14px;
+	font-weight: 600;
 }
 
 /* 更新成功 */
 .order-success {
-    background-color: #edf7ed;
-    border: 1px solid #a5d6a7;
-    color: #256029;
+	background-color: #edf7ed;
+	border: 1px solid #a5d6a7;
+	color: #256029;
 }
 
 /* 更新失敗 */
 .order-error {
-    background-color: #fff0ed;
-    border: 1px solid #ffb4a8;
-    color: #b42318;
+	background-color: #fff0ed;
+	border: 1px solid #ffb4a8;
+	color: #b42318;
 }
 
 /* 注文状況の変更フォーム */
 .order-table form {
-    margin: 0;
+	margin: 0;
 }
 
 /* 変更できない注文状況 */
 .order-status:disabled {
-    background-color: #f5f5f5;
-    color: #777;
-    cursor: not-allowed;
-    opacity: 1;
+	background-color: #f5f5f5;
+	color: #777;
+	cursor: not-allowed;
+	opacity: 1;
+}
+
+/* ========================================
+   注文状況の更新完了通知
+======================================== */
+
+.adm-main .order-success {
+	position: fixed;
+	top: 42px;
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 1000;
+
+	box-sizing: border-box;
+	width: max-content;
+	min-width: min(360px, calc(100vw - 32px));
+	max-width: calc(100vw - 32px);
+
+	margin: 0;
+	padding: 12px 24px;
+
+	border: none;
+	border-radius: 999px;
+	background: #401902;
+	color: #ffffff;
+
+	font-size: 16px;
+	font-weight: 700;
+	line-height: 1.7;
+	text-align: center;
+	overflow-wrap: anywhere;
+
+	opacity: 1;
+	animation: order-toast-in 0.2s ease;
+	transition: opacity 0.2s, transform 0.2s;
+}
+
+/* 通知が表示されるとき */
+@keyframes order-toast-in {
+
+	from {
+		opacity: 0;
+		transform: translate(-50%, -8px);
+	}
+
+	to {
+		opacity: 1;
+		transform: translate(-50%, 0);
+	}
+}
+
+/* 通知が消えるとき */
+.adm-main .order-success.is-hiding {
+	opacity: 0;
+	transform: translate(-50%, -8px);
+}
+
+/* 通知の非表示 */
+.adm-main .order-success[hidden] {
+	display: none;
+}
+
+/* アニメーションを減らす設定への対応 */
+@media (prefers-reduced-motion: reduce) {
+
+	.adm-main .order-success {
+		animation: none;
+		transition: none;
+	}
+}
+
+/* ========================================
+   注文管理画面のみ共通の成功通知を非表示
+======================================== */
+
+.order-management-page .adm-toasts .adm-toast:not(.adm-toast--ng) {
+	display: none;
 }

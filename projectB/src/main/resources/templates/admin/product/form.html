@@ -134,7 +134,7 @@
 
 							<small class="product-form-help">
 								送料を含めた価格を入力してください。
-								常温便の商品は送料800円、
+								常温便の商品は送料800円、<br>
 								クール便（冷蔵・冷凍）の商品は送料1,100円です。
 							</small>
 
@@ -155,9 +155,9 @@
 							<select th:field="*{shippingMethod}" required>
 
 								<option value="">選択してください</option>
-								<option value="常温">常温</option>
-								<option value="冷蔵">冷蔵</option>
-								<option value="冷凍">冷凍</option>
+								<option value="常温便">常温</option>
+								<option value="冷蔵便">冷蔵</option>
+								<option value="冷凍便">冷凍</option>
 
 							</select>
 
@@ -219,9 +219,8 @@
 							<textarea th:field="*{ingredients}" rows="3" required></textarea>
 
 							<small class="product-form-help">
-								原材料の文字だけでアレルギー品目を判断せず、
-								製造元の資料などで確認してから、
-								下の「アレルギー情報」を「確認済み」にしてください。
+								原材料の文字からアレルギー品目を判定するのは目安です。<br>
+								製造元の資料などで確認してから、下の「アレルギー情報」を「確認済み」にしてください。				
 							</small>
 
 							<p class="field-error" th:errors="*{ingredients}">
