@@ -1,8 +1,18 @@
 /* =====================================================================
    ショップ共通レイアウト（ヘッダー・グローバルナビ・フッター・パンくず・エラー画面）
    ===================================================================== */
+/* 文字はすべて Noto Sans JP（ロゴ・トップ画像の1文を除く）。太さで強弱をつける */
 body {
-	font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", system-ui, sans-serif;
+	font-family: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+	line-height: 1.8;
+}
+
+/* 見出しは字間を少し広げて、詰まって見えないようにする */
+h1,
+h2,
+h3,
+h4 {
+	letter-spacing: .08em;
 }
 
 main {
@@ -26,10 +36,12 @@ header.site {
 	border-bottom: 1px solid var(--line);
 }
 
+/* ロゴを中央、会員メニューを右に置く（左の列は空けておく） */
 .hd {
-	display: flex;
+	display: grid;
+	grid-template-columns: 1fr auto 1fr;
 	align-items: center;
-	gap: 24px;
+	gap: 16px;
 	max-width: 1180px;
 	margin: 0 auto;
 	padding: 14px 16px;
@@ -42,29 +54,46 @@ header.site {
 	flex-shrink: 0;
 }
 
-.logo b {
-	display: block;
-	font-size: clamp(24px, 2.6vw, 34px);
-	font-weight: 900;
-	line-height: 1.15;
-	letter-spacing: .03em;
+.hd .logo {
+	grid-column: 2;
+	justify-self: center;
+	font-size: clamp(30px, 3.2vw, 42px);
 }
 
-.logo small {
-	display: block;
-	margin-top: 4px;
+/* ロゴ「47 Sweets」 */
+.brand {
+	display: inline-flex;
+	align-items: baseline;
+	gap: .12em;
+	line-height: 1;
+	white-space: nowrap;
+}
+
+/* 「47」：ロゴらしい筆記体で少し大きく */
+.brand-47 {
 	color: var(--main-deep);
-	font-size: clamp(11px, 1.05vw, 14px);
-	font-weight: 700;
-	letter-spacing: .3em;
+	font-family: "Great Vibes", "Cormorant Garamond", cursive;
+	font-size: 1.55em;
+	font-weight: 400;
+	letter-spacing: -.02em;
+}
+
+/* 「Sweets」：筆記っぽい細めの斜体 */
+.brand-name {
+	color: var(--ink);
+	font-family: "Cormorant Garamond", "Times New Roman", serif;
+	font-style: italic;
+	font-weight: 500;
+	letter-spacing: .02em;
 }
 
 /* 会員メニュー */
 .hd-actions {
+	grid-column: 3;
+	justify-self: end;
 	display: flex;
 	align-items: center;
 	gap: 2px;
-	margin-left: auto;
 }
 
 .ic-btn {
@@ -451,14 +480,16 @@ footer.site::before {
 	text-align: center;
 }
 
-.ft .logo b {
-	color: #fff;
-	font-size: 22px;
+.ft .logo {
+	font-size: 30px;
 }
 
-.ft .logo small {
+.ft .brand-47 {
 	color: var(--accent);
-	font-size: 12px;
+}
+
+.ft .brand-name {
+	color: #fff;
 }
 
 .ft-desc {
@@ -564,14 +595,6 @@ footer.site::before {
 }
 
 @media (max-width: 960px) {
-	.hd {
-		flex-wrap: wrap;
-	}
-
-	.logo b {
-		font-size: clamp(22px, 3.6vw, 30px);
-	}
-
 	.lb-pc {
 		display: none;
 	}
@@ -608,29 +631,15 @@ footer.site::before {
 		padding: 10px 14px;
 	}
 
-	.logo b {
-		font-size: 22px;
-	}
-
-	.logo small {
-		margin-top: 2px;
-		font-size: 11px;
-		letter-spacing: .24em;
+	.hd .logo {
+		font-size: 28px;
 	}
 
 	.ic-btn {
 		min-width: 0;
 	}
 
-	/* 未ログイン：ロゴとボタンを1行に並べる */
-	.hd:not(.hd--member) {
-		flex-wrap: nowrap;
-	}
-
-	.hd:not(.hd--member) .logo b {
-		font-size: 17px;
-	}
-
+	/* 未ログイン：ロゴ（中央）とボタン（右）を1行に並べる */
 	.hd:not(.hd--member) .hd-actions .ic-btn {
 		padding: 6px;
 	}
@@ -644,9 +653,18 @@ footer.site::before {
 		height: 22px;
 	}
 
+	/* ログイン中：1行目にロゴ（中央）、2行目に会員メニュー */
+	.hd--member {
+		grid-template-columns: 1fr;
+	}
+
+	.hd--member .logo {
+		grid-column: 1;
+	}
+
 	.hd--member .hd-actions {
-		width: 100%;
-		margin-left: 0;
+		grid-column: 1;
+		justify-self: stretch;
 		justify-content: flex-end;
 	}
 
@@ -706,12 +724,8 @@ footer.site::before {
 }
 
 @media (max-width: 380px) {
-	.logo b {
-		font-size: 19px;
-	}
-
-	.hd:not(.hd--member) .logo b {
-		font-size: 16px;
+	.hd .logo {
+		font-size: 24px;
 	}
 
 	.hd--member .hd-user {

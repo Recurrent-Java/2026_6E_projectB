@@ -6,7 +6,7 @@
   使い方（各画面のHTML）
     <head>
       <th:block th:replace="~{fragments/shop :: head}"></th:block>
-      <title>商品一覧｜47 SWEETS MARKET</title>
+      <title>商品一覧｜47 Sweets</title>
       <link rel="stylesheet" th:href="@{/shop/css/product.css}">   ← 画面ごとのCSS（必要な人だけ）
       ※ common.css・layout.css・parts.css（見出し・商品カード・バッジなど）は head で読み込み済み
     </head>
@@ -45,8 +45,13 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<!-- フォントの使い分け
+	       本文・見出し・ボタン・価格・英字の小見出し … Noto Sans JP（太さで使い分け：本文400／ボタン500／見出し・価格700）
+	       ロゴ「47 Sweets」 … Great Vibes（47）＋ Cormorant Garamond 斜体（Sweets）
+	       トップ画像の1文 … Klee One
+	     Noto Sans JP は太さ400・500・700だけ読み込む（CSSで900を指定している所も700で表示され、太くなりすぎない） -->
 	<link rel="stylesheet"
-		href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+		href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Great+Vibes&family=Klee+One:wght@400;600&family=Noto+Sans+JP:wght@400;500;700&display=swap">
 	<link rel="stylesheet" th:href="@{/common/css/common.css}" href="../../static/common/css/common.css">
 	<link rel="stylesheet" th:href="@{/shop/css/layout.css}" href="../../static/shop/css/layout.css">
 	<link rel="stylesheet" th:href="@{/shop/css/parts.css}" href="../../static/shop/css/parts.css">
@@ -58,8 +63,8 @@
 
 	<header class="site">
 		<div class="hd" th:classappend="${loginName != null} ? 'hd--member'">
-			<a class="logo" th:href="@{/}" href="#" aria-label="ふぉーてぃーせぶん♡すい〜つ トップへ">
-				<span><b>ふぉーてぃーせぶん♡すい〜つ</b><small>47 SWEETS MARKET</small></span>
+			<a class="logo" th:href="@{/}" href="#" aria-label="47 Sweets トップへ">
+				<span class="brand"><span class="brand-47">47</span><span class="brand-name">Sweets</span></span>
 			</a>
 
 			<div class="hd-actions">
@@ -214,8 +219,8 @@
 <!-- ===== フッター ===== -->
 <footer th:fragment="footer" class="site">
 	<div class="ft">
-		<a class="logo" th:href="@{/}" href="#" aria-label="ふぉーてぃーせぶん♡すい〜つ トップへ">
-			<span><b>ふぉーてぃーせぶん♡すい〜つ</b><small>47 SWEETS MARKET</small></span>
+		<a class="logo" th:href="@{/}" href="#" aria-label="47 Sweets トップへ">
+			<span class="brand"><span class="brand-47">47</span><span class="brand-name">Sweets</span></span>
 		</a>
 		<p class="ft-desc">全国47都道府県のご当地スイーツを、地域や種類から探してご自宅に取り寄せられる通販サイト。</p>
 	</div>
@@ -226,7 +231,7 @@
 		<a th:href="@{/privacy}" href="#">プライバシーポリシー</a>
 		<a th:href="@{/law}" href="#">特定商取引法に基づく表記</a>
 	</nav>
-	<div class="copy">© 2026 47 SWEETS MARKET</div>
+	<div class="copy">© 2026 47 Sweets</div>
 
 	<!-- 通知（トースト）：Controller で redirectAttributes.addFlashAttribute("toast", "メッセージ") を入れると、移動先の画面の下に約2.6秒表示（shop/js/header.js） -->
 	<div class="toast" th:if="${toast != null}" th:text="${toast}" role="status" aria-live="polite">カートに追加しました（1点）</div>

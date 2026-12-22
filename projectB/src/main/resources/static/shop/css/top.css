@@ -52,11 +52,13 @@ main {
 	transform: translate(-50%, -50%);
 	color: #3F1603;
 	text-align: center;
-	font-size: clamp(26px, 3.4vw, 48px);
-	font-weight: 900;
-	line-height: 1.5;
-	letter-spacing: .1em;
-	text-shadow: 0 0 14px rgba(255, 252, 247, .95), 0 0 30px rgba(255, 252, 247, .8);
+	/* 万年筆で書いたような細い書体（Klee One：fragments/shop.html の head で読み込み） */
+	font-family: "Klee One", "Zen Maru Gothic", serif;
+	font-size: clamp(24px, 2.9vw, 40px);
+	font-weight: 400;
+	line-height: 1.7;
+	letter-spacing: .16em;
+	text-shadow: 0 0 12px rgba(255, 252, 247, .95), 0 0 26px rgba(255, 252, 247, .75);
 	transition: opacity .6s ease;
 }
 
@@ -473,8 +475,8 @@ main {
 	}
 
 	.hero-caption {
-		font-size: 20px;
-		letter-spacing: .06em;
+		font-size: 19px;
+		letter-spacing: .1em;
 	}
 
 	.top-main {
