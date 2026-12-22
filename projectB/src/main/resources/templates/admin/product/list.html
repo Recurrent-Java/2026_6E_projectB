@@ -48,6 +48,17 @@
 						0件
 					</span>
 
+					<!-- 削除済み商品の表示切り替え -->
+					<label class="deleted-toggle" id="deletedToggle">
+
+						<input type="checkbox" id="showDeleted">
+
+						削除済みも表示
+						（<span id="deletedCount">0</span>件）
+
+					</label>
+
+					<!-- 商品追加ボタン -->
 					<a th:href="@{/admin/products/new}" class="btn btn-main btn-sm">
 						＋ 商品を追加
 					</a>
@@ -78,8 +89,10 @@
 						<tbody id="productList">
 
 							<!-- 商品を繰り返し表示 -->
-							<tr th:each="product : ${products}" class="product-row"
-								th:attr="data-search=|${product.name} ${product.prefecture.name} ${product.category.name}|">
+							<tr th:each="product : ${products}" class="product-row" th:classappend="${product.salesStatus == '削除済み'
+                                    ? 'deleted-row' : ''}" th:attr="data-search=|${product.name} ${product.prefecture.name} ${product.category.name}|,
+                                         data-status=${product.salesStatus}"
+								th:hidden="${product.salesStatus == '削除済み'}">
 
 								<!-- 商品ID -->
 								<td th:text="${product.productId}">
@@ -101,10 +114,8 @@
 
 								<!-- 商品名 -->
 								<td>
-
 									<b th:text="${product.name}">
 									</b>
-
 								</td>
 
 								<!-- 都道府県 -->
@@ -129,7 +140,8 @@
 								<!-- 販売状況 -->
 								<td>
 
-									<form class="sales-form"
+									<!-- 削除済み以外の商品 -->
+									<form class="sales-form" th:if="${product.salesStatus != '削除済み'}"
 										th:action="@{/admin/products/{id}/status(id=${product.productId})}"
 										method="post">
 
@@ -137,10 +149,9 @@
                                                    ? '販売停止' : '販売中'}">
 
 										<!-- トグルスイッチ -->
-										<button type="submit" class="sales-switch" role="switch"
-											th:classappend="${product.salesStatus == '販売中' ? 'on' : ''}"
-											th:attr="aria-checked=${product.salesStatus == '販売中'}"
-											th:aria-label="|${product.name}の販売状況を切り替える|">
+										<button type="submit" class="sales-switch" role="switch" th:classappend="${product.salesStatus == '販売中'
+                                                    ? 'on' : ''}" th:attr="aria-checked=${product.salesStatus == '販売中'},
+                                                    aria-label=|${product.name}の販売状況を切り替える|">
 										</button>
 
 										<span th:text="${product.salesStatus == '販売中'
@@ -149,12 +160,18 @@
 
 									</form>
 
+									<!-- 削除済みの商品 -->
+									<span class="deleted-badge" th:if="${product.salesStatus == '削除済み'}">
+										削除済み
+									</span>
+
 								</td>
 
 								<!-- 操作 -->
 								<td>
 
-									<div class="product-actions">
+									<!-- 削除済み以外 -->
+									<div class="product-actions" th:if="${product.salesStatus != '削除済み'}">
 
 										<!-- 編集ボタン -->
 										<a th:href="@{/admin/products/{id}/edit(id=${product.productId})}"
@@ -162,12 +179,25 @@
 											編集
 										</a>
 
-										<!-- 削除機能は未接続 -->
-										<button type="button" class="btn btn-ng btn-sm" title="削除機能は未接続です" disabled>
-											削除
-										</button>
+										<!-- 削除ボタン -->
+										<form th:action="@{/admin/products/{id}/delete(id=${product.productId})}"
+											method="post" class="delete-form"
+											th:attr="data-product-name=${product.name}">
+
+											<button type="button" class="btn btn-ng btn-sm delete-trigger">
+												削除
+											</button>
+
+										</form>
 
 									</div>
+
+									<!-- 削除済み商品の操作欄 -->
+									<span class="deleted-note" th:if="${product.salesStatus == '削除済み'}">
+
+										注文履歴には残ります
+
+									</span>
 
 								</td>
 
@@ -194,14 +224,105 @@
 
 	</div>
 
-	<!-- 商品一覧のリアルタイム検索 -->
+	<!-- 商品削除確認モーダル -->
+	<dialog id="deleteDialog" class="product-delete-dialog" aria-labelledby="deleteDialogTitle"
+		aria-describedby="deleteDialogDescription">
+
+		<h2 id="deleteDialogTitle">
+			商品を削除しますか？
+		</h2>
+
+		<p id="deleteDialogDescription">
+			ショップの商品一覧には表示されなくなります。
+			注文履歴と投票の記録は残ります。
+		</p>
+
+		<div class="delete-dialog-actions">
+
+			<button type="button" id="cancelDelete" class="delete-cancel-button" autofocus>
+				キャンセル
+			</button>
+
+			<button type="button" id="confirmDelete" class="delete-confirm-button">
+				削除する
+			</button>
+
+		</div>
+
+	</dialog>
+
+
+	<!-- 商品削除確認モーダル -->
+	<dialog id="deleteDialog" class="product-delete-dialog" aria-labelledby="deleteDialogTitle"
+		aria-describedby="deleteDialogDescription">
+
+		<h2 id="deleteDialogTitle">
+			商品を削除しますか？
+		</h2>
+
+		<p id="deleteDialogDescription">
+			ショップには表示されなくなります。
+			注文履歴と投票の記録は残ります。
+		</p>
+
+		<div class="delete-dialog-actions">
+
+			<button type="button" id="cancelDelete" class="delete-cancel-button" autofocus>
+				キャンセル
+			</button>
+
+			<button type="button" id="confirmDelete" class="delete-confirm-button">
+				削除する
+			</button>
+
+		</div>
+
+	</dialog>
+
 	<script>
 
-		const searchInput = document.getElementById('productSearch');
-		const productRows = document.querySelectorAll('.product-row');
-		const countLabel = document.getElementById('productCount');
-		const emptyRow = document.getElementById('productEmpty');
+		// 検索欄
+		const searchInput =
+			document.getElementById('productSearch');
 
+		// 商品一覧
+		const productRows =
+			document.querySelectorAll('.product-row');
+
+		// 商品件数
+		const countLabel =
+			document.getElementById('productCount');
+
+		// 商品が0件の場合の行
+		const emptyRow =
+			document.getElementById('productEmpty');
+
+		// 削除済み商品の表示チェックボックス
+		const showDeleted =
+			document.getElementById('showDeleted');
+
+		// 削除済み商品件数
+		const deletedCount =
+			document.getElementById('deletedCount');
+
+		// 削除済み表示エリア
+		const deletedToggle =
+			document.getElementById('deletedToggle');
+
+
+		// 削除済みの商品件数を取得
+		const deletedTotal = Array.from(productRows)
+			.filter(row =>
+				row.dataset.status === '削除済み'
+			).length;
+
+		deletedCount.textContent = deletedTotal;
+
+		// 削除済み商品が存在しない場合は非表示
+		deletedToggle.hidden = deletedTotal === 0;
+
+
+		// 商品一覧の絞り込み
 		function filterProducts() {
 
 			const keyword = searchInput.value
@@ -209,17 +330,28 @@
 				.trim()
 				.toLowerCase();
 
-			const words = keyword.split(/\s+/).filter(Boolean);
+			const words = keyword.split(/\s+/)
+				.filter(Boolean);
 
 			let count = 0;
 
 			productRows.forEach(row => {
 
-				const text = row.dataset.search.toLowerCase();
+				const text = row.dataset.search
+					.toLowerCase();
 
-				const match = words.every(word =>
+				const isDeleted =
+					row.dataset.status === '削除済み';
+
+				const keywordMatch = words.every(word =>
 					text.includes(word)
 				);
+
+				const statusMatch =
+					showDeleted.checked || !isDeleted;
+
+				const match =
+					keywordMatch && statusMatch;
 
 				row.hidden = !match;
 
@@ -234,7 +366,96 @@
 			emptyRow.hidden = count !== 0;
 		}
 
-		searchInput.addEventListener('input', filterProducts);
+
+		// キーワード検索
+		searchInput.addEventListener(
+			'input', filterProducts
+		);
+
+		// 削除済み商品の表示切り替え
+		showDeleted.addEventListener(
+			'change', filterProducts
+		);
+
+
+		// 商品削除確認モーダル
+		const deleteDialog =
+			document.getElementById('deleteDialog');
+
+		const deleteDialogTitle =
+			document.getElementById('deleteDialogTitle');
+
+		const cancelDelete =
+			document.getElementById('cancelDelete');
+
+		const confirmDelete =
+			document.getElementById('confirmDelete');
+
+		// 削除対象の商品フォーム
+		let selectedDeleteForm = null;
+
+
+		// 削除ボタンを押したとき
+		document.querySelectorAll('.delete-trigger')
+			.forEach(button => {
+
+				button.addEventListener('click', () => {
+
+					// 削除対象の商品を取得
+					selectedDeleteForm =
+						button.closest('.delete-form');
+
+					const productName =
+						selectedDeleteForm.dataset.productName;
+
+					// 商品名を確認画面に表示
+					deleteDialogTitle.textContent =
+						'商品「' + productName + '」を削除しますか？';
+
+					// 確認画面を開く
+					deleteDialog.showModal();
+
+				});
+
+			});
+
+
+		// キャンセルボタンを押したとき
+		cancelDelete.addEventListener('click', () => {
+
+			selectedDeleteForm = null;
+
+			deleteDialog.close();
+
+		});
+
+
+		// 削除するボタンを押したとき
+		confirmDelete.addEventListener('click', () => {
+
+			if (selectedDeleteForm !== null) {
+
+				const form = selectedDeleteForm;
+
+				selectedDeleteForm = null;
+
+				deleteDialog.close();
+
+				// ここで初めて削除処理を実行
+				form.requestSubmit();
+
+			}
+
+		});
+
+
+		// 確認画面を閉じたとき
+		deleteDialog.addEventListener('close', () => {
+
+			selectedDeleteForm = null;
+
+		});
+
 
 		// 初期表示
 		filterProducts();

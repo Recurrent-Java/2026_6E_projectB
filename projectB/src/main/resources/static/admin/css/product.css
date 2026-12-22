@@ -226,3 +226,665 @@
 	opacity: 0.45;
 	cursor: not-allowed;
 }
+
+/* ========================================
+   商品の論理削除
+======================================== */
+
+/* 削除済み商品の表示チェック */
+.deleted-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 13px;
+	color: #7a5236;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.deleted-toggle[hidden] {
+	display: none;
+}
+
+.deleted-toggle input {
+	accent-color: #fc5f13;
+	cursor: pointer;
+}
+
+
+/* 削除ボタンのフォーム */
+.delete-form {
+	display: inline-flex;
+	margin: 0;
+}
+
+
+/* 削除済み商品の行 */
+.admin-product-table .deleted-row {
+	background: #f5f1ec;
+	color: #85766b;
+}
+
+.deleted-row img {
+	opacity: 0.65;
+}
+
+
+/* 削除済みステータス */
+.deleted-badge {
+	display: inline-block;
+	padding: 3px 12px;
+	border-radius: 999px;
+	background: #ebe6e1;
+	color: #6b5a4e;
+	font-size: 12px;
+	font-weight: 700;
+}
+
+
+/* 削除済み商品の操作欄 */
+.deleted-note {
+	font-size: 12px;
+	color: #85766b;
+}
+
+/* ========================================
+   商品削除確認モーダル
+======================================== */
+
+/* モーダル本体 */
+.product-delete-dialog {
+	box-sizing: border-box;
+	width: 420px;
+	max-width: calc(100% - 32px);
+	margin: auto;
+	padding: 40px 28px 24px;
+	border: none;
+	border-radius: 20px;
+	background: #ffffff;
+	color: #3f1603;
+	text-align: center;
+}
+
+/* 背景を暗くする */
+.product-delete-dialog::backdrop {
+	background: rgba(30, 12, 2, 0.5);
+}
+
+/* タイトル */
+.product-delete-dialog h2 {
+	margin: 0 0 8px;
+	font-size: 16px;
+	font-weight: 900;
+	line-height: 1.8;
+	overflow-wrap: anywhere;
+}
+
+/* 説明文 */
+.product-delete-dialog p {
+	margin: 0;
+	font-size: 14px;
+	line-height: 1.9;
+}
+
+/* ボタン配置 */
+.delete-dialog-actions {
+	display: flex;
+	justify-content: center;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-top: 20px;
+}
+
+/* ボタン共通 */
+.delete-dialog-actions button {
+	padding: 12px 24px;
+	border: 2px solid;
+	border-radius: 999px;
+	font: inherit;
+	font-size: 15px;
+	font-weight: 700;
+	cursor: pointer;
+	transition: background 0.15s;
+}
+
+/* キャンセルボタン */
+.delete-cancel-button {
+	background: #fff9f2;
+	border-color: #3f1603;
+	color: #3f1603;
+}
+
+.delete-cancel-button:hover {
+	background: #fdeeba;
+}
+
+/* 削除するボタン */
+.delete-confirm-button {
+	background: #ffffff;
+	border-color: #c0392b;
+	color: #c0392b;
+}
+
+.delete-confirm-button:hover {
+	background: #fff0ed;
+}
+
+/* キーボード操作時 */
+.delete-dialog-actions button:focus-visible {
+	outline: 2px solid #fc5f13;
+	outline-offset: 3px;
+}
+
+/* ========================================
+   商品新規登録・編集画面
+======================================== */
+
+/* ページ全体 */
+.product-admin-edit {
+	color: #3f1603;
+}
+
+/* ページ見出し */
+.product-admin-edit h1 {
+	margin: 0 0 16px;
+	font-size: 22px;
+	font-weight: 900;
+}
+
+
+/* ========================================
+   商品登録・編集フォーム
+======================================== */
+
+/* フォーム全体の白いカード */
+.product-admin-edit .admin-product-form {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 860px;
+	margin: 0 0 32px;
+	padding: 26px 24px 24px;
+	border: 1px solid #e8dfcb;
+	border-radius: 20px;
+	background: #ffffff;
+	box-shadow: 0 4px 12px rgba(63, 22, 3, 0.04);
+}
+
+/* 商品ID */
+.product-admin-edit .product-id-label {
+	margin-bottom: 20px;
+	color: #927c6c;
+	font-size: 12px;
+}
+
+
+/* ========================================
+   入力欄のレイアウト
+======================================== */
+
+/* 基本は2列 */
+.product-form-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 18px 16px;
+}
+
+/* 横幅いっぱいに表示する項目 */
+.product-form-wide {
+	grid-column: 1 / -1;
+}
+
+/* 入力項目 */
+.product-admin-edit .product-form-field {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 8px;
+	min-width: 0;
+	margin: 0;
+}
+
+/* 項目名 */
+.product-admin-edit .product-form-field>label {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0;
+	font-size: 14px;
+	font-weight: 700;
+	color: #3f1603;
+}
+
+
+/* ========================================
+   必須ラベル
+======================================== */
+
+.product-admin-edit .required-mark {
+	display: inline-block;
+	padding: 1px 5px;
+	border-radius: 4px;
+	background: #fc5f13;
+	color: #ffffff;
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 1.4;
+	white-space: nowrap;
+}
+
+
+/* ========================================
+   テキスト入力・選択欄
+======================================== */
+
+.product-admin-edit .product-form-field input[type="text"],
+.product-admin-edit .product-form-field input[type="number"],
+.product-admin-edit .product-form-field select,
+.product-admin-edit .product-form-field textarea {
+	box-sizing: border-box;
+	display: block;
+	width: 100%;
+	min-width: 0;
+	min-height: 50px;
+	margin: 0;
+	padding: 11px 12px;
+	border: 2px solid #e8dfcb;
+	border-radius: 8px;
+	background: #ffffff;
+	color: #3f1603;
+	font: inherit;
+	font-size: 16px;
+	line-height: 1.6;
+	outline: none;
+	transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+/* プルダウン */
+.product-admin-edit .product-form-field select {
+	cursor: pointer;
+}
+
+/* 入力中 */
+.product-admin-edit .product-form-field input:focus,
+.product-admin-edit .product-form-field select:focus,
+.product-admin-edit .product-form-field textarea:focus {
+	border-color: #fc5f13;
+	box-shadow: 0 0 0 3px rgba(252, 95, 19, 0.1);
+}
+
+/* プレースホルダー */
+.product-admin-edit .product-form-field input::placeholder,
+.product-admin-edit .product-form-field textarea::placeholder {
+	color: #ac9b8e;
+}
+
+/* 複数行入力 */
+.product-admin-edit .product-form-field textarea {
+	min-height: 104px;
+	resize: vertical;
+}
+
+/* 原材料・製造設備の入力欄 */
+.product-admin-edit #ingredients,
+.product-admin-edit #facilityNotice {
+	min-height: 80px;
+}
+
+/* アレルギー情報・販売状況の選択欄 */
+.product-admin-edit .product-form-field .product-short-select {
+	width: 240px;
+	max-width: 100%;
+}
+
+/* 入力欄の補足説明 */
+.product-admin-edit .product-form-help {
+	display: block;
+	margin: 0;
+	color: #7a5236;
+	font-size: 12px;
+	line-height: 1.8;
+}
+
+
+/* ========================================
+   アレルギー情報
+======================================== */
+
+/* アレルギー確認時の注意書き */
+.product-admin-edit .allergy-form-notice {
+	margin: 0 0 6px;
+	padding: 12px 14px;
+	border: 1px solid #ecd99b;
+	border-radius: 10px;
+	background: #fff6dc;
+	color: #79551f;
+	font-size: 13px;
+	line-height: 1.8;
+}
+
+/* アレルギー品目のグループ */
+.product-admin-edit .allergen-form-group {
+	box-sizing: border-box;
+	min-width: 0;
+	margin: 4px 0 8px;
+	padding: 16px;
+	border: 1px solid #e8dfcb;
+	border-radius: 10px;
+	background: #fdfaf5;
+}
+
+/* グループの見出し */
+.product-admin-edit .allergen-form-group legend {
+	padding: 0 8px;
+	color: #3f1603;
+	font-size: 14px;
+	font-weight: 700;
+}
+
+/* アレルギー品目の配置 */
+.product-admin-edit .allergen-checkbox-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+	gap: 12px;
+}
+
+/* チェックボックスと文字 */
+.product-admin-edit .product-checkbox {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	color: #3f1603;
+	font-size: 14px;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+/* チェックボックス */
+.product-admin-edit .product-checkbox input[type="checkbox"] {
+	flex-shrink: 0;
+	width: 16px;
+	height: 16px;
+	margin: 0;
+	accent-color: #fc5f13;
+	cursor: pointer;
+}
+
+
+/* ========================================
+   商品画像
+======================================== */
+
+/* 画像パスの入力欄 */
+.product-admin-edit .product-form-field .product-image-input {
+	width: 100%;
+	max-width: 400px;
+}
+
+/* 商品画像の表示エリア */
+.product-admin-edit .product-image-preview {
+	margin: 4px 0;
+}
+
+/* 登録済みの商品画像 */
+.product-admin-edit .product-image-preview img {
+	display: block;
+	width: 120px;
+	height: 120px;
+	object-fit: cover;
+	border-radius: 8px;
+}
+
+
+/* ========================================
+   入力エラーメッセージ
+======================================== */
+
+/* 入力項目ごとのエラー */
+.product-admin-edit .field-error {
+	margin: 0;
+	color: #c0392b;
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 1.7;
+}
+
+/* 全体エラー */
+.product-admin-edit .product-message.error {
+	margin-bottom: 20px;
+	padding: 12px 16px;
+	border: 1px solid #e5a39b;
+	border-radius: 8px;
+	background: #fff0ed;
+	color: #c0392b;
+	font-size: 13px;
+}
+
+/* 全体エラーの文章 */
+.product-admin-edit .product-message.error p {
+	margin: 4px 0;
+}
+
+
+/* ========================================
+   保存・戻るボタン
+======================================== */
+
+/* ボタンの配置 */
+.product-admin-edit .product-form-actions {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: 20px;
+}
+
+/* ボタン共通 */
+.product-admin-edit .product-save-btn,
+.product-admin-edit .product-reset-btn {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 52px;
+	margin: 0;
+	padding: 12px 24px;
+	border: 2px solid transparent;
+	border-radius: 999px;
+	font: inherit;
+	font-size: 16px;
+	font-weight: 700;
+	line-height: 1.5;
+	text-decoration: none;
+	cursor: pointer;
+	transition: background 0.15s;
+}
+
+/* 保存ボタン */
+.product-admin-edit .product-save-btn {
+	background: #fc5f13;
+	border-color: #fc5f13;
+	color: #ffffff;
+}
+
+/* 保存ボタン：マウスを乗せたとき */
+.product-admin-edit .product-save-btn:hover {
+	background: #e9570d;
+	border-color: #e9570d;
+}
+
+/* 戻るボタン */
+.product-admin-edit .product-reset-btn {
+	background: #ffffff;
+	border-color: #3f1603;
+	color: #3f1603;
+}
+
+/* 戻るボタン：マウスを乗せたとき */
+.product-admin-edit .product-reset-btn:hover {
+	background: #fbf1e3;
+}
+
+/* キーボード操作 */
+.product-admin-edit .product-save-btn:focus-visible,
+.product-admin-edit .product-reset-btn:focus-visible,
+.product-admin-edit .product-checkbox input:focus-visible {
+	outline: 2px solid #fc5f13;
+	outline-offset: 3px;
+}
+
+/* ========================================
+   アレルギー品目の折りたたみ
+======================================== */
+
+/* 折りたたみの外枠 */
+.product-admin-edit .allergen-details {
+	border: 1px solid #e8dfcb;
+	border-radius: 10px;
+	background: #fdfaf5;
+}
+
+/* 開閉ボタン */
+.product-admin-edit .allergen-details summary {
+	padding: 12px 16px;
+	color: #3f1603;
+	font-size: 14px;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+/* マウスを乗せたとき */
+.product-admin-edit .allergen-details summary:hover {
+	background: #fbf1e3;
+	border-radius: 10px;
+}
+
+/* 開いた場合 */
+.product-admin-edit .allergen-details[open] summary {
+	border-bottom: 1px solid #e8dfcb;
+	border-radius: 10px 10px 0 0;
+}
+
+/* アレルギー品目の入力エリア */
+.product-admin-edit .allergen-details-body {
+	padding: 16px;
+}
+
+/* ========================================
+   商品画像アップロード
+======================================== */
+
+/* ファイル選択欄 */
+.product-admin-edit input[type="file"].product-image-input {
+	box-sizing: border-box;
+	display: block;
+	width: 100%;
+	max-width: 400px;
+	min-height: 52px;
+	padding: 10px 12px;
+	border: 2px solid #e8dfcb;
+	border-radius: 8px;
+	background: #ffffff;
+	color: #3f1603;
+	font: inherit;
+	font-size: 16px;
+	cursor: pointer;
+}
+
+/* ファイル選択ボタン */
+.product-admin-edit input[type="file"]::file-selector-button {
+	margin-right: 6px;
+	padding: 3px 6px;
+	border: 1px solid #a6a6a6;
+	border-radius: 2px;
+	background: #f1f1f1;
+	color: #3f1603;
+	font: inherit;
+	cursor: pointer;
+}
+
+/* ファイル選択ボタンにマウスを乗せたとき */
+.product-admin-edit input[type="file"]::file-selector-button:hover {
+	background: #e5e5e5;
+}
+
+/* 商品画像プレビュー */
+.product-admin-edit .product-image-preview img {
+	width: 120px;
+	height: 120px;
+	object-fit: cover;
+	border-radius: 8px;
+}
+
+/* 非表示の画像とエラーメッセージ */
+.product-admin-edit .product-image-preview[hidden],
+.product-admin-edit .field-error[hidden] {
+	display: none;
+}
+
+
+/* ========================================
+   販売中・おすすめ商品のチェックボックス
+======================================== */
+
+.product-admin-edit input[name="selling"],
+.product-admin-edit input[name="recommended"] {
+	width: 14px;
+	height: 14px;
+	accent-color: #1677e8;
+	cursor: pointer;
+}
+
+/* チェックボックスの文字 */
+.product-admin-edit .product-form-field>.product-checkbox {
+	font-size: 14px;
+	font-weight: 700;
+}
+
+/* 保存ボタンと戻るボタン */
+.product-admin-edit .product-form-actions {
+	justify-content: flex-start;
+	gap: 6px;
+	margin-top: 20px;
+}
+
+/* ========================================
+   商品登録・編集画面の最終調整
+======================================== */
+
+/* 非表示にする入力エリア */
+.product-admin-edit .product-form-field[hidden] {
+	display: none;
+}
+
+/* 商品説明の高さ */
+.product-admin-edit #description {
+	height: 104px;
+	min-height: 104px;
+}
+
+/* 原材料の高さ */
+.product-admin-edit #ingredients {
+	height: 76px;
+	min-height: 76px;
+}
+
+/* ソムリエコメント・製造設備の入力欄 */
+.product-admin-edit #sommelierComment,
+.product-admin-edit #facilityNotice {
+	min-height: 76px;
+}
+
+/* 補足説明の自動折り返し */
+.product-admin-edit .product-form-help {
+	white-space: normal;
+	overflow-wrap: anywhere;
+	line-height: 1.8;
+}
+
+/* 入力項目間の余白 */
+.product-admin-edit .product-form-grid {
+	row-gap: 18px;
+	column-gap: 16px;
+}

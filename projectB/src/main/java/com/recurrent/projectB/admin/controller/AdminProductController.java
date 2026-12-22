@@ -125,8 +125,20 @@ public class AdminProductController {
 
 			RedirectAttributes redirectAttributes) {
 
+		// 新規登録時は商品IDと既存画像を設定しない
+		form.setProductId(null);
+		form.setImageUrl(null);
+
+		// 画面にない項目の初期値を設定
+		form.setStorage(null);
+		form.setDeliveryEstimate("未設定");
+		form.setSommelierComment(null);
+		form.setFacilityNotice(null);
+		form.setRecommended(false);
+
 		// 入力エラーがある場合
 		if (bindingResult.hasErrors()) {
+
 			return "admin/product/form";
 		}
 
@@ -193,16 +205,30 @@ public class AdminProductController {
 		// URLの商品IDをFormにセット
 		form.setProductId(productId);
 
+		// 編集対象の商品を取得
+		Product product = adminProductService.findProductById(productId);
+
 		// 商品が存在しない場合
-		if (adminProductService.findProductById(productId) == null) {
+		if (product == null) {
 
 			throw new ResponseStatusException(
 					HttpStatus.NOT_FOUND,
 					"商品が見つかりません。");
 		}
 
+		// 登録済みの商品画像を維持する
+		form.setImageUrl(product.getImageUrl());
+
+		// 画面にない項目は既存の商品情報を引き継ぐ
+		form.setStorage(product.getStorage());
+		form.setDeliveryEstimate(product.getDeliveryEstimate());
+		form.setSommelierComment(product.getSommelierComment());
+		form.setFacilityNotice(product.getFacilityNotice());
+		form.setRecommended(product.isRecommended());
+
 		// 入力エラーがある場合
 		if (bindingResult.hasErrors()) {
+
 			return "admin/product/form";
 		}
 
@@ -245,6 +271,7 @@ public class AdminProductController {
 			adminProductService.changeSalesStatus(
 					productId, salesStatus);
 
+			// 販売停止の場合
 			if ("販売停止".equals(salesStatus)) {
 
 				redirectAttributes.addFlashAttribute(
@@ -253,6 +280,7 @@ public class AdminProductController {
 
 			} else {
 
+				// 販売再開の場合
 				redirectAttributes.addFlashAttribute(
 						"successMessage",
 						"商品の販売を再開しました。");
@@ -260,11 +288,42 @@ public class AdminProductController {
 
 		} catch (IllegalArgumentException e) {
 
+			// エラーメッセージ
 			redirectAttributes.addFlashAttribute(
 					"errorMessage",
 					e.getMessage());
 		}
 
+		return "redirect:/admin/products";
+	}
+
+	// 商品の論理削除
+	@PostMapping("/{productId}/delete")
+	public String deleteProduct(
+
+			@PathVariable("productId") Integer productId,
+
+			RedirectAttributes redirectAttributes) {
+
+		try {
+
+			// 商品を論理削除
+			adminProductService.deleteProduct(productId);
+
+			// 削除完了メッセージ
+			redirectAttributes.addFlashAttribute(
+					"successMessage",
+					"商品を削除しました。");
+
+		} catch (IllegalArgumentException e) {
+
+			// エラーメッセージ
+			redirectAttributes.addFlashAttribute(
+					"errorMessage",
+					e.getMessage());
+		}
+
+		// 商品管理一覧画面へ戻る
 		return "redirect:/admin/products";
 	}
 

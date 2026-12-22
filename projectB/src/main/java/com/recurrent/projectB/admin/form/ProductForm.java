@@ -9,6 +9,8 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
+import org.springframework.web.multipart.MultipartFile;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -34,9 +36,12 @@ public class ProductForm {
 	@Size(max = 200, message = "商品名は200文字以内で入力してください。")
 	private String name;
 
-	// 商品画像
+	// 商品画像の保存先パス
 	@Size(max = 500, message = "画像パスは500文字以内で入力してください。")
 	private String imageUrl;
+
+	// アップロードする商品画像
+	private MultipartFile imageFile;
 
 	// 商品価格
 	@NotNull(message = "価格を入力してください。")
@@ -79,19 +84,33 @@ public class ProductForm {
 	private String shelfLife;
 
 	// お届け目安
-	@NotBlank(message = "お届け目安を入力してください。")
 	@Size(max = 50, message = "お届け目安は50文字以内で入力してください。")
 	private String deliveryEstimate;
 
-	// 発送方法
-	@NotBlank(message = "発送方法を入力してください。")
+	// 発送方法（初期値：常温）
+	@NotBlank(message = "発送方法を選択してください。")
+	@Pattern(regexp = "常温|冷蔵|冷凍", message = "発送方法が正しくありません。")
 	@Size(max = 50, message = "発送方法は50文字以内で入力してください。")
-	private String shippingMethod;
+	private String shippingMethod = "常温";
 
 	// スイーツソムリエのひとこと
 	private String sommelierComment;
 
 	// 製造設備に関する注意事項
 	private String facilityNotice;
+
+	// 販売中かどうかを取得
+	public boolean isSelling() {
+
+		return "販売中".equals(salesStatus);
+	}
+
+	// チェックボックスの値を販売ステータスに変換
+	public void setSelling(boolean selling) {
+
+		this.salesStatus = selling
+				? "販売中"
+				: "販売停止";
+	}
 
 }

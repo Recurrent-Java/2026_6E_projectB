@@ -7,11 +7,10 @@
 	<th:block th:replace="~{fragments/admin :: head}"></th:block>
 
 	<title th:text="${productForm.productId == null}
-        ? '商品新規登録｜47 SWEETS 管理画面'
-        : '商品編集｜47 SWEETS 管理画面'">
+		? '商品新規登録｜47 SWEETS 管理画面'
+		: '商品編集｜47 SWEETS 管理画面'">
 	</title>
 
-	<!-- 商品管理専用CSS -->
 	<link rel="stylesheet" th:href="@{/admin/css/product.css}">
 
 </head>
@@ -28,25 +27,17 @@
 			<!-- 共通上部バー -->
 			<div th:replace="~{fragments/admin :: topbar('商品管理')}"></div>
 
-			<main class="adm-body">
+			<main class="adm-body product-admin-edit">
 
 				<!-- ページタイトル -->
-				<div class="admin-product-heading">
-
-					<h1 th:text="${productForm.productId == null}
-                        ? '商品新規登録' : '商品編集'">
-					</h1>
-
-					<a th:href="@{/admin/products}" class="product-reset-btn">
-						商品一覧へ戻る
-					</a>
-
-				</div>
+				<h1 th:text="${productForm.productId == null}
+					? '商品を追加' : '商品を編集'">
+				</h1>
 
 				<!-- 商品登録・編集フォーム -->
-				<form class="admin-product-form" th:object="${productForm}"
-					th:action="${productForm.productId == null} ? @{/admin/products/new} : @{/admin/products/{id}/edit(id=${productForm.productId})}"
-					method="post">
+				<form class="admin-product-form" th:object="${productForm}" th:action="${productForm.productId == null}
+						? @{/admin/products/new}
+						: @{/admin/products/{id}/edit(id=${productForm.productId})}" method="post" enctype="multipart/form-data">
 
 					<!-- 全体エラー -->
 					<div class="product-message error" th:if="${#fields.hasGlobalErrors()}">
@@ -56,26 +47,19 @@
 
 					</div>
 
+					<!-- 商品ID（編集時のみ表示） -->
+					<div class="product-id-label" th:if="*{productId != null}">
 
-					<!-- =========================
-                         基本情報
-                    ========================== -->
+						商品ID：
+						<span th:text="*{productId}"></span>
 
-					<section class="product-form-section">
+					</div>
 
-						<h2>基本情報</h2>
-
-						<!-- 商品ID（編集時のみ） -->
-						<div class="product-form-field" th:if="*{productId != null}">
-
-							<label>商品ID</label>
-
-							<span th:text="*{productId}"></span>
-
-						</div>
+					<!-- 商品情報入力欄 -->
+					<div class="product-form-grid">
 
 						<!-- 商品名 -->
-						<div class="product-form-field">
+						<div class="product-form-field product-form-wide">
 
 							<label for="name">
 								商品名
@@ -89,30 +73,6 @@
 
 						</div>
 
-						<!-- カテゴリ -->
-						<div class="product-form-field">
-
-							<label for="categoryId">
-								カテゴリ
-								<span class="required-mark">必須</span>
-							</label>
-
-							<select th:field="*{categoryId}" required>
-
-								<option value="">
-									選択してください
-								</option>
-
-								<option th:each="category : ${categories}" th:value="${category.categoryId}"
-									th:text="${category.name}">
-								</option>
-
-							</select>
-
-							<p class="field-error" th:errors="*{categoryId}">
-							</p>
-
-						</div>
 
 						<!-- 都道府県 -->
 						<div class="product-form-field">
@@ -124,9 +84,7 @@
 
 							<select th:field="*{prefectureId}" required>
 
-								<option value="">
-									選択してください
-								</option>
+								<option value="">選択してください</option>
 
 								<option th:each="prefecture : ${prefectures}" th:value="${prefecture.prefectureId}"
 									th:text="${prefecture.name}">
@@ -139,357 +97,310 @@
 
 						</div>
 
-						<!-- 商品価格 -->
+
+						<!-- カテゴリー -->
+						<div class="product-form-field">
+
+							<label for="categoryId">
+								カテゴリー
+								<span class="required-mark">必須</span>
+							</label>
+
+							<select th:field="*{categoryId}" required>
+
+								<option value="">選択してください</option>
+
+								<option th:each="category : ${categories}" th:value="${category.categoryId}"
+									th:text="${category.name}">
+								</option>
+
+							</select>
+
+							<p class="field-error" th:errors="*{categoryId}">
+							</p>
+
+						</div>
+
+
+						<!-- 販売価格 -->
 						<div class="product-form-field">
 
 							<label for="price">
-								商品価格
+								販売価格（税込・送料込み・円）
 								<span class="required-mark">必須</span>
 							</label>
 
 							<input type="number" th:field="*{price}" min="1" required>
 
-							<small>税込・送料込みの価格（円）</small>
+							<small class="product-form-help">
+								送料を含めた価格を入力してください。
+								常温便の商品は送料800円、
+								クール便（冷蔵・冷凍）の商品は送料1,100円です。
+							</small>
 
 							<p class="field-error" th:errors="*{price}">
 							</p>
 
 						</div>
 
-						<!-- 商品説明 -->
-						<div class="product-form-field">
 
-							<label for="description">
-								商品説明
-							</label>
-
-							<textarea th:field="*{description}" rows="5">
-                            </textarea>
-
-						</div>
-
-					</section>
-
-
-					<!-- =========================
-                         商品画像
-                    ========================== -->
-
-					<section class="product-form-section">
-
-						<h2>商品画像</h2>
-
-						<div class="product-form-field">
-
-							<label for="imageUrl">
-								画像パス
-							</label>
-
-							<input type="text" th:field="*{imageUrl}" maxlength="500"
-								placeholder="/shop/images/product/p01.jpg">
-
-							<p class="field-error" th:errors="*{imageUrl}">
-							</p>
-
-						</div>
-
-						<!-- 登録済み画像 -->
-						<div class="product-image-preview" th:if="*{imageUrl != null
-                                  and !#strings.isEmpty(imageUrl)}">
-
-							<img th:src="@{${productForm.imageUrl}}" alt="商品画像">
-
-						</div>
-
-					</section>
-
-
-					<!-- =========================
-                         販売設定
-                    ========================== -->
-
-					<section class="product-form-section">
-
-						<h2>販売設定</h2>
-
-						<!-- 販売状況 -->
-						<div class="product-form-field">
-
-							<label for="salesStatus">
-								販売状況
-								<span class="required-mark">必須</span>
-							</label>
-
-							<select th:field="*{salesStatus}" required>
-
-								<option value="販売中">
-									販売中
-								</option>
-
-								<option value="販売停止">
-									販売停止
-								</option>
-
-							</select>
-
-							<p class="field-error" th:errors="*{salesStatus}">
-							</p>
-
-						</div>
-
-						<!-- おすすめ設定 -->
-						<div class="product-form-field">
-
-							<label class="product-checkbox">
-
-								<input type="checkbox" th:field="*{recommended}">
-
-								おすすめ商品に設定する
-
-							</label>
-
-						</div>
-
-					</section>
-
-
-					<!-- =========================
-                         商品詳細情報
-                    ========================== -->
-
-					<section class="product-form-section">
-
-						<h2>商品詳細情報</h2>
-
-						<!-- 内容量 -->
-						<div class="product-form-field">
-
-							<label for="content">
-								内容量
-							</label>
-
-							<input type="text" th:field="*{content}" maxlength="50">
-
-							<p class="field-error" th:errors="*{content}">
-							</p>
-
-						</div>
-
-						<!-- 賞味期限 -->
-						<div class="product-form-field">
-
-							<label for="shelfLife">
-								賞味期限
-							</label>
-
-							<input type="text" th:field="*{shelfLife}" maxlength="50">
-
-							<p class="field-error" th:errors="*{shelfLife}">
-							</p>
-
-						</div>
-
-						<!-- 保存方法 -->
-						<div class="product-form-field">
-
-							<label for="storage">
-								保存方法
-							</label>
-
-							<input type="text" th:field="*{storage}" maxlength="255">
-
-							<p class="field-error" th:errors="*{storage}">
-							</p>
-
-						</div>
-
-						<!-- 発送方法 -->
+						<!-- 保存・配送 -->
 						<div class="product-form-field">
 
 							<label for="shippingMethod">
-								発送方法
+								保存・配送
 								<span class="required-mark">必須</span>
 							</label>
 
-							<input type="text" th:field="*{shippingMethod}" maxlength="50" required>
+							<select th:field="*{shippingMethod}" required>
+
+								<option value="">選択してください</option>
+								<option value="常温">常温</option>
+								<option value="冷蔵">冷蔵</option>
+								<option value="冷凍">冷凍</option>
+
+							</select>
 
 							<p class="field-error" th:errors="*{shippingMethod}">
 							</p>
 
 						</div>
 
-						<!-- お届け目安 -->
+
+						<!-- 内容量 -->
 						<div class="product-form-field">
 
-							<label for="deliveryEstimate">
-								お届け目安
-								<span class="required-mark">必須</span>
-							</label>
+							<label for="content">内容量</label>
 
-							<input type="text" th:field="*{deliveryEstimate}" maxlength="50" required>
+							<input type="text" th:field="*{content}" maxlength="50" placeholder="例：8個入">
 
-							<p class="field-error" th:errors="*{deliveryEstimate}">
+							<p class="field-error" th:errors="*{content}">
 							</p>
 
 						</div>
 
-					</section>
+
+						<!-- 賞味期限 -->
+						<div class="product-form-field">
+
+							<label for="shelfLife">賞味期限</label>
+
+							<input type="text" th:field="*{shelfLife}" maxlength="50" placeholder="例：発送日より7日">
+
+							<p class="field-error" th:errors="*{shelfLife}">
+							</p>
+
+						</div>
 
 
-					<!-- =========================
-                         原材料・アレルギー情報
-                    ========================== -->
+						<!-- 商品説明 -->
+						<div class="product-form-field product-form-wide">
 
-					<section class="product-form-section">
+							<label for="description">
+								商品説明
+							</label>
 
-						<h2>原材料・アレルギー情報</h2>
+							<textarea th:field="*{description}" rows="4"></textarea>
+
+							<p class="field-error" th:errors="*{description}">
+							</p>
+
+						</div>
+
 
 						<!-- 原材料 -->
-						<div class="product-form-field">
+						<div class="product-form-field product-form-wide">
 
 							<label for="ingredients">
 								原材料
 								<span class="required-mark">必須</span>
 							</label>
 
-							<textarea th:field="*{ingredients}" rows="5" required>
-                            </textarea>
+							<textarea th:field="*{ingredients}" rows="3" required></textarea>
+
+							<small class="product-form-help">
+								原材料の文字だけでアレルギー品目を判断せず、
+								製造元の資料などで確認してから、
+								下の「アレルギー情報」を「確認済み」にしてください。
+							</small>
 
 							<p class="field-error" th:errors="*{ingredients}">
 							</p>
 
 						</div>
 
+
 						<!-- アレルギー確認状況 -->
-						<div class="product-form-field">
+						<div class="product-form-field product-form-wide">
 
 							<label for="allergyStatus">
-								アレルギー確認状況
+								アレルギー情報
 								<span class="required-mark">必須</span>
 							</label>
 
-							<select th:field="*{allergyStatus}" required>
+							<select th:field="*{allergyStatus}" class="product-short-select" required>
 
-								<option value="未確認">
-									未確認
-								</option>
-
-								<option value="確認済み">
-									確認済み
-								</option>
+								<option value="未確認">未確認</option>
+								<option value="確認済み">確認済み</option>
 
 							</select>
+
+							<small class="product-form-help">
+								未確認の商品は、商品ページに
+								「アレルギー情報 未確認」と表示し、
+								アレルギー除外検索の対象から外します。
+							</small>
 
 							<p class="field-error" th:errors="*{allergyStatus}">
 							</p>
 
 						</div>
 
-						<!-- アレルギー情報の注意書き -->
-						<p class="allergy-form-notice">
-							原材料表示などの情報を確認し、
-							商品に含まれるアレルギー品目を
-							選択してください。
-							情報が確認できない場合は、
-							「未確認」のまま登録してください。
-						</p>
 
-						<!-- 特定原材料 -->
-						<fieldset class="allergen-form-group">
+						<!-- アレルギー品目：確認済みの場合のみ表示 -->
+						<div id="allergenField" class="product-form-field product-form-wide"
+							th:hidden="*{allergyStatus != '確認済み'}">
 
-							<legend>特定原材料</legend>
+							<details id="allergenDetails" class="allergen-details" th:open="*{allergyStatus == '確認済み'}">
 
-							<div class="allergen-checkbox-grid">
+								<summary>
+									アレルギー品目を選択・確認する
+								</summary>
 
-								<label class="product-checkbox" th:each="allergen : ${allergens}"
-									th:if="${allergen.allergenType == 1}">
+								<div class="allergen-details-body">
 
-									<input type="checkbox" th:field="*{allergenIds}" th:value="${allergen.allergenId}">
+									<p class="allergy-form-notice">
+										製造元の商品情報を確認し、
+										商品に含まれるアレルギー品目を選択してください。
+										確認できない場合は「未確認」のまま登録してください。
+									</p>
 
-									<span th:text="${allergen.name}">
-									</span>
+									<!-- 特定原材料 -->
+									<fieldset class="allergen-form-group">
 
-								</label>
+										<legend>特定原材料</legend>
 
-							</div>
+										<div class="allergen-checkbox-grid">
 
-						</fieldset>
+											<label class="product-checkbox" th:each="allergen : ${allergens}"
+												th:if="${allergen.allergenType == 1}">
 
-						<!-- 特定原材料に準ずるもの -->
-						<fieldset class="allergen-form-group">
+												<input type="checkbox" th:field="*{allergenIds}"
+													th:value="${allergen.allergenId}">
 
-							<legend>特定原材料に準ずるもの</legend>
+												<span th:text="${allergen.name}">
+												</span>
 
-							<div class="allergen-checkbox-grid">
+											</label>
 
-								<label class="product-checkbox" th:each="allergen : ${allergens}"
-									th:if="${allergen.allergenType == 2}">
+										</div>
 
-									<input type="checkbox" th:field="*{allergenIds}" th:value="${allergen.allergenId}">
+									</fieldset>
 
-									<span th:text="${allergen.name}">
-									</span>
+									<!-- 特定原材料に準ずるもの -->
+									<fieldset class="allergen-form-group">
 
-								</label>
+										<legend>特定原材料に準ずるもの</legend>
 
-							</div>
+										<div class="allergen-checkbox-grid">
 
-						</fieldset>
+											<label class="product-checkbox" th:each="allergen : ${allergens}"
+												th:if="${allergen.allergenType == 2}">
 
-						<p class="field-error" th:errors="*{allergenIds}">
-						</p>
+												<input type="checkbox" th:field="*{allergenIds}"
+													th:value="${allergen.allergenId}">
 
-						<!-- 製造設備について -->
-						<div class="product-form-field">
+												<span th:text="${allergen.name}">
+												</span>
 
-							<label for="facilityNotice">
-								製造設備に関する注意事項
-							</label>
+											</label>
 
-							<textarea th:field="*{facilityNotice}" rows="4">
-                            </textarea>
+										</div>
 
-						</div>
+									</fieldset>
 
-					</section>
+								</div>
 
-
-					<!-- =========================
-                         ソムリエコメント
-                    ========================== -->
-
-					<section class="product-form-section">
-
-						<h2>スイーツソムリエのひとこと</h2>
-
-						<div class="product-form-field">
-
-							<label for="sommelierComment">
-								コメント
-							</label>
-
-							<textarea th:field="*{sommelierComment}" rows="4">
-                            </textarea>
+							</details>
 
 						</div>
 
-					</section>
+						<!-- アレルギー品目の入力エラー -->
+						<p class="field-error product-form-wide" th:errors="*{allergenIds}">
+						</p>
 
 
-					<!-- =========================
-                         登録・更新ボタン
-                    ========================== -->
+						<!-- 商品画像 -->
+						<div class="product-form-field product-form-wide">
 
+							<label for="imageFile">商品画像</label>
+
+							<!-- ファイル選択 -->
+							<input type="file" id="imageFile" name="imageFile" class="product-image-input"
+								accept="image/jpeg,image/png">
+
+							<small class="product-form-help">
+								JPEG・PNG形式、5MB以内の画像を選択してください。
+							</small>
+
+							<p class="field-error" th:errors="*{imageFile}">
+							</p>
+
+							<!-- ファイル選択時のエラー -->
+							<p id="imageFileError" class="field-error" role="alert" hidden>
+							</p>
+
+							<!-- 登録済み画像 -->
+							<div id="existingImagePreview" class="product-image-preview" th:if="*{imageUrl != null
+									and !#strings.isEmpty(imageUrl)}">
+
+								<img th:src="@{${productForm.imageUrl}}" alt="登録済みの商品画像">
+
+							</div>
+
+							<!-- 新しく選択した画像 -->
+							<div id="selectedImagePreview" class="product-image-preview" hidden>
+
+								<img id="previewImage" alt="選択した商品画像">
+
+							</div>
+
+						</div>
+
+
+						<!-- 販売状況 -->
+						<div class="product-form-field product-form-wide">
+
+							<label class="product-checkbox">
+
+								<input type="checkbox" th:field="*{selling}">
+
+								販売中にする
+
+							</label>
+
+							<p class="field-error" th:errors="*{salesStatus}">
+							</p>
+
+						</div>
+
+					</div>
+
+
+					<!-- 登録・更新ボタン -->
 					<div class="product-form-actions">
 
-						<a th:href="@{/admin/products}" class="product-reset-btn">
-							キャンセル
-						</a>
+						<button type="submit" class="product-save-btn">
 
-						<button type="submit" class="product-save-btn" th:text="*{productId == null}
-                                    ? '商品を登録する'
-                                    : '変更内容を保存する'">
+							保存する
+
 						</button>
+
+						<a th:href="@{/admin/products}" class="product-reset-btn">
+
+							戻る
+
+						</a>
 
 					</div>
 
@@ -500,6 +411,155 @@
 		</div>
 
 	</div>
+
+
+	<script>
+
+		// ファイル選択欄
+		const imageFile =
+			document.getElementById('imageFile');
+
+		// 登録済み画像
+		const existingImagePreview =
+			document.getElementById('existingImagePreview');
+
+		// 新しく選択した画像
+		const selectedImagePreview =
+			document.getElementById('selectedImagePreview');
+
+		const previewImage =
+			document.getElementById('previewImage');
+
+		// エラーメッセージ
+		const imageFileError =
+			document.getElementById('imageFileError');
+
+		// 画像の最大容量（5MB）
+		const maxFileSize = 5 * 1024 * 1024;
+
+		// プレビュー用URL
+		let previewUrl = null;
+
+
+		// ファイル選択時の処理
+		imageFile.addEventListener('change', () => {
+
+			const file = imageFile.files[0];
+
+			// 前回のエラーを解除
+			imageFileError.hidden = true;
+			imageFileError.textContent = '';
+			imageFile.setCustomValidity('');
+
+			// 前のプレビューURLを解放
+			if (previewUrl !== null) {
+
+				URL.revokeObjectURL(previewUrl);
+
+				previewUrl = null;
+			}
+
+			// 新しいプレビューを非表示
+			selectedImagePreview.hidden = true;
+
+			previewImage.removeAttribute('src');
+
+			// 登録済み画像を表示
+			if (existingImagePreview !== null) {
+
+				existingImagePreview.hidden = false;
+			}
+
+			// ファイル未選択の場合
+			if (!file) {
+
+				return;
+			}
+
+			// ファイル容量の確認
+			if (file.size > maxFileSize) {
+
+				const message =
+					'商品画像は5MB以内で選択してください。';
+
+				imageFileError.textContent = message;
+				imageFileError.hidden = false;
+				imageFile.setCustomValidity(message);
+
+				return;
+			}
+
+			// ファイル形式の確認
+			if (file.type
+				&& file.type !== 'image/jpeg'
+				&& file.type !== 'image/png') {
+
+				const message =
+					'JPEGまたはPNG形式の画像を選択してください。';
+
+				imageFileError.textContent = message;
+				imageFileError.hidden = false;
+				imageFile.setCustomValidity(message);
+
+				return;
+			}
+
+			// 選択した画像のプレビューを作成
+			previewUrl = URL.createObjectURL(file);
+
+			previewImage.src = previewUrl;
+
+			// 新しい画像を表示
+			selectedImagePreview.hidden = false;
+
+			// 登録済み画像を非表示
+			if (existingImagePreview !== null) {
+
+				existingImagePreview.hidden = true;
+			}
+
+		});
+
+
+		// アレルギー確認状況
+		const allergyStatusSelect =
+			document.getElementById('allergyStatus');
+
+		// アレルギー品目の表示エリア
+		const allergenField =
+			document.getElementById('allergenField');
+
+		// アレルギー品目の折りたたみ欄
+		const allergenDetails =
+			document.getElementById('allergenDetails');
+
+
+		// アレルギー品目の表示切り替え
+		function updateAllergenVisibility() {
+
+			const isConfirmed =
+				allergyStatusSelect.value === '確認済み';
+
+			// 未確認の場合は選択欄そのものを非表示
+			allergenField.hidden = !isConfirmed;
+
+			// 確認済みの場合は選択欄を開く
+			allergenDetails.open = isConfirmed;
+
+		}
+
+
+		// アレルギー確認状況を変更したとき
+		allergyStatusSelect.addEventListener(
+			'change',
+			updateAllergenVisibility
+		);
+
+
+		// 初期表示
+		updateAllergenVisibility();
+
+	</script>
 
 </body>
 

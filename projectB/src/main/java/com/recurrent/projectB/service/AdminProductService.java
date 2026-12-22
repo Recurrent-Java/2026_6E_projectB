@@ -1,12 +1,27 @@
 package com.recurrent.projectB.service;
 
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
+
+import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.ImageInputStream;
 
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.recurrent.projectB.admin.form.ProductForm;
 import com.recurrent.projectB.entity.Allergen;
@@ -32,6 +47,19 @@ public class AdminProductService {
 	private final AllergenRepository allergenRepository;
 	private final ProductAllergenRepository productAllergenRepository;
 
+	// 商品画像の保存先
+	public static final Path PRODUCT_IMAGE_DIRECTORY = Path.of(
+			System.getProperty("user.home"),
+			".47sweets",
+			"uploads",
+			"products");
+
+	// 商品画像の最大容量（1MB）
+	private static final long MAX_FILE_SIZE = 1L * 1024 * 1024;
+
+	// 画像の最大幅・高さ
+	private static final int MAX_DIMENSION = 4096;
+
 	// 管理者用：全商品の一覧を取得
 	public List<Product> findAllProducts() {
 
@@ -39,10 +67,12 @@ public class AdminProductService {
 				Sort.by(Sort.Direction.ASC, "productId"));
 	}
 
-	// 管理者用：商品IDから商品を取得
+	// 管理者用：削除済み以外の商品をIDから取得
 	public Product findProductById(Integer productId) {
 
 		return productRepository.findById(productId)
+				.filter(product -> !"削除済み".equals(
+						product.getSalesStatus()))
 				.orElse(null);
 	}
 
@@ -111,7 +141,25 @@ public class AdminProductService {
 		// Formの入力内容をEntityにセット
 		applyFormToProduct(form, product);
 
-		// 商品を保存
+		// 新しい商品を販売中として登録する場合
+		if ("販売中".equals(product.getSalesStatus())) {
+
+			// 同じ都道府県の販売中の商品を取得
+			List<Product> oldProducts = productRepository
+					.findByPrefecture_PrefectureIdAndSalesStatus(
+							form.getPrefectureId(), "販売中");
+
+			// 既存商品を販売停止に変更
+			for (Product oldProduct : oldProducts) {
+
+				oldProduct.setSalesStatus("販売停止");
+			}
+
+			// 既存商品の販売ステータスを保存
+			productRepository.saveAll(oldProducts);
+		}
+
+		// 新しい商品を保存
 		Product savedProduct = productRepository.save(product);
 
 		// 商品アレルギー情報を保存
@@ -137,11 +185,19 @@ public class AdminProductService {
 				.orElseThrow(() -> new IllegalArgumentException(
 						"都道府県が存在しません。"));
 
+		// 商品画像を保存
+		String uploadedImageUrl = saveProductImage(form.getImageFile());
+
+		// 新しい画像が選択された場合のみ変更
+		if (uploadedImageUrl != null) {
+
+			product.setImageUrl(uploadedImageUrl);
+		}
+
 		// 商品情報をセット
 		product.setCategory(category);
 		product.setPrefecture(prefecture);
 		product.setName(form.getName());
-		product.setImageUrl(form.getImageUrl());
 		product.setPrice(form.getPrice());
 		product.setDescription(form.getDescription());
 		product.setIngredients(form.getIngredients());
@@ -157,12 +213,162 @@ public class AdminProductService {
 		product.setFacilityNotice(form.getFacilityNotice());
 	}
 
+	// 商品画像の保存処理
+	private String saveProductImage(MultipartFile imageFile) {
+
+		// 画像が選択されていない場合
+		if (imageFile == null || imageFile.isEmpty()) {
+
+			return null;
+		}
+
+		// ファイルサイズの確認
+		if (imageFile.getSize() > MAX_FILE_SIZE) {
+
+			throw new IllegalArgumentException(
+					"商品画像は5MB以内で選択してください。");
+		}
+
+		try (
+				InputStream input = imageFile.getInputStream();
+
+				ImageInputStream imageInput = ImageIO.createImageInputStream(input)) {
+
+			// 画像を読み込めない場合
+			if (imageInput == null) {
+
+				throw new IllegalArgumentException(
+						"画像ファイルを読み込めませんでした。");
+			}
+
+			// 画像形式を確認
+			Iterator<ImageReader> readers = ImageIO.getImageReaders(imageInput);
+
+			if (!readers.hasNext()) {
+
+				throw new IllegalArgumentException(
+						"JPEGまたはPNG形式の画像を選択してください。");
+			}
+
+			ImageReader reader = readers.next();
+
+			try {
+
+				// 画像情報を読み込む
+				reader.setInput(imageInput, true, true);
+
+				String format = reader.getFormatName();
+
+				boolean isJpeg = "JPEG".equalsIgnoreCase(format);
+
+				boolean isPng = "PNG".equalsIgnoreCase(format);
+
+				// JPEG・PNG以外は保存しない
+				if (!isJpeg && !isPng) {
+
+					throw new IllegalArgumentException(
+							"JPEGまたはPNG形式の画像を選択してください。");
+				}
+
+				// 画像サイズを取得
+				int width = reader.getWidth(0);
+				int height = reader.getHeight(0);
+
+				// 画像サイズの確認
+				if (width > MAX_DIMENSION
+						|| height > MAX_DIMENSION
+						|| width <= 0
+						|| height <= 0) {
+
+					throw new IllegalArgumentException(
+							"画像の縦横は4096ピクセル以内にしてください。");
+				}
+
+				// 画像を読み込む
+				BufferedImage image = reader.read(0);
+
+				// 保存形式を設定
+				String outputFormat = isJpeg ? "jpg" : "png";
+
+				// 画像データを再生成
+				ByteArrayOutputStream output = new ByteArrayOutputStream();
+
+				if (!ImageIO.write(
+						image, outputFormat, output)) {
+
+					throw new IllegalArgumentException(
+							"画像を保存できませんでした。");
+				}
+
+				// 重複しないファイル名を作成
+				String fileName = UUID.randomUUID().toString()
+						+ "." + outputFormat;
+
+				// 保存先フォルダを作成
+				Files.createDirectories(
+						PRODUCT_IMAGE_DIRECTORY);
+
+				// 画像の保存先
+				Path savePath = PRODUCT_IMAGE_DIRECTORY.resolve(fileName);
+
+				// 新しいファイルを作成
+				Files.createFile(savePath);
+
+				// 登録・更新失敗時の画像の後処理を設定
+				TransactionSynchronizationManager
+						.registerSynchronization(
+								new TransactionSynchronization() {
+
+									@Override
+									public void afterCompletion(int status) {
+
+										if (status == TransactionSynchronization.STATUS_ROLLED_BACK) {
+
+											try {
+
+												Files.deleteIfExists(savePath);
+
+											} catch (IOException e) {
+
+												System.getLogger(
+														AdminProductService.class.getName())
+														.log(
+																System.Logger.Level.WARNING,
+																"未登録画像の削除に失敗しました。",
+																e);
+											}
+										}
+									}
+								});
+
+				// 画像ファイルを保存
+				Files.write(
+						savePath,
+						output.toByteArray());
+
+				// DBに登録する画像URLを返す
+				return "/product/image/" + fileName;
+
+			} finally {
+
+				// 画像読み込み処理を終了
+				reader.dispose();
+			}
+
+		} catch (IOException e) {
+
+			throw new IllegalArgumentException(
+					"商品画像の保存に失敗しました。", e);
+		}
+	}
+
 	// 商品アレルギー情報を保存
 	private void saveProductAllergens(
 			Product product, List<Integer> allergenIds) {
 
 		// アレルギー品目が未選択の場合
 		if (allergenIds == null || allergenIds.isEmpty()) {
+
 			return;
 		}
 
@@ -174,7 +380,9 @@ public class AdminProductService {
 		// 選択されたアレルギー品目を登録
 		for (Integer allergenId : distinctIds) {
 
+			// アレルギーIDのチェック
 			if (allergenId == null) {
+
 				throw new IllegalArgumentException(
 						"アレルギーIDが正しくありません。");
 			}
@@ -204,6 +412,13 @@ public class AdminProductService {
 		Product product = productRepository.findById(productId)
 				.orElseThrow(() -> new IllegalArgumentException(
 						"商品が存在しません。"));
+
+		// 削除済み商品の編集を禁止
+		if ("削除済み".equals(product.getSalesStatus())) {
+
+			throw new IllegalArgumentException(
+					"削除済みの商品は編集できません。");
+		}
 
 		// 編集画面用のFormを作成
 		ProductForm form = new ProductForm();
@@ -251,6 +466,13 @@ public class AdminProductService {
 				.orElseThrow(() -> new IllegalArgumentException(
 						"商品が存在しません。"));
 
+		// 削除済み商品の更新を禁止
+		if ("削除済み".equals(product.getSalesStatus())) {
+
+			throw new IllegalArgumentException(
+					"削除済みの商品は更新できません。");
+		}
+
 		// Formの入力内容を既存のEntityにセット
 		applyFormToProduct(form, product);
 
@@ -292,11 +514,41 @@ public class AdminProductService {
 				.orElseThrow(() -> new IllegalArgumentException(
 						"商品が存在しません。"));
 
+		// 削除済み商品の販売ステータス変更を禁止
+		if ("削除済み".equals(product.getSalesStatus())) {
+
+			throw new IllegalArgumentException(
+					"削除済みの商品は販売状況を変更できません。");
+		}
+
 		// 販売ステータスを変更
 		product.setSalesStatus(salesStatus);
 
 		// 更新内容を保存
 		return productRepository.save(product);
+	}
+
+	// 商品の論理削除
+	@Transactional
+	public void deleteProduct(Integer productId) {
+
+		// 削除対象の商品を取得
+		Product product = productRepository.findById(productId)
+				.orElseThrow(() -> new IllegalArgumentException(
+						"商品が存在しません。"));
+
+		// すでに削除済みの場合
+		if ("削除済み".equals(product.getSalesStatus())) {
+
+			throw new IllegalArgumentException(
+					"この商品はすでに削除されています。");
+		}
+
+		// 販売ステータスを削除済みに変更
+		product.setSalesStatus("削除済み");
+
+		// 商品情報を保存
+		productRepository.save(product);
 	}
 
 	// カテゴリ一覧を取得
