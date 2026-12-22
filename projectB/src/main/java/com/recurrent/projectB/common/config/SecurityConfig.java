@@ -26,6 +26,7 @@ import org.springframework.web.servlet.FlashMap;
 import org.springframework.web.servlet.support.SessionFlashMapManager;
 
 import com.recurrent.projectB.common.security.AdminUserDetailsService;
+import com.recurrent.projectB.common.security.LoginUserDetails;
 import com.recurrent.projectB.common.security.MemberUserDetailsService;
 
 @Configuration
@@ -70,8 +71,23 @@ public class SecurityConfig {
     }
 
     /**
+     * ログイン時の通知の文言
+     * 氏名の最初の部分（苗字）を使う：「山田 花子」→「ログインしました。ようこそ、山田様」
+     * 氏名が取れないときは「ログインしました」だけにする
+     */
+    private static String loginMessage(Authentication authentication) {
+        if (authentication.getPrincipal() instanceof LoginUserDetails user
+                && user.getDisplayName() != null
+                && !user.getDisplayName().isBlank()) {
+            String familyName = user.getDisplayName().trim().split("[\\s　]+")[0];
+            return "ログインしました。ようこそ、" + familyName + "様";
+        }
+        return "ログインしました";
+    }
+
+    /**
      * 会員ログイン成功時
-     * ・「ログインしました」の通知を出す
+     * ・「ログインしました。ようこそ、〇〇様」の通知を出す
      * ・ログイン前に開こうとした画面があればそこへ、なければトップへ
      */
     private SavedRequestAwareAuthenticationSuccessHandler memberLoginSuccessHandler() {
@@ -79,7 +95,7 @@ public class SecurityConfig {
             @Override
             public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
                     Authentication authentication) throws IOException, ServletException {
-                addToast(request, response, "ログインしました");
+                addToast(request, response, loginMessage(authentication));
                 super.onAuthenticationSuccess(request, response, authentication);
             }
         };
@@ -106,7 +122,7 @@ public class SecurityConfig {
                         .usernameParameter("username")
                         .passwordParameter("password")
                         // ログイン後の画面（/admin の画面がまだないため、注文一覧へ）
-                        .defaultSuccessUrl("/admin", true)
+                        .defaultSuccessUrl("/admin/order", true)
                         .failureUrl("/admin/login?error"))
                 .logout(logout -> logout
                         .logoutUrl("/admin/logout")
@@ -157,7 +173,7 @@ public class SecurityConfig {
                         .loginProcessingUrl("/login")
                         .usernameParameter("email")
                         .passwordParameter("password")
-                        // ログイン成功時に「ログインしました」の通知を出す
+                        // ログイン成功時に「ログインしました。ようこそ、〇〇様」の通知を出す
                         .successHandler(memberLoginSuccessHandler())
                         .failureUrl("/login?error"))
                 .logout(logout -> logout
