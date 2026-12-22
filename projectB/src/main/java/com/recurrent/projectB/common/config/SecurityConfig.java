@@ -121,8 +121,8 @@ public class SecurityConfig {
                         .loginProcessingUrl("/admin/login")
                         .usernameParameter("username")
                         .passwordParameter("password")
-                        // ログイン後の画面（/admin の画面がまだないため、注文一覧へ）
-                        .defaultSuccessUrl("/admin/order", true)
+                        // ログイン後は管理者ダッシュボードへ
+                        .defaultSuccessUrl("/admin", true)
                         .failureUrl("/admin/login?error"))
                 .logout(logout -> logout
                         .logoutUrl("/admin/logout")
