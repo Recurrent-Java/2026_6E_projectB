@@ -28,7 +28,7 @@
     loginName   … 会員の氏名（例：山田 花子）。null のときは「ログイン」「新規会員登録」を表示
     ticketCount … 投票券の枚数
     cartCount   … カートの商品数（0 のときはバッジを出さない）
-    megaRegions・megaCategories … グローバルナビのプルダウンに出す地方・カテゴリ
+    megaRegions・megaCategories … グローバルナビのプルダウンに出す地方・カテゴリ（megaCategories はフッターの CATEGORY でも使う）
 
   通知（トースト）… footer に入っている。Controller で次のように入れると、移動先の画面の下に表示される
     redirectAttributes.addFlashAttribute("toast", "カートに追加しました（1点）");
@@ -218,20 +218,88 @@
 
 <!-- ===== フッター ===== -->
 <footer th:fragment="footer" class="site">
-	<div class="ft">
-		<a class="logo" th:href="@{/}" href="#" aria-label="47 Sweets トップへ">
-			<span class="brand"><span class="brand-47">47</span><span class="brand-name">Sweets</span></span>
-		</a>
-		<p class="ft-desc">全国47都道府県のご当地スイーツを、地域や種類から探してご自宅に取り寄せられる通販サイト。</p>
+
+	<!-- 上段：ご案内（アイコン＋説明） -->
+	<div class="ft-info">
+		<div class="ft-info-in">
+			<a class="ft-card" th:href="@{/inquiry}" href="#">
+				<svg viewBox="0 0 50 46" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"
+					stroke-linecap="round" aria-hidden="true">
+					<path d="M10 4h30a5 5 0 0 1 5 5v19a5 5 0 0 1-5 5H19l-7 8v-8h-2a5 5 0 0 1-5-5V9a5 5 0 0 1 5-5z" />
+					<path d="M12 12h26M12 17.5h26M12 23h26M12 28.5h26" />
+				</svg>
+				<span class="ft-card-ttl">お問い合わせ</span>
+				<span class="ft-card-tx">ご不明な点がございましたら、<br>お問い合わせください。</span>
+			</a>
+			<a class="ft-card" th:href="@{/guide}" href="#">
+				<svg viewBox="0 0 52 46" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"
+					stroke-linecap="round" aria-hidden="true">
+					<path d="M26 10c-6-4-14-5-21-3v32c7-2 15-1 21 3z" />
+					<path d="M26 10c6-4 14-5 21-3v32c-7-2-15-1-21 3z" />
+					<path d="M9 14h13M9 19h13M9 24h13M9 29h13M9 34h13M30 14h13M30 19h13M30 24h13M30 29h13M30 34h13" />
+				</svg>
+				<span class="ft-card-ttl">ご利用ガイド</span>
+				<span class="ft-card-tx">当ショップをはじめてご利用に<br>なられる方はこちらをお読み下さい。</span>
+			</a>
+			<a class="ft-card" th:href="@{/faq}" href="#">
+				<svg viewBox="0 0 64 40" aria-hidden="true">
+					<path fill="currentColor" d="M2 5h14v5H8v5.5h7v5H8V33H2z" />
+					<path fill="currentColor" fill-rule="evenodd"
+						d="M21.5 5h6.5l10.5 28h-6.6l-1.9-5.4h-10l-1.9 5.4H12zM21.6 22.8h6.8L25 13z" />
+					<circle cx="47" cy="18.5" r="11.2" fill="none" stroke="currentColor" stroke-width="5.6" />
+					<path d="M50 24.5l9 8.5" stroke="currentColor" stroke-width="5.6" stroke-linecap="round" />
+				</svg>
+				<span class="ft-card-ttl">FAQ</span>
+				<span class="ft-card-tx">よくある質問はこちらから<br>ご覧ください。</span>
+			</a>
+		</div>
 	</div>
-	<nav class="ft-links" aria-label="サイトのご案内">
-		<a th:href="@{/guide}" href="#">ご利用ガイド</a>
-		<a th:href="@{/faq}" href="#">よくあるお問い合わせ</a>
-		<a th:href="@{/terms}" href="#">利用規約</a>
-		<a th:href="@{/privacy}" href="#">プライバシーポリシー</a>
-		<a th:href="@{/law}" href="#">特定商取引法に基づく表記</a>
-	</nav>
-	<div class="copy">© 2026 47 Sweets</div>
+
+	<!-- 下段：ロゴ・サイト内のリンク -->
+	<div class="ft">
+		<div class="ft-brand">
+			<a class="logo" th:href="@{/}" href="#" aria-label="47 Sweets トップへ">
+				<span class="brand"><span class="brand-47">47</span><span class="brand-name">Sweets</span></span>
+			</a>
+			<p class="ft-desc">全国47都道府県のご当地スイーツを、<br>地域や種類から探してご自宅に取り寄せられる通販サイト。</p>
+		</div>
+
+		<nav class="ft-nav" aria-label="サイトのご案内">
+			<div class="ft-col">
+				<p class="ft-ttl">SEARCH</p>
+				<ul>
+					<li><a th:href="@{/#top-map}" href="#">地域からスイーツを探す</a></li>
+					<li><a th:href="@{/product}" href="#">スイーツの種類から探す</a></li>
+					<li><a th:href="@{/ranking}" href="#">人気投票ランキング</a></li>
+				</ul>
+			</div>
+			<div class="ft-col">
+				<p class="ft-ttl">CATEGORY</p>
+				<ul>
+					<li th:each="c : ${megaCategories}"><a th:href="@{/product/category/{id}(id=${c.id})}" href="#"
+							th:text="${c.name}">カテゴリ</a></li>
+				</ul>
+			</div>
+			<div class="ft-col">
+				<p class="ft-ttl">GUIDE</p>
+				<ul>
+					<li><a th:href="@{/guide}" href="#">ご利用ガイド</a></li>
+					<li><a th:href="@{/faq}" href="#">よくあるお問い合わせ</a></li>
+					<li><a th:href="@{/inquiry}" href="#">お問い合わせ</a></li>
+				</ul>
+			</div>
+			<div class="ft-col">
+				<p class="ft-ttl">POLICY</p>
+				<ul>
+					<li><a th:href="@{/terms}" href="#">利用規約</a></li>
+					<li><a th:href="@{/privacy}" href="#">プライバシーポリシー</a></li>
+					<li><a th:href="@{/law}" href="#">特定商取引法に基づく表記</a></li>
+				</ul>
+			</div>
+		</nav>
+	</div>
+
+	<div class="copy">© 2026 愛と勇気制作本部</div>
 
 	<!-- 通知（トースト）：Controller で redirectAttributes.addFlashAttribute("toast", "メッセージ") を入れると、移動先の画面の下に約2.6秒表示（shop/js/header.js） -->
 	<div class="toast" th:if="${toast != null}" th:text="${toast}" role="status" aria-live="polite">カートに追加しました（1点）</div>
