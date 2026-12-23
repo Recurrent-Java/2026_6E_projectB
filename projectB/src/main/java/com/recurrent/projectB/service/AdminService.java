@@ -202,7 +202,7 @@ public class AdminService {
                         currentAdmin.getPasswordHash())) {
 
             throw new IllegalArgumentException(
-                    "パスワードが正しくありません。");
+                    "あなたのパスワードが正しくありません。");
         }
     }
 
