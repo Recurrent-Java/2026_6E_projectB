@@ -61,8 +61,8 @@ public class AdminProductService {
 			"uploads",
 			"products");
 
-	// 商品画像の最大容量（1MB）
-	private static final long MAX_FILE_SIZE = 1L * 1024 * 1024;
+	// 商品画像の最大容量（5MB）
+	private static final long MAX_FILE_SIZE = 5L * 1024 * 1024;
 
 	// 画像の最大幅・高さ
 	private static final int MAX_DIMENSION = 4096;

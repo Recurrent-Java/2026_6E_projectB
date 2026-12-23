@@ -112,6 +112,7 @@ document.addEventListener("DOMContentLoaded", function() {
     /* =========================================================
        数量の −・＋ ボタン（1より小さくはならない・上限なし）
        ========================================================= */
+
     document.querySelectorAll(".qty").forEach(function(box) {
 
         const input = box.querySelector("input");
@@ -127,14 +128,16 @@ document.addEventListener("DOMContentLoaded", function() {
 
     /* =========================================================
        カートに追加（画面を移動せずに送る）
-       ・成功：ヘッダーのカート点数を cartCount に書き換え、通知を表示
-       ・失敗（入力エラーなど）：message を通知で表示
+       ・成功：ヘッダーのカート点数を書き換え、通知を表示
+       ・失敗：エラーメッセージを通知で表示
        ・未ログイン：ログイン画面へ移動
-       ・送信中はボタンを押せないようにする（二重送信防止）
+       ・送信中はボタンを無効化
+       ・通信完了後も一定時間は連続押下を防止
        ========================================================= */
 
     // 画面下の通知（共通の showToast があればそれを使う）
     let toastTimer = null;
+
     function showMessage(message) {
 
         if (typeof window.showToast === "function") {
@@ -143,6 +146,7 @@ document.addEventListener("DOMContentLoaded", function() {
         }
 
         let toast = document.querySelector(".toast");
+
         if (!toast) {
             toast = document.createElement("div");
             toast.className = "toast";
@@ -150,14 +154,18 @@ document.addEventListener("DOMContentLoaded", function() {
             toast.setAttribute("aria-live", "polite");
             document.body.appendChild(toast);
         }
+
         toast.textContent = message;
         toast.classList.remove("show");
+
         requestAnimationFrame(function() {
             requestAnimationFrame(function() {
                 toast.classList.add("show");
             });
         });
+
         clearTimeout(toastTimer);
+
         toastTimer = setTimeout(function() {
             toast.classList.remove("show");
         }, 2600);
@@ -166,7 +174,9 @@ document.addEventListener("DOMContentLoaded", function() {
     // ヘッダーのカート点数を書き換える
     function updateCartCount(count) {
 
-        const cartLink = document.querySelector('.hd-actions a[href$="/cart"]');
+        const cartLink =
+            document.querySelector('.hd-actions a[href$="/cart"]');
+
         if (!cartLink) {
             return;
         }
@@ -174,81 +184,130 @@ document.addEventListener("DOMContentLoaded", function() {
         let badge = cartLink.querySelector(".badge");
 
         if (count > 0) {
+
             if (!badge) {
                 badge = document.createElement("span");
                 badge.className = "badge";
                 cartLink.appendChild(badge);
             }
+
             badge.textContent = count;
+
         } else if (badge) {
+
             badge.remove();
         }
     }
 
+    // カート追加フォームを取得
     const cartForm = document.querySelector(".cart-form");
 
     if (cartForm) {
 
-        const cartButton = cartForm.querySelector('[type="submit"]');
+        // カート追加ボタンを取得
+        const cartButton =
+            cartForm.querySelector('[type="submit"]');
+
+        // 送信中・連続押下防止フラグ
         let sending = false;
 
+        // 通信完了後の連続押下防止時間（0.7秒）
+        const CART_LOCK_TIME = 700;
+
+        // カート追加処理
         cartForm.addEventListener("submit", async function(event) {
 
             // 通常の送信（画面の移動）はしない
             event.preventDefault();
 
-            // 送信中なら何もしない（二重送信防止）
+            // 送信中または連続押下防止中なら何もしない
             if (sending) {
                 return;
             }
+
+            // 送信中にする
             sending = true;
+
+            // カート追加ボタンを無効化
             if (cartButton) {
                 cartButton.disabled = true;
             }
 
             try {
-                // productId・quantity・CSRFトークンを送る
+
+                // 商品ID・数量・CSRFトークンを送る
                 const response = await fetch(cartForm.action, {
                     method: "POST",
                     body: new FormData(cartForm),
-                    headers: { "Accept": "application/json" },
-                    redirect: "manual"   // ログイン画面への移動は、裏側では追いかけない
+                    headers: {
+                        "Accept": "application/json"
+                    },
+                    redirect: "manual"
                 });
 
-                // 未ログイン → ログイン画面へ移動
+                // 未ログインの場合はログイン画面へ移動
                 if (response.type === "opaqueredirect") {
-                    location.href = cartForm.dataset.loginUrl || "/login";
+
+                    location.href =
+                        cartForm.dataset.loginUrl || "/login";
+
                     return;
                 }
 
                 // セッション切れなど
                 if (response.status === 401 || response.status === 403) {
-                    showMessage("ページを再読み込みしてから、もう一度お試しください");
+
+                    showMessage(
+                        "ページを再読み込みしてから、もう一度お試しください"
+                    );
+
                     return;
                 }
 
+                // レスポンスを取得
                 const data = await response.json().catch(function() {
                     return {};
                 });
 
-                // 入力エラーなど（HTTP 400 または success が false）
+                // 入力エラーなど
                 if (!response.ok || data.success === false) {
-                    showMessage(data.message || "カートに追加できませんでした");
+
+                    showMessage(
+                        data.message || "カートに追加できませんでした"
+                    );
+
                     return;
                 }
 
-                // 成功
+                // ヘッダーのカート点数を更新
                 updateCartCount(data.cartCount);
-                showMessage(data.message || "カートに追加しました");
+
+                // 更新完了通知
+                showMessage(
+                    data.message || "カートに追加しました"
+                );
 
             } catch (error) {
-                showMessage("通信に失敗しました。もう一度お試しください");
+
+                // 通信エラー
+                showMessage(
+                    "通信に失敗しました。もう一度お試しください"
+                );
 
             } finally {
-                sending = false;
-                if (cartButton) {
-                    cartButton.disabled = false;
-                }
+
+                // 通信完了後も0.7秒間は連続押下を防止する
+                setTimeout(function() {
+
+                    // 送信中フラグを解除
+                    sending = false;
+
+                    // カート追加ボタンを有効化
+                    if (cartButton) {
+                        cartButton.disabled = false;
+                    }
+
+                }, CART_LOCK_TIME);
             }
         });
     }
