@@ -4,7 +4,6 @@
 <head>
     <th:block th:replace="~{fragments/admin :: head}"></th:block>
     <title>会員一覧｜47 SWEETS 管理画面</title>
-
     <link rel="stylesheet" th:href="@{/admin/css/user.css}">
 </head>
 
@@ -27,13 +26,17 @@
 
                 <h1>会員一覧</h1>
 
-                <!-- 会員検索 -->
+                <!-- ========================================
+                     会員検索・ステータス絞り込み
+                     ======================================== -->
+
                 <div class="user-toolbar">
 
                     <form th:action="@{/admin/users}"
                           method="get"
                           class="user-search-form">
 
+                        <!-- キーワード検索 -->
                         <input type="search"
                                class="input user-search"
                                id="keyword"
@@ -42,19 +45,52 @@
                                aria-label="会員検索"
                                placeholder="氏名・メール・電話番号・住所で検索">
 
+                        <!-- 会員ステータス -->
+                        <select class="select"
+                                id="status"
+                                name="status"
+                                aria-label="会員ステータス">
+
+                            <option value="">すべて</option>
+
+                            <option value="有効"
+                                    th:selected="${status == '有効'}">
+                                有効
+                            </option>
+
+                            <option value="退会済み"
+                                    th:selected="${status == '退会済み'}">
+                                退会済み
+                            </option>
+
+                        </select>
+
+                        <!-- 検索ボタン -->
+                        <button type="submit"
+                                class="btn btn-main btn-sm">
+                            検索
+                        </button>
+
+                        <!-- クリアボタン -->
+                        <a th:href="@{/admin/users}"
+                           class="btn btn-line btn-sm">
+                            クリア
+                        </a>
+
                     </form>
 
                     <!-- 検索結果件数 -->
                     <span class="user-result-count"
-                          th:text="|${resultCount}名 / 全${totalCount}名|">
-                        0名 / 全0名
+                          th:text="|検索結果： ${resultCount} 件|">
+                        検索結果： 0 件
                     </span>
 
                 </div>
 
-                
+                <!-- ========================================
+                     会員一覧
+                     ======================================== -->
 
-                <!-- 会員一覧 -->
                 <div class="tbl-wrap">
 
                     <table class="tbl user-table">
@@ -69,19 +105,26 @@
                                 <th>投票券</th>
                                 <th>注文数</th>
                                 <th>登録日</th>
+                                <th>ステータス</th>
                                 <th>操作</th>
                             </tr>
                         </thead>
 
                         <tbody>
 
-                            <tr th:each="user : ${users}">
+                            <tr th:each="user : ${users}"
+                                th:classappend="${user.status == '退会済み'}
+                                    ? 'row-del' : ''">
 
                                 <!-- 会員ID -->
-                                <td th:text="${user.userId}">1</td>
+                                <td th:text="${user.userId}">
+                                    1
+                                </td>
 
                                 <!-- 氏名 -->
-                                <td th:text="${user.name}">会員名</td>
+                                <td th:text="${user.name}">
+                                    会員名
+                                </td>
 
                                 <!-- メールアドレス -->
                                 <td th:text="${user.email}">
@@ -91,8 +134,8 @@
                                 <!-- 電話番号 -->
                                 <td th:text="${user.phoneNumber != null
                                     and !user.phoneNumber.isBlank()
-                                    ? user.phoneNumber : '－'}">
-                                    －
+                                    ? user.phoneNumber : '未登録'}">
+                                    未登録
                                 </td>
 
                                 <!-- 住所 -->
@@ -113,9 +156,20 @@
 
                                 <!-- 登録日 -->
                                 <td th:text="${user.createdAt != null
-                                    ? #temporals.format(user.createdAt, 'yyyy/MM/dd')
+                                    ? #temporals.format(
+                                        user.createdAt, 'yyyy/MM/dd')
                                     : '－'}">
                                     －
+                                </td>
+
+                                <!-- 会員ステータス -->
+                                <td>
+                                    <span class="st"
+                                          th:classappend="${user.status == '有効'}
+                                              ? 'st-2' : 'st-3'"
+                                          th:text="${user.status}">
+                                        有効
+                                    </span>
                                 </td>
 
                                 <!-- 削除ボタン -->
@@ -123,7 +177,9 @@
                                     <button type="button"
                                             class="btn user-delete-btn"
                                             th:data-user-id="${user.userId}"
-                                            th:data-user-name="${user.name}">
+                                            th:data-user-name="${user.name}"
+                                            th:data-unshipped-count="${user.unshippedOrderCount}"
+                                            th:disabled="${user.status == '退会済み'}">
                                         削除
                                     </button>
                                 </td>
@@ -156,7 +212,7 @@
     </div>
 
     <!-- ========================================
-         削除確認モーダル
+         削除確認・削除不可モーダル
          ======================================== -->
 
     <dialog id="deleteModal"
@@ -166,12 +222,19 @@
         <form th:action="@{/admin/users/delete}"
               method="post">
 
+            <!-- 削除対象の会員ID -->
             <input type="hidden"
                    id="deleteUserId"
                    name="userId">
 
             <!-- 削除確認メッセージ -->
             <p id="deleteMessage"></p>
+
+            <!-- 削除不可の理由 -->
+            <p id="deleteDetail"
+               class="user-delete-detail"
+               hidden>
+            </p>
 
             <!-- 操作ボタン -->
             <div class="user-modal-actions">
@@ -183,6 +246,7 @@
                 </button>
 
                 <button type="submit"
+                        id="confirmDelete"
                         class="btn user-delete-btn">
                     削除する
                 </button>
@@ -193,10 +257,9 @@
 
     </dialog>
 
-    
-
     <!-- 会員管理専用JavaScript -->
     <script th:src="@{/admin/js/user.js}" defer></script>
 
 </body>
+
 </html>

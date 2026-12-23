@@ -25,27 +25,28 @@ public class AdminUserController {
 
     private final AdminUserService adminUserService;
 
-    // ========================================
-    // 会員一覧・検索画面
-    // ========================================
-    @GetMapping
-    public String userList(
-            @RequestParam(required = false) String keyword,
-            Model model) {
+ // ========================================
+ // 会員一覧・検索画面
+ // ========================================
 
-        // 会員一覧を取得
-        List<AdminUserListDto> users =
-                adminUserService.searchUsers(keyword);
+ @GetMapping
+ public String userList(
+         @RequestParam(required = false) String keyword,
+         @RequestParam(required = false) String status,
+         Model model) {
 
-        // 画面表示用の情報を設定
-        model.addAttribute("users", users);
-        model.addAttribute("keyword", keyword);
-        model.addAttribute("resultCount", users.size());
-        model.addAttribute("totalCount",
-                adminUserService.getTotalCount());
+     List<AdminUserListDto> users =
+             adminUserService.searchUsers(keyword, status);
 
-        return "admin/user/list";
-    }
+     model.addAttribute("users", users);
+     model.addAttribute("keyword", keyword);
+     model.addAttribute("status", status);
+     model.addAttribute("resultCount", users.size());
+     model.addAttribute("totalCount",
+             adminUserService.getTotalCount());
+
+     return "admin/user/list";
+ }
 
     // ========================================
     // 管理者による会員削除
