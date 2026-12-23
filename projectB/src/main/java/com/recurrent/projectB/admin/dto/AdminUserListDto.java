@@ -35,4 +35,10 @@ public class AdminUserListDto {
 
     // 会員登録日
     private LocalDateTime createdAt;
+
+    // 会員ステータス
+    private String status;
+
+    // 未発送注文数
+    private long unshippedOrderCount;
 }

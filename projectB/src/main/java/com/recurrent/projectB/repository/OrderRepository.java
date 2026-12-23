@@ -20,6 +20,11 @@ public interface OrderRepository extends JpaRepository<Order, Integer> {
     // 会員ごとの全注文数を取得（キャンセル済みを含む）
     long countByUserUserId(Integer userId);
 
+    // 会員ごとの未発送注文数を取得
+    long countByUserUserIdAndShippingStatusIn(
+            Integer userId,
+            List<String> shippingStatuses);
+
     // 注文IDと会員IDから注文情報を取得
     Optional<Order> findByOrderIdAndUserUserId(
             Integer orderId, Integer userId);

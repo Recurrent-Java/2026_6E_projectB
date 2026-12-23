@@ -21,7 +21,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const editMessage = document.getElementById('adminEditMessage');
     const editCurrentPassword = document.getElementById('editCurrentPassword');
     const cancelEdit = document.getElementById('cancelAdminEdit');
+    const editForm = document.getElementById('adminEditForm');
+    const editError = document.getElementById('adminEditError');
+    const editSubmitButton = editForm.querySelector('button[type="submit"]');
 
+    let editSubmitting = false;
 
     // ========================================
     // 通常表示と編集表示の切り替え
@@ -53,6 +57,18 @@ document.addEventListener('DOMContentLoaded', () => {
         row.querySelector('.edit-password').value = '';
 
         setEditing(row, false);
+    }
+
+    // ========================================
+    // 編集エラー表示のリセット
+    // ========================================
+
+    function clearEditError() {
+
+        editError.textContent = '';
+        editError.hidden = true;
+
+        editCurrentPassword.classList.remove('is-error');
     }
 
 
@@ -99,7 +115,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         saveButton.addEventListener('click', () => {
 
-            const username = usernameInput.value.trim();
+            const username = usernameInput.value;
             const password = passwordInput.value;
 
             // ユーザー名の入力確認
@@ -114,10 +130,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            if (username.length > 20) {
+            // 半角英数字・アンダーバー3〜20文字
+            if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) {
 
                 window.showToast(
-                    'ユーザー名は20文字以内で入力してください。',
+                    'ユーザー名は半角英数字・アンダーバー3〜20文字で入力してください。',
                     false
                 );
 
@@ -129,12 +146,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (password !== '') {
 
                 const passwordPattern =
-                    /^(?=.*[a-zA-Z])(?=.*[0-9]).{8,}$/;
+                    /^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9]).{8,}$/;
 
                 if (!passwordPattern.test(password)) {
 
                     window.showToast(
-                        'パスワードは英字と数字を含む8文字以上にしてください',
+                        'パスワードは8文字以上で、英大文字・英小文字・数字を含めてください。',
                         false
                     );
 
@@ -163,6 +180,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 `管理者「${row.dataset.adminName}」を更新しますか？`;
 
             editCurrentPassword.value = '';
+
+            clearEditError();
 
             editModal.showModal();
             editCurrentPassword.focus();
@@ -208,6 +227,102 @@ document.addEventListener('DOMContentLoaded', () => {
 
     });
 
+    // ========================================
+    // 管理者編集フォームの送信
+    // ========================================
+
+    editForm.addEventListener('submit', async event => {
+
+        // 通常のフォーム送信を停止
+        event.preventDefault();
+
+        // 二重送信を防止
+        if (editSubmitting) {
+            return;
+        }
+
+        clearEditError();
+
+        editSubmitting = true;
+        editSubmitButton.disabled = true;
+        cancelEdit.disabled = true;
+
+        try {
+
+            // CSRFトークンを含むフォーム情報を取得
+            const formData = new URLSearchParams(
+                new FormData(editForm)
+            );
+
+            // サーバーへ編集内容を送信
+            const response = await fetch(editForm.action, {
+
+                method: 'POST',
+
+                headers: {
+                    'Accept': 'application/json'
+                },
+
+                body: formData
+            });
+
+            // セッション切れなどによる画面遷移
+            if (response.redirected) {
+
+                window.location.assign(response.url);
+                return;
+            }
+
+            // JSON形式以外のエラーへの対応
+            const contentType =
+                response.headers.get('content-type') || '';
+
+            if (!contentType.includes('application/json')) {
+
+                throw new Error('予期しない応答');
+            }
+
+            const result = await response.json();
+
+            // 更新成功
+            if (response.ok && result.redirectUrl) {
+
+                window.location.assign(result.redirectUrl);
+                return;
+            }
+
+            // 入力エラー・本人確認エラー
+            editError.textContent =
+                result.message || '管理者情報を更新できませんでした。';
+
+            editError.hidden = false;
+
+            editCurrentPassword.classList.add('is-error');
+
+            // 本人確認パスワードだけクリア
+            editCurrentPassword.value = '';
+
+            editCurrentPassword.focus();
+
+        } catch (error) {
+
+            // 通信エラー
+            editError.textContent =
+                '更新結果を確認できませんでした。一覧を確認してから再実行してください。';
+
+            editError.hidden = false;
+
+            editCurrentPassword.value = '';
+            editCurrentPassword.focus();
+
+        } finally {
+
+            editSubmitting = false;
+            editSubmitButton.disabled = false;
+            cancelEdit.disabled = false;
+        }
+
+    });
 
     // ========================================
     // 編集モーダルのキャンセル
@@ -215,7 +330,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     cancelEdit.addEventListener('click', () => {
 
-        editModal.close();
+        if (!editSubmitting) {
+            editModal.close();
+        }
+    });
+
+    // 通信中はEscキーによる閉じ操作も防止
+    editModal.addEventListener('cancel', event => {
+
+        if (editSubmitting) {
+            event.preventDefault();
+        }
     });
 
     editModal.addEventListener('close', () => {
@@ -224,8 +349,9 @@ document.addEventListener('DOMContentLoaded', () => {
         editUsername.value = '';
         editPassword.value = '';
         editCurrentPassword.value = '';
-    });
 
+        clearEditError();
+    });
 
     // ========================================
     // 削除モーダルのキャンセル

@@ -2,7 +2,6 @@ package com.recurrent.projectB.admin.form;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -13,14 +12,17 @@ public class AdminRegisterForm {
 
     // ユーザー名
     @NotBlank(message = "ユーザー名を入力してください。")
-    @Size(max = 20, message = "ユーザー名は20文字以内で入力してください。")
+    @Pattern(
+        regexp = "^[a-zA-Z0-9_]{3,20}$",
+        message = "ユーザー名は半角英数字・アンダーバー3〜20文字で入力してください。"
+    )
     private String username;
 
     // 新規管理者のパスワード
     @NotBlank(message = "パスワードを入力してください。")
     @Pattern(
-        regexp = "^(?=.*[a-zA-Z])(?=.*[0-9]).{8,}$",
-        message = "パスワードは英字と数字を含む8文字以上で入力してください。"
+        regexp = "^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9]).{8,}$",
+        message = "パスワードは8文字以上で、英大文字・英小文字・数字を含めてください。"
     )
     private String password;
 

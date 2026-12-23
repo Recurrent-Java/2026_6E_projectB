@@ -14,9 +14,6 @@ import com.recurrent.projectB.repository.UserRepository;
 
 import lombok.RequiredArgsConstructor;
 
-/**
- * 管理者側の会員管理
- */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -27,30 +24,30 @@ public class AdminUserService {
     private final UserService userService;
 
     // ========================================
-    // 有効な会員を取得
+    // 全会員を取得（退会済みを含む）
     // ========================================
+
     public List<User> findAllUsers() {
 
         return userRepository.findAll(
-                Sort.by(Sort.Direction.DESC, "userId"))
-                .stream()
-                .filter(user ->
-                        User.STATUS_ACTIVE.equals(user.getStatus()))
-                .toList();
+                Sort.by(Sort.Direction.DESC, "userId"));
     }
 
     // ========================================
-    // 有効な会員の総数を取得
+    // 全会員の総数を取得
     // ========================================
+
     public long getTotalCount() {
 
-        return findAllUsers().size();
+        return userRepository.count();
     }
 
     // ========================================
-    // 会員を検索
+    // 会員検索・ステータス絞り込み
     // ========================================
-    public List<AdminUserListDto> searchUsers(String keyword) {
+
+    public List<AdminUserListDto> searchUsers(
+            String keyword, String status) {
 
         List<User> users = findAllUsers();
 
@@ -69,7 +66,15 @@ public class AdminUserService {
                     .toList();
         }
 
-        // 一覧表示用DTOに変換
+        // 会員ステータスで絞り込み
+        if (status != null && !status.isBlank()) {
+
+            users = users.stream()
+                    .filter(user ->
+                            status.equals(user.getStatus()))
+                    .toList();
+        }
+
         return users.stream()
                 .map(this::toListDto)
                 .toList();
@@ -78,7 +83,9 @@ public class AdminUserService {
     // ========================================
     // キーワードの部分一致確認
     // ========================================
-    private boolean containsKeyword(String value, String keyword) {
+
+    private boolean containsKeyword(
+            String value, String keyword) {
 
         return value != null
                 && value.toLowerCase(Locale.ROOT)
@@ -88,6 +95,7 @@ public class AdminUserService {
     // ========================================
     // EntityからDTOへ変換
     // ========================================
+
     private AdminUserListDto toListDto(User user) {
 
         AdminUserListDto dto = new AdminUserListDto();
@@ -99,11 +107,19 @@ public class AdminUserService {
         dto.setAddress(user.getAddress());
         dto.setVotingTickets(user.getVotingTickets());
         dto.setCreatedAt(user.getCreatedAt());
+        dto.setStatus(user.getStatus());
 
-        // 会員ごとの全注文数を取得
+        // 全注文数
         dto.setOrderCount(
                 orderRepository.countByUserUserId(
                         user.getUserId()));
+
+        // 未発送注文数
+        dto.setUnshippedOrderCount(
+                orderRepository
+                    .countByUserUserIdAndShippingStatusIn(
+                        user.getUserId(),
+                        List.of("注文受付", "発送準備中")));
 
         return dto;
     }
@@ -111,10 +127,10 @@ public class AdminUserService {
     // ========================================
     // 管理者による会員削除（論理削除）
     // ========================================
+
     @Transactional
     public String deleteUser(Integer userId) {
 
-        // 削除対象の会員情報を取得
         User user = userService.getActiveUser(userId);
 
         String name = user.getName();
@@ -122,7 +138,6 @@ public class AdminUserService {
         // 既存の退会処理を利用
         userService.withdraw(userId);
 
-        // 削除完了メッセージ用に氏名を返す
         return name;
     }
 }

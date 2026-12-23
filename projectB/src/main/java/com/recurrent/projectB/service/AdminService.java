@@ -33,8 +33,7 @@ public class AdminService {
     public Admin getAdmin(Integer adminId) {
 
         return adminRepository.findById(adminId)
-                .orElseThrow(() ->
-                    new IllegalArgumentException(
+                .orElseThrow(() -> new IllegalArgumentException(
                         "管理者情報が見つかりません。"));
     }
 
@@ -55,8 +54,8 @@ public class AdminService {
                     dto.setAdminId(admin.getAdminId());
                     dto.setUsername(admin.getUsername());
                     dto.setCurrentAdmin(
-                        Objects.equals(
-                            admin.getAdminId(), currentAdminId));
+                            Objects.equals(
+                                    admin.getAdminId(), currentAdminId));
 
                     return dto;
                 })
@@ -74,14 +73,14 @@ public class AdminService {
 
         // 操作する管理者の本人確認
         verifyCurrentPassword(
-            currentAdminId, form.getCurrentPassword());
+                currentAdminId, form.getCurrentPassword());
 
         String username = validateUsername(form.getUsername());
 
         // ユーザー名の重複確認
         if (adminRepository.existsByUsername(username)) {
             throw new IllegalArgumentException(
-                "このユーザー名は既に使用されています。");
+                    "このユーザー名は既に使用されています。");
         }
 
         // パスワードの入力条件確認
@@ -93,7 +92,7 @@ public class AdminService {
                 form.getConfirmPassword())) {
 
             throw new IllegalArgumentException(
-                "パスワードと確認用パスワードが一致しません。");
+                    "パスワードと確認用パスワードが一致しません。");
         }
 
         // 管理者情報の作成
@@ -101,7 +100,7 @@ public class AdminService {
 
         admin.setUsername(username);
         admin.setPasswordHash(
-            passwordEncoder.encode(form.getPassword()));
+                passwordEncoder.encode(form.getPassword()));
 
         adminRepository.saveAndFlush(admin);
 
@@ -119,7 +118,7 @@ public class AdminService {
 
         // 操作する管理者の本人確認
         verifyCurrentPassword(
-            currentAdminId, form.getCurrentPassword());
+                currentAdminId, form.getCurrentPassword());
 
         // 編集対象の管理者を取得
         Admin admin = getAdmin(form.getAdminId());
@@ -131,7 +130,7 @@ public class AdminService {
                 username, admin.getAdminId())) {
 
             throw new IllegalArgumentException(
-                "このユーザー名は既に使用されています。");
+                    "このユーザー名は既に使用されています。");
         }
 
         // ユーザー名の変更
@@ -144,7 +143,7 @@ public class AdminService {
             validatePassword(form.getPassword());
 
             admin.setPasswordHash(
-                passwordEncoder.encode(form.getPassword()));
+                    passwordEncoder.encode(form.getPassword()));
         }
 
         adminRepository.saveAndFlush(admin);
@@ -166,12 +165,12 @@ public class AdminService {
                 form.getAdminId(), currentAdminId)) {
 
             throw new IllegalArgumentException(
-                "自分自身のアカウントは削除できません。");
+                    "自分自身のアカウントは削除できません。");
         }
 
         // 操作する管理者の本人確認
         verifyCurrentPassword(
-            currentAdminId, form.getCurrentPassword());
+                currentAdminId, form.getCurrentPassword());
 
         // 削除対象の管理者を取得
         Admin admin = getAdmin(form.getAdminId());
@@ -197,13 +196,13 @@ public class AdminService {
 
         if (currentPassword == null
                 || currentPassword.getBytes(
-                    StandardCharsets.UTF_8).length > 72
+                        StandardCharsets.UTF_8).length > 72
                 || !passwordEncoder.matches(
-                    currentPassword,
-                    currentAdmin.getPasswordHash())) {
+                        currentPassword,
+                        currentAdmin.getPasswordHash())) {
 
             throw new IllegalArgumentException(
-                "パスワードが正しくありません。");
+                    "パスワードが正しくありません。");
         }
     }
 
@@ -216,15 +215,14 @@ public class AdminService {
         if (username == null || username.isBlank()) {
 
             throw new IllegalArgumentException(
-                "ユーザー名を入力してください。");
+                    "ユーザー名を入力してください。");
         }
 
-        username = username.strip();
-
-        if (username.length() > 20) {
+        // 半角英数字・アンダーバー3〜20文字
+        if (!username.matches("^[a-zA-Z0-9_]{3,20}$")) {
 
             throw new IllegalArgumentException(
-                "ユーザー名は20文字以内で入力してください。");
+                    "ユーザー名は半角英数字・アンダーバー3〜20文字で入力してください。");
         }
 
         return username;
@@ -236,12 +234,13 @@ public class AdminService {
 
     private void validatePassword(String password) {
 
+        // 英大文字・英小文字・数字を含む8文字以上
         if (password == null
                 || !password.matches(
-                    "^(?=.*[a-zA-Z])(?=.*[0-9]).{8,}$")) {
+                        "^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9]).{8,}$")) {
 
             throw new IllegalArgumentException(
-                "パスワードは英字と数字を含む8文字以上にしてください");
+                    "パスワードは8文字以上で、英大文字・英小文字・数字を含めてください。");
         }
 
         // BCryptの入力上限を確認
@@ -249,7 +248,7 @@ public class AdminService {
                 StandardCharsets.UTF_8).length > 72) {
 
             throw new IllegalArgumentException(
-                "パスワードは72バイト以内で入力してください。");
+                    "パスワードは72バイト以内で入力してください。");
         }
     }
 }

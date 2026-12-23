@@ -68,14 +68,13 @@
 
                                         <div class="admin-edit" hidden>
 
-                                            <input type="text"
-                                                   class="input edit-username"
-                                                   aria-label="ユーザー名"
-                                                   maxlength="20"
-                                                   th:value="${editingAdminId != null
-                                                       and editingAdminId == admin.adminId
-                                                       ? editForm.username
-                                                       : admin.username}">
+											<input type="text"
+											       class="input edit-username"
+											       aria-label="ユーザー名"
+											       th:value="${editingAdminId != null
+											           and editingAdminId == admin.adminId
+											           ? editForm.username
+											           : admin.username}">
 
                                         </div>
 
@@ -166,12 +165,12 @@
                                 <span class="req">必須</span>
                             </label>
 
-                            <input type="text"
-                                   class="input"
-                                   th:field="*{username}"
-                                   maxlength="20"
-                                   autocomplete="off"
-                                   required>
+							<input type="text"
+							       class="input"
+							       th:field="*{username}"
+							       placeholder="半角英数字・アンダーバー3〜20文字"
+							       autocomplete="off"
+							       required>
 
                         </div>
 
@@ -186,7 +185,7 @@
                                    id="password"
                                    name="password"
                                    class="input"
-                                   placeholder="英字と数字を含む8文字以上"
+                                   placeholder="英大文字・英小文字・数字を含む8文字以上"
                                    autocomplete="new-password"
                                    required>
 
@@ -328,8 +327,9 @@
         class="admin-confirm-modal"
         aria-labelledby="adminEditMessage">
 
-    <form th:action="@{/admin/register/edit}"
-          method="post">
+		<form id="adminEditForm"
+		      th:action="@{/admin/register/edit}"
+		      method="post">
 
         <input type="hidden"
                id="editAdminId"
@@ -351,17 +351,24 @@
            th:text="|本人確認のため、あなた（${currentAdminName}）のパスワードを入力してください|">
         </p>
 
-        <div class="field">
+		<div class="field">
 
-            <input type="password"
-                   id="editCurrentPassword"
-                   name="currentPassword"
-                   class="input"
-                   aria-label="本人確認パスワード"
-                   autocomplete="current-password"
-                   required>
+		    <input type="password"
+		           id="editCurrentPassword"
+		           name="currentPassword"
+		           class="input"
+		           aria-label="本人確認パスワード"
+		           autocomplete="current-password"
+		           required>
 
-        </div>
+		    <!-- 本人確認エラーメッセージ -->
+		    <p id="adminEditError"
+		       class="err"
+		       role="alert"
+		       hidden>
+		    </p>
+
+		</div>
 
         <div class="admin-modal-actions">
 
