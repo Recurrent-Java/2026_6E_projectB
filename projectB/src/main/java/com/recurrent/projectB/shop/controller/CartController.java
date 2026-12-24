@@ -55,9 +55,9 @@ public class CartController {
         if (addedQuantity < quantity) {
             return createCartResponse(
                     userId,
-                    "1商品" + CartService.MAX_QUANTITY_PER_ITEM
-                            + "個までのため、カートに追加しました（"
-                            + addedQuantity + "点）");
+                    "同じ商品は最大" + CartService.MAX_QUANTITY_PER_ITEM
+                            + "個までのため、" + addedQuantity
+                            + "個をカートに追加しました");
         }
 
         return createCartResponse(

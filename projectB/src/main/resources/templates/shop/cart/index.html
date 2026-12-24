@@ -54,7 +54,7 @@
 				<h1>ショッピングカート</h1>
 
 				<!-- 購入数の上限の案内（上限の50は CartService.MAX_QUANTITY_PER_ITEM と同じ値） -->
-				<p class="note mb-16">同じ商品は、一度に50個までご購入いただけます</p>
+				<p class="note mb-16">同じ商品は、一度に最大50個までご購入いただけます</p>
 
 				<div th:each="cart : ${cartList}" th:data-cart-id="${cart.cartId}" class="cart-item">
 
