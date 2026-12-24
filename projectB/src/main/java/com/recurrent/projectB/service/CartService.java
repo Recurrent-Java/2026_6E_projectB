@@ -82,8 +82,7 @@ public class CartService {
         // すでに上限数入っている場合は追加しない
         if (newQuantity <= currentQuantity) {
             throw new IllegalStateException(
-                    "この商品はカートに上限の" + MAX_QUANTITY_PER_ITEM
-                            + "個が入っているため、これ以上追加できません。");
+                    "この商品はこれ以上追加できません");
         }
 
         cart.setQuantity(newQuantity);

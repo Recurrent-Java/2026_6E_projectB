@@ -466,20 +466,16 @@
 }
 
 /* 商品名のリンク（商品詳細ページへ）
-   ふだん：黒い文字＋薄いオレンジの細い下線（押せる目印）
-   マウスを置いたとき：文字と下線が濃いオレンジ（カート画面の商品名と同じ動き） */
+   ふだん：黒い文字（下線なし）
+   マウスを置いたとき：文字が濃いオレンジ（カート画面の商品名と同じ動き） */
 .order-history-product-link {
 	color: var(--ink);
-	text-decoration: underline;
-	text-decoration-color: #F6B48C;
-	text-decoration-thickness: 1px;
-	text-underline-offset: 4px;
+	text-decoration: none;
 }
 
 .order-history-product-link:hover,
 .order-history-product-link:focus-visible {
 	color: var(--main-deep);
-	text-decoration-color: var(--main-deep);
 }
 
 /* 商品単価と数量 */
