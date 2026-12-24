@@ -8,49 +8,45 @@
 /* ---------- 検索バー ---------- */
 
 .admin-user-page .user-toolbar {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 16px;
-    margin-bottom: 16px;
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 16px;
+	margin-bottom: 16px;
 }
 
 .admin-user-page .user-search-form {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    width: auto;
-    max-width: 100%;
-    margin: 0;
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 10px;
+	width: auto;
+	max-width: 100%;
+	margin: 0;
 }
 
+/* 検索欄（見た目は共通パーツ input、横幅だけ指定） */
 .admin-user-page .user-search {
-    width: 340px;
-    max-width: 100%;
-    padding: 10px 16px;
-    border: 1px solid var(--line);
-    border-radius: var(--r-md);
-    background: var(--surface);
-    font-size: 14px;
+	width: 340px;
+	max-width: 100%;
 }
 
 
 /* 会員ステータス絞り込み */
 
 .admin-user-page .user-search-form .select {
-    width: auto;
-    min-width: 120px;
+	width: auto;
+	min-width: 120px;
 }
 
 
 /* 検索結果件数 */
 
 .admin-user-page .user-result-count {
-    color: var(--ink-2);
-    font-size: 13px;
-    font-weight: 700;
-    white-space: nowrap;
+	color: var(--ink-2);
+	font-size: 13px;
+	font-weight: 700;
+	white-space: nowrap;
 }
 
 
@@ -58,25 +54,25 @@
 
 .admin-user-page .user-table th,
 .admin-user-page .user-table td {
-    padding: 12px 10px;
-    vertical-align: middle;
+	padding: 12px 10px;
+	vertical-align: middle;
 }
 
 
 /* 氏名を太字にする */
 
 .admin-user-page .user-table td:nth-child(2) {
-    font-weight: 700;
+	font-weight: 700;
 }
 
 
 /* 住所の折り返し */
 
 .admin-user-page .user-table td.user-address {
-    white-space: normal;
-    min-width: 140px;
-    max-width: 240px;
-    overflow-wrap: anywhere;
+	white-space: normal;
+	min-width: 140px;
+	max-width: 240px;
+	overflow-wrap: anywhere;
 }
 
 
@@ -90,125 +86,98 @@
 .admin-user-page .user-table td:nth-child(9),
 .admin-user-page .user-table th:last-child,
 .admin-user-page .user-table td:last-child {
-    text-align: center;
+	text-align: center;
 }
 
 
-/* ---------- 削除ボタン ---------- */
-
-.admin-user-page .user-delete-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 6px 16px;
-    border: 1px solid var(--ng);
-    border-radius: 999px;
-    background: var(--surface);
-    color: var(--ng);
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 700;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: background-color .2s;
-}
-
-.admin-user-page .user-delete-btn:hover:not(:disabled) {
-    background: #FFF0ED;
-}
-
-
-/* 退会済み会員の削除ボタン */
-
-.admin-user-page .user-delete-btn:disabled {
-    opacity: .35;
-    cursor: not-allowed;
-}
+/* ---------- 削除ボタン ----------
+   見た目は共通パーツ（btn btn-ng btn-sm：common.css）を使う
+   退会済み会員のボタン（disabled）も共通の .btn[disabled] で薄く表示される */
 
 
 /* ---------- 検索結果0件 ---------- */
 
 .admin-user-page .user-empty {
-    padding: 40px 16px;
-    color: var(--ink-2);
-    text-align: center;
+	padding: 40px 16px;
+	color: var(--ink-2);
+	text-align: center;
 }
 
 .admin-user-page .user-empty p {
-    margin-bottom: 16px;
+	margin-bottom: 16px;
 }
 
 
 /* ---------- 削除確認・削除不可モーダル ---------- */
 
 .admin-user-page .user-delete-modal {
-    position: fixed;
-    inset: 0;
-    width: 420px;
-    max-width: calc(100% - 32px);
-    margin: auto;
-    padding: 28px 24px;
-    border: none;
-    border-radius: var(--r-lg);
-    background: var(--surface);
-    color: var(--ink);
-    text-align: center;
-    box-shadow: 0 8px 32px rgba(63, 22, 3, .15);
+	position: fixed;
+	inset: 0;
+	width: 420px;
+	max-width: calc(100% - 32px);
+	margin: auto;
+	padding: 28px 24px;
+	border: none;
+	border-radius: var(--r-lg);
+	background: var(--surface);
+	color: var(--ink);
+	text-align: center;
+	box-shadow: 0 8px 32px rgba(63, 22, 3, .15);
 }
 
 
 /* モーダル表示時の背景 */
 
 .admin-user-page .user-delete-modal::backdrop {
-    background: rgba(30, 12, 2, .5);
+	background: rgba(30, 12, 2, .5);
 }
 
 
 /* 削除確認メッセージ */
 
 .admin-user-page #deleteMessage {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 700;
-    overflow-wrap: anywhere;
+	margin: 0;
+	font-size: 16px;
+	font-weight: 700;
+	overflow-wrap: anywhere;
 }
 
 
 /* 削除できない理由 */
 
 .admin-user-page .user-delete-detail {
-    margin-top: 12px;
-    color: var(--ink-2);
-    font-size: 14px;
-    line-height: 1.7;
-    overflow-wrap: anywhere;
+	margin-top: 12px;
+	color: var(--ink-2);
+	font-size: 14px;
+	line-height: 1.7;
+	overflow-wrap: anywhere;
 }
 
 
 /* モーダル内のボタン配置 */
 
 .admin-user-page .user-modal-actions {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 12px;
-    margin-top: 24px;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	gap: 12px;
+	margin-top: 24px;
 }
 
 .admin-user-page .user-modal-actions .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 124px;
-    height: 44px;
-    padding: 0;
-    border-width: 1px;
-    border-radius: 999px;
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 700;
-    line-height: 1.5;
-    box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 124px;
+	height: 44px;
+	padding: 0;
+	border-width: 1px;
+	border-radius: 999px;
+	font-family: inherit;
+	font-size: 14px;
+	font-weight: 700;
+	line-height: 1.5;
+	box-sizing: border-box;
 }
 
 
@@ -216,7 +185,7 @@
 
 .admin-user-page .user-modal-actions [hidden],
 .admin-user-page .user-delete-detail[hidden] {
-    display: none !important;
+	display: none !important;
 }
 
 
@@ -225,19 +194,19 @@
 /* 会員一覧画面のみ上部中央に表示 */
 
 .admin-user-page .adm-toasts {
-    top: 24px;
-    bottom: auto;
-    left: 50%;
-    z-index: 100;
+	top: 24px;
+	bottom: auto;
+	left: 50%;
+	z-index: 100;
 }
 
 
 /* 上から現れるアニメーション */
 
 .admin-user-page .adm-toast {
-    transform: translateY(-16px);
+	transform: translateY(-16px);
 }
 
 .admin-user-page .adm-toast.show {
-    transform: translateY(0);
+	transform: translateY(0);
 }

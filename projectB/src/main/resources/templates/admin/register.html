@@ -2,394 +2,319 @@
 <html lang="ja" xmlns:th="http://www.thymeleaf.org">
 
 <head>
-    <th:block th:replace="~{fragments/admin :: head}"></th:block>
-    <title>管理者登録｜47 SWEETS 管理画面</title>
-    <link rel="stylesheet" th:href="@{/admin/css/register.css}">
+	<th:block th:replace="~{fragments/admin :: head}"></th:block>
+	<title>管理者登録｜47 SWEETS 管理画面</title>
+	<link rel="stylesheet" th:href="@{/admin/css/register.css}">
 </head>
 
 <body class="admin-register-page">
 
-<div class="adm">
+	<div class="adm">
 
-    <aside th:replace="~{fragments/admin-sidebar :: sidebar('register')}"></aside>
+		<aside th:replace="~{fragments/admin-sidebar :: sidebar('register')}"></aside>
 
-    <div class="adm-main">
+		<div class="adm-main">
 
-        <div th:replace="~{fragments/admin :: topbar('管理者登録')}"></div>
+			<div th:replace="~{fragments/admin :: topbar('管理者登録')}"></div>
 
-        <main class="adm-body">
+			<main class="adm-body">
 
-            <h1>管理者登録</h1>
+				<h1>管理者登録</h1>
 
-            <div class="admin-register-layout">
+				<div class="admin-register-layout">
 
-                <!-- 管理者一覧 -->
-                <section class="admin-list-section">
+					<!-- 管理者一覧 -->
+					<section class="admin-list-section">
 
-                    <div class="tbl-wrap">
+						<div class="tbl-wrap">
 
-                        <table class="tbl admin-register-table">
+							<table class="tbl admin-register-table">
 
-                            <thead>
-                                <tr>
-                                    <th>ID</th>
-                                    <th>ユーザー名</th>
-                                    <th>パスワード</th>
-                                    <th>操作</th>
-                                </tr>
-                            </thead>
+								<thead>
+									<tr>
+										<th>ID</th>
+										<th>ユーザー名</th>
+										<th>パスワード</th>
+										<th>操作</th>
+									</tr>
+								</thead>
 
-                            <tbody>
+								<tbody>
 
-                                <tr th:each="admin : ${admins}"
-                                    th:data-admin-id="${admin.adminId}"
-                                    th:data-admin-name="${admin.username}"
-                                    th:data-editing="${editingAdminId != null
+									<tr th:each="admin : ${admins}" th:data-admin-id="${admin.adminId}"
+										th:data-admin-name="${admin.username}" th:data-editing="${editingAdminId != null
                                         and editingAdminId == admin.adminId}">
 
-                                    <td th:text="${admin.adminId}">1</td>
+										<td th:text="${admin.adminId}">1</td>
 
-                                    <!-- ユーザー名 -->
-                                    <td>
+										<!-- ユーザー名 -->
+										<td>
 
-                                        <div class="admin-view">
+											<div class="admin-view">
 
-                                            <span class="admin-username"
-                                                  th:text="${admin.username}">
-                                                admin
-                                            </span>
+												<span class="admin-username" th:text="${admin.username}">
+													admin
+												</span>
 
-                                            <span th:if="${admin.currentAdmin}"
-                                                  class="admin-login-badge">
-                                                ログイン中
-                                            </span>
+												<span th:if="${admin.currentAdmin}" class="admin-login-badge">
+													ログイン中
+												</span>
 
-                                        </div>
+											</div>
 
-                                        <div class="admin-edit" hidden>
+											<div class="admin-edit" hidden>
 
-											<input type="text"
-											       class="input edit-username"
-											       aria-label="ユーザー名"
-											       th:value="${editingAdminId != null
+												<input type="text" class="input edit-username" aria-label="ユーザー名"
+													th:value="${editingAdminId != null
 											           and editingAdminId == admin.adminId
 											           ? editForm.username
 											           : admin.username}">
 
-                                        </div>
+											</div>
 
-                                    </td>
+										</td>
 
-                                    <!-- パスワード -->
-                                    <td>
+										<!-- パスワード -->
+										<td>
 
-                                        <span class="admin-view admin-password-mask">
-                                            ••••••••
-                                        </span>
+											<span class="admin-view admin-password-mask">
+												••••••••
+											</span>
 
-                                        <div class="admin-edit" hidden>
+											<div class="admin-edit" hidden>
 
-                                            <input type="password"
-                                                   class="input edit-password"
-                                                   aria-label="新しいパスワード"
-                                                   placeholder="変更する場合のみ入力"
-                                                   autocomplete="new-password">
+												<input type="password" class="input edit-password" aria-label="新しいパスワード"
+													placeholder="変更する場合のみ入力" autocomplete="new-password">
 
-                                        </div>
+											</div>
 
-                                    </td>
+										</td>
 
-                                    <!-- 操作ボタン -->
-                                    <td>
+										<!-- 操作ボタン -->
+										<td>
 
-                                        <div class="admin-view admin-row-actions">
+											<div class="admin-view admin-row-actions">
 
-                                            <button type="button"
-                                                    class="btn btn-line admin-edit-btn">
-                                                編集
-                                            </button>
+												<button type="button" class="btn btn-line admin-edit-btn">
+													編集
+												</button>
 
-                                            <button type="button"
-                                                    class="btn admin-delete-btn"
-                                                    th:disabled="${admin.currentAdmin}">
-                                                削除
-                                            </button>
+												<button type="button" class="btn btn-ng btn-sm admin-delete-btn"
+													th:disabled="${admin.currentAdmin}">
+													削除
+												</button>
 
-                                        </div>
+											</div>
 
-                                        <div class="admin-edit admin-row-actions" hidden>
+											<div class="admin-edit admin-row-actions" hidden>
 
-                                            <button type="button"
-                                                    class="btn btn-main admin-save-btn">
-                                                保存
-                                            </button>
+												<button type="button" class="btn btn-main admin-save-btn">
+													保存
+												</button>
 
-                                            <button type="button"
-                                                    class="btn btn-line admin-cancel-btn">
-                                                取消
-                                            </button>
+												<button type="button" class="btn btn-line admin-cancel-btn">
+													取消
+												</button>
 
-                                        </div>
+											</div>
 
-                                    </td>
+										</td>
 
-                                </tr>
+									</tr>
 
-                            </tbody>
+								</tbody>
 
-                        </table>
+							</table>
 
-                    </div>
+						</div>
 
-                </section>
+					</section>
 
-                <!-- 新規管理者登録 -->
-                <section class="card pad admin-register-card">
+					<!-- 新規管理者登録 -->
+					<section class="card pad admin-register-card">
 
-                    <h2>管理者を追加</h2>
+						<h2>管理者を追加</h2>
 
-                    <form th:action="@{/admin/register}"
-                          th:object="${registerForm}"
-                          method="post">
+						<form th:action="@{/admin/register}" th:object="${registerForm}" method="post">
 
-                        <div th:if="${registerError != null}"
-                             class="msg msg-ng"
-                             role="alert"
-                             th:text="${registerError}">
-                        </div>
+							<div th:if="${registerError != null}" class="msg msg-ng" role="alert"
+								th:text="${registerError}">
+							</div>
 
-                        <div class="field">
+							<div class="field">
 
-                            <label for="username">
-                                ユーザー名
-                                <span class="req">必須</span>
-                            </label>
+								<label for="username">
+									ユーザー名
+									<span class="req">必須</span>
+								</label>
 
-							<input type="text"
-							       class="input"
-							       th:field="*{username}"
-							       placeholder="半角英数字・アンダーバー3〜20文字"
-							       autocomplete="off"
-							       required>
+								<input type="text" class="input" th:field="*{username}" placeholder="半角英数字・アンダーバー3〜20文字"
+									autocomplete="off" required>
 
-                        </div>
+							</div>
 
-                        <div class="field">
+							<div class="field">
 
-                            <label for="password">
-                                パスワード
-                                <span class="req">必須</span>
-                            </label>
+								<label for="password">
+									パスワード
+									<span class="req">必須</span>
+								</label>
 
-                            <input type="password"
-                                   id="password"
-                                   name="password"
-                                   class="input"
-                                   placeholder="英大文字・英小文字・数字を含む8文字以上"
-                                   autocomplete="new-password"
-                                   required>
+								<input type="password" id="password" name="password" class="input"
+									placeholder="英大文字・英小文字・数字を含む8文字以上" autocomplete="new-password" required>
 
-                        </div>
+							</div>
 
-                        <div class="field">
+							<div class="field">
 
-                            <label for="confirmPassword">
-                                パスワード（確認）
-                                <span class="req">必須</span>
-                            </label>
+								<label for="confirmPassword">
+									パスワード（確認）
+									<span class="req">必須</span>
+								</label>
 
-                            <input type="password"
-                                   id="confirmPassword"
-                                   name="confirmPassword"
-                                   class="input"
-                                   autocomplete="new-password"
-                                   required>
+								<input type="password" id="confirmPassword" name="confirmPassword" class="input"
+									autocomplete="new-password" required>
 
-                        </div>
+							</div>
 
-                        <div class="admin-confirm-section">
+							<div class="admin-confirm-section">
 
-                            <div class="field">
+								<div class="field">
 
-                                <label for="currentPassword">
+									<label for="currentPassword">
 
-                                    <span th:text="|あなた（${currentAdminName}）のパスワード|">
-                                        あなた（admin）のパスワード
-                                    </span>
+										<span th:text="|あなた（${currentAdminName}）のパスワード|">
+											あなた（admin）のパスワード
+										</span>
 
-                                    <span class="req">必須</span>
+										<span class="req">必須</span>
 
-                                </label>
+									</label>
 
-                                <input type="password"
-                                       id="currentPassword"
-                                       name="currentPassword"
-                                       class="input"
-                                       autocomplete="current-password"
-                                       required>
+									<input type="password" id="currentPassword" name="currentPassword" class="input"
+										autocomplete="current-password" required>
 
-                                <p class="admin-help">
-                                    本人確認のため、ログイン中の管理者のパスワードを再入力してください。
-                                </p>
+									<p class="admin-help">
+										本人確認のため、ログイン中の管理者のパスワードを再入力してください。
+									</p>
 
-                            </div>
+								</div>
 
-                        </div>
+							</div>
 
-                        <button type="submit"
-                                class="btn btn-main admin-register-submit">
-                            登録する
-                        </button>
+							<button type="submit" class="btn btn-main admin-register-submit">
+								登録する
+							</button>
 
-                    </form>
+						</form>
 
-                </section>
+					</section>
 
-            </div>
+				</div>
 
-            <p class="admin-register-note">
-                ※管理者アカウントは、ログイン済みの管理者だけがこの画面から登録できます。
-                ログイン画面からの新規登録はできません。
-            </p>
+				<p class="admin-register-note">
+					※管理者アカウントは、ログイン済みの管理者だけがこの画面から登録できます。
+					ログイン画面からの新規登録はできません。
+				</p>
 
-        </main>
-
-    </div>
-
-</div>
-
-
-<!-- 管理者削除・本人確認モーダル -->
-<dialog id="adminDeleteModal"
-        class="admin-confirm-modal"
-        aria-labelledby="adminDeleteMessage"
-        th:data-reopen="${deleteError != null}"
-        th:data-target-id="${deleteForm.adminId}">
-
-    <form th:action="@{/admin/register/delete}"
-          method="post">
-
-        <input type="hidden"
-               id="deleteAdminId"
-               name="adminId"
-               th:value="${deleteForm.adminId}">
-
-        <h2 id="adminDeleteMessage">
-            管理者を削除しますか？
-        </h2>
-
-        <p class="admin-modal-help"
-           th:text="|本人確認のため、あなた（${currentAdminName}）のパスワードを入力してください|">
-        </p>
-
-        <div class="field">
-
-            <input type="password"
-                   id="deleteCurrentPassword"
-                   name="currentPassword"
-                   class="input"
-                   th:classappend="${deleteError != null ? 'is-error' : ''}"
-                   aria-label="本人確認パスワード"
-                   autocomplete="current-password"
-                   required>
-
-            <p id="adminDeleteError"
-               class="err"
-               role="alert"
-               th:if="${deleteError != null}"
-               th:text="${deleteError}">
-            </p>
-
-        </div>
-
-        <div class="admin-modal-actions">
-
-            <button type="button"
-                    id="cancelAdminDelete"
-                    class="btn btn-line">
-                キャンセル
-            </button>
-
-            <button type="submit"
-                    class="btn admin-delete-btn">
-                削除する
-            </button>
-
-        </div>
-
-    </form>
-
-</dialog>
-
-
-<!-- 管理者編集・本人確認モーダル -->
-<dialog id="adminEditModal"
-        class="admin-confirm-modal"
-        aria-labelledby="adminEditMessage">
-
-		<form id="adminEditForm"
-		      th:action="@{/admin/register/edit}"
-		      method="post">
-
-        <input type="hidden"
-               id="editAdminId"
-               name="adminId">
-
-        <input type="hidden"
-               id="editUsername"
-               name="username">
-
-        <input type="hidden"
-               id="editPassword"
-               name="password">
-
-        <h2 id="adminEditMessage">
-            管理者情報を更新しますか？
-        </h2>
-
-        <p class="admin-modal-help"
-           th:text="|本人確認のため、あなた（${currentAdminName}）のパスワードを入力してください|">
-        </p>
-
-		<div class="field">
-
-		    <input type="password"
-		           id="editCurrentPassword"
-		           name="currentPassword"
-		           class="input"
-		           aria-label="本人確認パスワード"
-		           autocomplete="current-password"
-		           required>
-
-		    <!-- 本人確認エラーメッセージ -->
-		    <p id="adminEditError"
-		       class="err"
-		       role="alert"
-		       hidden>
-		    </p>
+			</main>
 
 		</div>
 
-        <div class="admin-modal-actions">
+	</div>
 
-            <button type="button"
-                    id="cancelAdminEdit"
-                    class="btn btn-line">
-                キャンセル
-            </button>
 
-            <button type="submit"
-                    class="btn btn-main">
-                保存する
-            </button>
+	<!-- 管理者削除・本人確認モーダル -->
+	<dialog id="adminDeleteModal" class="admin-confirm-modal" aria-labelledby="adminDeleteMessage"
+		th:data-reopen="${deleteError != null}" th:data-target-id="${deleteForm.adminId}">
 
-        </div>
+		<form th:action="@{/admin/register/delete}" method="post">
 
-    </form>
+			<input type="hidden" id="deleteAdminId" name="adminId" th:value="${deleteForm.adminId}">
 
-</dialog>
+			<h2 id="adminDeleteMessage">
+				管理者を削除しますか？
+			</h2>
 
-<script th:src="@{/admin/js/register.js}" defer></script>
+			<p class="admin-modal-help" th:text="|本人確認のため、あなた（${currentAdminName}）のパスワードを入力してください|">
+			</p>
+
+			<div class="field">
+
+				<input type="password" id="deleteCurrentPassword" name="currentPassword" class="input"
+					th:classappend="${deleteError != null ? 'is-error' : ''}" aria-label="本人確認パスワード"
+					autocomplete="current-password" required>
+
+				<p id="adminDeleteError" class="err" role="alert" th:if="${deleteError != null}"
+					th:text="${deleteError}">
+				</p>
+
+			</div>
+
+			<div class="admin-modal-actions">
+
+				<button type="button" id="cancelAdminDelete" class="btn btn-line">
+					キャンセル
+				</button>
+
+				<button type="submit" class="btn btn-ng admin-delete-btn">
+					削除する
+				</button>
+
+			</div>
+
+		</form>
+
+	</dialog>
+
+
+	<!-- 管理者編集・本人確認モーダル -->
+	<dialog id="adminEditModal" class="admin-confirm-modal" aria-labelledby="adminEditMessage">
+
+		<form id="adminEditForm" th:action="@{/admin/register/edit}" method="post">
+
+			<input type="hidden" id="editAdminId" name="adminId">
+
+			<input type="hidden" id="editUsername" name="username">
+
+			<input type="hidden" id="editPassword" name="password">
+
+			<h2 id="adminEditMessage">
+				管理者情報を更新しますか？
+			</h2>
+
+			<p class="admin-modal-help" th:text="|本人確認のため、あなた（${currentAdminName}）のパスワードを入力してください|">
+			</p>
+
+			<div class="field">
+
+				<input type="password" id="editCurrentPassword" name="currentPassword" class="input"
+					aria-label="本人確認パスワード" autocomplete="current-password" required>
+
+				<!-- 本人確認エラーメッセージ -->
+				<p id="adminEditError" class="err" role="alert" hidden>
+				</p>
+
+			</div>
+
+			<div class="admin-modal-actions">
+
+				<button type="button" id="cancelAdminEdit" class="btn btn-line">
+					キャンセル
+				</button>
+
+				<button type="submit" class="btn btn-main">
+					保存する
+				</button>
+
+			</div>
+
+		</form>
+
+	</dialog>
+
+	<script th:src="@{/admin/js/register.js}" defer></script>
 
 </body>
+
 </html>

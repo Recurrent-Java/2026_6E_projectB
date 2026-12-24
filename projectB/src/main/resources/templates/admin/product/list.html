@@ -3,515 +3,473 @@
 
 <head>
 
-    <th:block th:replace="~{fragments/admin :: head}">
-    </th:block>
+	<th:block th:replace="~{fragments/admin :: head}">
+	</th:block>
 
-    <title>商品管理｜47 SWEETS 管理画面</title>
+	<title>商品管理｜47 SWEETS 管理画面</title>
 
-    <link rel="stylesheet" th:href="@{/admin/css/product.css}">
+	<link rel="stylesheet" th:href="@{/admin/css/product.css}">
 
 </head>
 
 <body>
 
-    <div class="adm">
+	<div class="adm">
 
-        <!-- 共通サイドバー -->
-        <aside th:replace="~{fragments/admin-sidebar :: sidebar('products')}">
-        </aside>
+		<!-- 共通サイドバー -->
+		<aside th:replace="~{fragments/admin-sidebar :: sidebar('products')}">
+		</aside>
 
-        <div class="adm-main">
+		<div class="adm-main">
 
-            <!-- 共通上部バー -->
-            <div th:replace="~{fragments/admin :: topbar('商品管理')}">
-            </div>
+			<!-- 共通上部バー -->
+			<div th:replace="~{fragments/admin :: topbar('商品管理')}">
+			</div>
 
-            <main class="adm-body product-admin-list">
+			<main class="adm-body product-admin-list">
 
-                <h1>商品管理</h1>
+				<h1>商品管理</h1>
 
-                <!-- 成功メッセージ -->
-                <div class="success-message"
-                     th:if="${successMessage != null}"
-                     th:text="${successMessage}">
-                </div>
+				<!-- 成功・エラーメッセージは、共通の上部バー（fragments/admin :: topbar）のトーストで表示する -->
 
-                <!-- エラーメッセージ -->
-                <div class="error-message"
-                     th:if="${errorMessage != null}"
-                     th:text="${errorMessage}">
-                </div>
+				<!-- 商品検索・新規登録（検索バーは共通パーツ toolbar / input を使用：admin/css/parts.css） -->
+				<div class="toolbar product-toolbar">
 
-                <!-- 商品検索・新規登録 -->
-                <div class="product-toolbar">
+					<input type="search" id="productSearch" class="input product-search"
+						placeholder="商品名・都道府県・カテゴリーで絞り込み" aria-label="商品名・都道府県・カテゴリーで絞り込み">
 
-                    <input type="search"
-                           id="productSearch"
-                           class="product-search"
-                           placeholder="商品名・都道府県・カテゴリーで絞り込み"
-                           aria-label="商品名・都道府県・カテゴリーで絞り込み">
+					<!-- 表示件数 -->
+					<span id="productCount" th:text="|${productCount}件|">
+						0件
+					</span>
 
-                    <!-- 表示件数 -->
-                    <span id="productCount"
-                          th:text="|${productCount}件|">
-                        0件
-                    </span>
+					<!-- 停止中商品の表示切り替え -->
+					<label class="deleted-toggle" id="stoppedToggle">
 
-                    <!-- 停止中商品の表示切り替え -->
-                    <label class="deleted-toggle" id="stoppedToggle">
+						<input type="checkbox" id="showStopped">
 
-                        <input type="checkbox" id="showStopped">
+						停止中も表示
 
-                        停止中も表示
+						（<span id="stoppedCount">0</span>件）
 
-                        （<span id="stoppedCount">0</span>件）
+					</label>
 
-                    </label>
+					<!-- 削除済み商品の表示切り替え -->
+					<label class="deleted-toggle" id="deletedToggle">
 
-                    <!-- 削除済み商品の表示切り替え -->
-                    <label class="deleted-toggle" id="deletedToggle">
+						<input type="checkbox" id="showDeleted">
 
-                        <input type="checkbox" id="showDeleted">
+						削除済みも表示
 
-                        削除済みも表示
+						（<span id="deletedCount">0</span>件）
 
-                        （<span id="deletedCount">0</span>件）
+					</label>
 
-                    </label>
+					<!-- 商品追加ボタン -->
+					<a th:href="@{/admin/products/new}" class="btn btn-main btn-sm">
 
-                    <!-- 商品追加ボタン -->
-                    <a th:href="@{/admin/products/new}"
-                       class="btn btn-main btn-sm">
+						＋ 商品を追加
 
-                        ＋ 商品を追加
+					</a>
 
-                    </a>
+				</div>
 
-                </div>
+				<!-- 商品一覧 -->
+				<div class="list-table-wrap">
 
-                <!-- 商品一覧 -->
-                <div class="list-table-wrap">
-
-                    <table class="admin-product-table">
+					<table class="admin-product-table">
 						<!-- 各列の横幅を固定 -->
 						<colgroup>
-						    <col style="width: 4%;">
-						    <col style="width: 8%;">
-						    <col style="width: 23%;">
-						    <col style="width: 8%;">
-						    <col style="width: 16%;">
-						    <col style="width: 10%;">
-						    <col style="width: 6%;">
-						    <col style="width: 11%;">
-						    <col style="width: 14%;">
+							<col style="width: 4%;">
+							<col style="width: 8%;">
+							<col style="width: 23%;">
+							<col style="width: 8%;">
+							<col style="width: 16%;">
+							<col style="width: 10%;">
+							<col style="width: 6%;">
+							<col style="width: 11%;">
+							<col style="width: 14%;">
 						</colgroup>
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>画像</th>
-                                <th>商品名</th>
-                                <th>都道府県</th>
-                                <th>カテゴリー</th>
-                                <th class="num">価格（送料込）</th>
-                                <th class="num">投票数</th>
-                                <th>販売状況</th>
-                                <th>操作</th>
-                            </tr>
-                        </thead>
+						<thead>
+							<tr>
+								<th>ID</th>
+								<th>画像</th>
+								<th>商品名</th>
+								<th>都道府県</th>
+								<th>カテゴリー</th>
+								<th class="num">価格（送料込）</th>
+								<th class="num">投票数</th>
+								<th>販売状況</th>
+								<th>操作</th>
+							</tr>
+						</thead>
 
-                        <tbody id="productList">
+						<tbody id="productList">
 
-                            <!-- 商品を繰り返し表示 -->
-							<tr th:each="product : ${products}"
-							    class="product-row"
-							    th:data-product-id="${product.productId}"
-                                th:classappend="${product.salesStatus == '削除済み'
-                                    ? 'deleted-row' : ''}"
-                                th:attr="data-search=|${product.name} ${product.prefecture.name} ${product.category.name}|,
+							<!-- 商品を繰り返し表示 -->
+							<tr th:each="product : ${products}" class="product-row"
+								th:data-product-id="${product.productId}" th:classappend="${product.salesStatus == '削除済み'
+                                    ? 'deleted-row' : ''}" th:attr="data-search=|${product.name} ${product.prefecture.name} ${product.category.name}|,
                                          data-status=${product.salesStatus}"
-                                th:hidden="${product.salesStatus != '販売中'}">
+								th:hidden="${product.salesStatus != '販売中'}">
 
-                                <!-- 商品ID -->
-                                <td th:text="${product.productId}">
-                                </td>
+								<!-- 商品ID -->
+								<td th:text="${product.productId}">
+								</td>
 
-                                <!-- 商品画像 -->
-                                <td>
+								<!-- 商品画像 -->
+								<td>
 
-                                    <img th:if="${product.imageUrl != null
-                                             and !#strings.isEmpty(product.imageUrl)}"
-                                         th:src="@{${product.imageUrl}}"
-                                         th:alt="${product.name}"
-                                         loading="lazy">
+									<img th:if="${product.imageUrl != null
+                                             and !#strings.isEmpty(product.imageUrl)}" th:src="@{${product.imageUrl}}"
+										th:alt="${product.name}" loading="lazy">
 
-                                    <span th:if="${product.imageUrl == null
+									<span th:if="${product.imageUrl == null
                                                  or #strings.isEmpty(product.imageUrl)}">
-                                        画像なし
-                                    </span>
+										画像なし
+									</span>
 
-                                </td>
+								</td>
 
-                                <!-- 商品名 -->
-                                <td>
-                                    <b th:text="${product.name}">
-                                    </b>
-                                </td>
+								<!-- 商品名 -->
+								<td>
+									<b th:text="${product.name}">
+									</b>
+								</td>
 
-                                <!-- 都道府県 -->
-                                <td th:text="${product.prefecture.name}">
-                                </td>
+								<!-- 都道府県 -->
+								<td th:text="${product.prefecture.name}">
+								</td>
 
-                                <!-- カテゴリー -->
-                                <td th:text="${product.category.name}">
-                                </td>
+								<!-- カテゴリー -->
+								<td th:text="${product.category.name}">
+								</td>
 
-                                <!-- 商品価格 -->
-                                <td class="num"
-                                    th:text="|¥${#numbers.formatInteger(product.price, 1, 'COMMA')}|">
-                                </td>
+								<!-- 商品価格 -->
+								<td class="num" th:text="|¥${#numbers.formatInteger(product.price, 1, 'COMMA')}|">
+								</td>
 
-                                <!-- 投票数 -->
-                                <td class="num"
-                                    th:text="${voteCounts != null
+								<!-- 投票数 -->
+								<td class="num" th:text="${voteCounts != null
                                         and voteCounts.containsKey(product.productId)
                                         ? voteCounts.get(product.productId) : '—'}">
-                                    —
-                                </td>
+									—
+								</td>
 
-                                <!-- 販売状況 -->
-                                <td>
+								<!-- 販売状況 -->
+								<td>
 
-                                    <!-- 削除済み以外の商品 -->
-                                    <form class="sales-form"
-                                          th:if="${product.salesStatus != '削除済み'}"
-                                          th:action="@{/admin/products/{id}/status(id=${product.productId})}"
-                                          method="post">
+									<!-- 削除済み以外の商品 -->
+									<form class="sales-form" th:if="${product.salesStatus != '削除済み'}"
+										th:action="@{/admin/products/{id}/status(id=${product.productId})}"
+										method="post">
 
-                                        <input type="hidden"
-                                               name="salesStatus"
-                                               th:value="${product.salesStatus == '販売中'
+										<input type="hidden" name="salesStatus" th:value="${product.salesStatus == '販売中'
                                                    ? '販売停止' : '販売中'}">
 
-                                        <!-- トグルスイッチ -->
-                                        <button type="submit"
-                                                class="sales-switch"
-                                                role="switch"
-                                                th:classappend="${product.salesStatus == '販売中'
-                                                    ? 'on' : ''}"
-                                                th:attr="aria-checked=${product.salesStatus == '販売中'},
+										<!-- トグルスイッチ -->
+										<button type="submit" class="sales-switch" role="switch" th:classappend="${product.salesStatus == '販売中'
+                                                    ? 'on' : ''}" th:attr="aria-checked=${product.salesStatus == '販売中'},
                                                          aria-label=|${product.name}の販売状況を切り替える|">
-                                        </button>
+										</button>
 
-                                        <span th:text="${product.salesStatus == '販売中'
+										<span th:text="${product.salesStatus == '販売中'
                                                 ? '販売中' : '停止中'}">
-                                        </span>
+										</span>
 
-                                    </form>
+									</form>
 
-                                    <!-- 削除済みの商品 -->
-                                    <span class="deleted-badge"
-                                          th:if="${product.salesStatus == '削除済み'}">
+									<!-- 削除済みの商品 -->
+									<span class="deleted-badge" th:if="${product.salesStatus == '削除済み'}">
 
-                                        削除済み
+										削除済み
 
-                                    </span>
+									</span>
 
-                                </td>
+								</td>
 
-                                <!-- 操作 -->
-                                <td>
+								<!-- 操作 -->
+								<td>
 
-                                    <!-- 削除済み以外 -->
-                                    <div class="product-actions"
-                                         th:if="${product.salesStatus != '削除済み'}">
+									<!-- 削除済み以外 -->
+									<div class="product-actions" th:if="${product.salesStatus != '削除済み'}">
 
-                                        <!-- 編集ボタン -->
-                                        <a th:href="@{/admin/products/{id}/edit(id=${product.productId})}"
-                                           class="btn btn-line btn-sm">
+										<!-- 編集ボタン -->
+										<a th:href="@{/admin/products/{id}/edit(id=${product.productId})}"
+											class="btn btn-line btn-sm">
 
-                                            編集
+											編集
 
-                                        </a>
+										</a>
 
-                                        <!-- 削除ボタン -->
-                                        <form th:action="@{/admin/products/{id}/delete(id=${product.productId})}"
-                                              method="post"
-                                              class="delete-form"
-                                              th:attr="data-product-name=${product.name}">
+										<!-- 削除ボタン -->
+										<form th:action="@{/admin/products/{id}/delete(id=${product.productId})}"
+											method="post" class="delete-form"
+											th:attr="data-product-name=${product.name}">
 
-                                            <button type="button"
-                                                    class="btn btn-ng btn-sm delete-trigger">
+											<button type="button" class="btn btn-ng btn-sm delete-trigger">
 
-                                                削除
+												削除
 
-                                            </button>
+											</button>
 
-                                        </form>
+										</form>
 
-                                    </div>
+									</div>
 
-                                    <!-- 削除済み商品の操作欄 -->
-                                    <span class="deleted-note"
-                                          th:if="${product.salesStatus == '削除済み'}">
+									<!-- 削除済み商品の操作欄 -->
+									<span class="deleted-note" th:if="${product.salesStatus == '削除済み'}">
 
-                                        注文履歴には残ります
+										注文履歴には残ります
 
-                                    </span>
+									</span>
 
-                                </td>
+								</td>
 
-                            </tr>
+							</tr>
 
-                            <!-- 検索結果が0件の場合 -->
-                            <tr id="productEmpty"
-                                th:hidden="${!#lists.isEmpty(products)}">
+							<!-- 検索結果が0件の場合 -->
+							<tr id="productEmpty" th:hidden="${!#lists.isEmpty(products)}">
 
-                                <td colspan="9" class="product-empty">
+								<td colspan="9" class="product-empty">
 
-                                    該当する商品が見つかりませんでした。
+									該当する商品が見つかりませんでした。
 
-                                </td>
+								</td>
 
-                            </tr>
+							</tr>
 
-                        </tbody>
+						</tbody>
 
-                    </table>
+					</table>
 
-                </div>
+				</div>
 
-            </main>
+			</main>
 
-        </div>
+		</div>
 
-    </div>
+	</div>
 
-    <!-- 商品削除確認モーダル -->
-    <dialog id="deleteDialog"
-            class="product-delete-dialog"
-            aria-labelledby="deleteDialogTitle"
-            aria-describedby="deleteDialogDescription">
+	<!-- 商品削除確認モーダル -->
+	<dialog id="deleteDialog" class="product-delete-dialog" aria-labelledby="deleteDialogTitle"
+		aria-describedby="deleteDialogDescription">
 
-        <h2 id="deleteDialogTitle">
-            商品を削除しますか？
-        </h2>
+		<h2 id="deleteDialogTitle">
+			商品を削除しますか？
+		</h2>
 
-        <p id="deleteDialogDescription">
-            ショップの商品一覧には表示されなくなります。
-            注文履歴と投票の記録は残ります。
-        </p>
+		<p id="deleteDialogDescription">
+			ショップの商品一覧には表示されなくなります。
+			注文履歴と投票の記録は残ります。
+		</p>
 
-        <div class="delete-dialog-actions">
+		<div class="delete-dialog-actions">
 
-            <button type="button"
-                    id="cancelDelete"
-                    class="delete-cancel-button"
-                    autofocus>
+			<button type="button" id="cancelDelete" class="delete-cancel-button" autofocus>
 
-                キャンセル
+				キャンセル
 
-            </button>
+			</button>
 
-            <button type="button"
-                    id="confirmDelete"
-                    class="delete-confirm-button">
+			<button type="button" id="confirmDelete" class="delete-confirm-button">
 
-                削除する
+				削除する
 
-            </button>
+			</button>
 
-        </div>
+		</div>
 
-    </dialog>
+	</dialog>
 
 	<script>
-	    // 検索欄
-	    const searchInput =
-	        document.getElementById('productSearch');
+		// 検索欄
+		const searchInput =
+			document.getElementById('productSearch');
 
-	    // 商品一覧
-	    const productRows =
-	        document.querySelectorAll('.product-row');
+		// 商品一覧
+		const productRows =
+			document.querySelectorAll('.product-row');
 
-	    // 商品件数
-	    const countLabel =
-	        document.getElementById('productCount');
+		// 商品件数
+		const countLabel =
+			document.getElementById('productCount');
 
-	    // 商品が0件の場合の行
-	    const emptyRow =
-	        document.getElementById('productEmpty');
+		// 商品が0件の場合の行
+		const emptyRow =
+			document.getElementById('productEmpty');
 
-	    // 停止中商品の表示チェックボックス
-	    const showStopped =
-	        document.getElementById('showStopped');
+		// 停止中商品の表示チェックボックス
+		const showStopped =
+			document.getElementById('showStopped');
 
-	    // 停止中商品件数
-	    const stoppedCount =
-	        document.getElementById('stoppedCount');
+		// 停止中商品件数
+		const stoppedCount =
+			document.getElementById('stoppedCount');
 
-	    // 削除済み商品の表示チェックボックス
-	    const showDeleted =
-	        document.getElementById('showDeleted');
+		// 削除済み商品の表示チェックボックス
+		const showDeleted =
+			document.getElementById('showDeleted');
 
-	    // 削除済み商品件数
-	    const deletedCount =
-	        document.getElementById('deletedCount');
+		// 削除済み商品件数
+		const deletedCount =
+			document.getElementById('deletedCount');
 
-	    // 削除済み表示エリア
-	    const deletedToggle =
-	        document.getElementById('deletedToggle');
-
-
-	    // 停止中・削除済みの商品件数を更新
-	    function updateStatusCounts() {
-
-	        const stoppedTotal = Array.from(productRows)
-	            .filter(row =>
-	                row.dataset.status === '販売停止'
-	            ).length;
-
-	        const deletedTotal = Array.from(productRows)
-	            .filter(row =>
-	                row.dataset.status === '削除済み'
-	            ).length;
-
-	        stoppedCount.textContent = stoppedTotal;
-	        deletedCount.textContent = deletedTotal;
-
-	        // 削除済み商品が存在しない場合は非表示
-	        deletedToggle.hidden = deletedTotal === 0;
-	    }
+		// 削除済み表示エリア
+		const deletedToggle =
+			document.getElementById('deletedToggle');
 
 
-	    // 商品一覧の絞り込み
-	    function filterProducts() {
+		// 停止中・削除済みの商品件数を更新
+		function updateStatusCounts() {
 
-	        const keyword = searchInput.value
-	            .replace(/　/g, ' ')
-	            .trim()
-	            .toLowerCase();
+			const stoppedTotal = Array.from(productRows)
+				.filter(row =>
+					row.dataset.status === '販売停止'
+				).length;
 
-	        const words = keyword.split(/\s+/)
-	            .filter(Boolean);
+			const deletedTotal = Array.from(productRows)
+				.filter(row =>
+					row.dataset.status === '削除済み'
+				).length;
 
-	        let count = 0;
+			stoppedCount.textContent = stoppedTotal;
+			deletedCount.textContent = deletedTotal;
 
-	        productRows.forEach(row => {
-
-	            const text = row.dataset.search
-	                .toLowerCase();
-
-	            const status = row.dataset.status;
-
-	            // キーワード検索
-	            const keywordMatch = words.every(word =>
-	                text.includes(word)
-	            );
-
-	            // 販売状況による絞り込み
-	            const statusMatch =
-	                status === '販売中'
-	                || (status === '販売停止' && showStopped.checked)
-	                || (status === '削除済み' && showDeleted.checked);
-
-	            // キーワードと販売状況の両方で判定
-	            const match = keywordMatch && statusMatch;
-
-	            // 商品の表示・非表示
-	            row.hidden = !match;
-
-	            if (match) {
-	                count++;
-	            }
-	        });
-
-	        // 表示件数を更新
-	        countLabel.textContent = count + '件';
-
-	        // 0件の場合のメッセージ
-	        emptyRow.hidden = count !== 0;
-
-	        // 停止中・削除済みの商品件数を更新
-	        updateStatusCounts();
-	    }
+			// 削除済み商品が存在しない場合は非表示
+			deletedToggle.hidden = deletedTotal === 0;
+		}
 
 
-	    // キーワード検索
-	    searchInput.addEventListener(
-	        'input', filterProducts
-	    );
+		// 商品一覧の絞り込み
+		function filterProducts() {
 
-	    // 停止中商品の表示切り替え
-	    showStopped.addEventListener(
-	        'change', filterProducts
-	    );
+			const keyword = searchInput.value
+				.replace(/　/g, ' ')
+				.trim()
+				.toLowerCase();
 
-	    // 削除済み商品の表示切り替え
-	    showDeleted.addEventListener(
-	        'change', filterProducts
-	    );
+			const words = keyword.split(/\s+/)
+				.filter(Boolean);
+
+			let count = 0;
+
+			productRows.forEach(row => {
+
+				const text = row.dataset.search
+					.toLowerCase();
+
+				const status = row.dataset.status;
+
+				// キーワード検索
+				const keywordMatch = words.every(word =>
+					text.includes(word)
+				);
+
+				// 販売状況による絞り込み
+				const statusMatch =
+					status === '販売中'
+					|| (status === '販売停止' && showStopped.checked)
+					|| (status === '削除済み' && showDeleted.checked);
+
+				// キーワードと販売状況の両方で判定
+				const match = keywordMatch && statusMatch;
+
+				// 商品の表示・非表示
+				row.hidden = !match;
+
+				if (match) {
+					count++;
+				}
+			});
+
+			// 表示件数を更新
+			countLabel.textContent = count + '件';
+
+			// 0件の場合のメッセージ
+			emptyRow.hidden = count !== 0;
+
+			// 停止中・削除済みの商品件数を更新
+			updateStatusCounts();
+		}
 
 
-	    // ========================================
-	    // トースト表示
-	    // ========================================
+		// キーワード検索
+		searchInput.addEventListener(
+			'input', filterProducts
+		);
 
-	    let toastTimer;
+		// 停止中商品の表示切り替え
+		showStopped.addEventListener(
+			'change', filterProducts
+		);
 
-	    // 処理結果のトーストを表示
-	    function showStatusToast(message, isError = false) {
+		// 削除済み商品の表示切り替え
+		showDeleted.addEventListener(
+			'change', filterProducts
+		);
 
-	        let toastArea =
-	            document.getElementById('productStatusToasts');
 
-	        // トースト表示エリアが存在しない場合は作成
-	        if (!toastArea) {
+		// ========================================
+		// トースト表示
+		// ========================================
 
-	            toastArea = document.createElement('div');
+		let toastTimer;
 
-	            toastArea.id = 'productStatusToasts';
+		// 処理結果のトーストを表示
+		function showStatusToast(message, isError = false) {
 
-	            toastArea.className = 'adm-toasts';
+			let toastArea =
+				document.getElementById('productStatusToasts');
 
-	            toastArea.setAttribute('aria-live', 'polite');
+			// トースト表示エリアが存在しない場合は作成
+			if (!toastArea) {
 
-	            document.body.appendChild(toastArea);
-	        }
+				toastArea = document.createElement('div');
 
-	        // 以前のトーストを削除
-	        clearTimeout(toastTimer);
+				toastArea.id = 'productStatusToasts';
 
-	        toastArea.replaceChildren();
+				toastArea.className = 'adm-toasts';
 
-	        // トーストを作成
-	        const toast = document.createElement('div');
+				toastArea.setAttribute('aria-live', 'polite');
 
-	        toast.className = 'adm-toast';
+				document.body.appendChild(toastArea);
+			}
 
-	        toast.textContent = message;
+			// 以前のトーストを削除
+			clearTimeout(toastTimer);
 
-	        // 成功時とエラー時の背景色
-	        toast.style.backgroundColor =
-	            isError ? '#c0392b' : '#3f1603';
+			toastArea.replaceChildren();
 
-	        toastArea.appendChild(toast);
+			// トーストを作成
+			const toast = document.createElement('div');
 
-	        // トーストを表示
-	        requestAnimationFrame(() => {
-	            toast.classList.add('show');
-	        });
+			toast.className = 'adm-toast';
 
-	        // 3秒後にトーストを非表示
-	        toastTimer = setTimeout(() => {
+			toast.textContent = message;
 
-	            toast.classList.remove('show');
+			// 成功時とエラー時の背景色
+			toast.style.backgroundColor =
+				isError ? '#c0392b' : '#3f1603';
 
-	            setTimeout(() => {
-	                toast.remove();
-	            }, 300);
+			toastArea.appendChild(toast);
 
-	        }, 3000);
-	    }
+			// トーストを表示
+			requestAnimationFrame(() => {
+				toast.classList.add('show');
+			});
+
+			// 3秒後にトーストを非表示
+			toastTimer = setTimeout(() => {
+
+				toast.classList.remove('show');
+
+				setTimeout(() => {
+					toast.remove();
+				}, 300);
+
+			}, 3000);
+		}
 
 
 		// ========================================
@@ -520,7 +478,7 @@
 
 		// 販売状況スイッチ一覧
 		const salesButtons =
-		    document.querySelectorAll('.sales-switch');
+			document.querySelectorAll('.sales-switch');
 
 		// 販売状況の更新中フラグ
 		let salesUpdating = false;
@@ -529,248 +487,248 @@
 		// 全商品の販売状況を画面に反映
 		function updateSalesStatuses(salesStatuses) {
 
-		    productRows.forEach(row => {
+			productRows.forEach(row => {
 
-		        // 商品IDを取得
-		        const productId = row.dataset.productId;
+				// 商品IDを取得
+				const productId = row.dataset.productId;
 
-		        // 更新後の販売状況を取得
-		        const newStatus = salesStatuses[productId];
+				// 更新後の販売状況を取得
+				const newStatus = salesStatuses[productId];
 
-		        // 販売中・販売停止以外は対象外
-		        if (newStatus !== '販売中'
-		                && newStatus !== '販売停止') {
+				// 販売中・販売停止以外は対象外
+				if (newStatus !== '販売中'
+					&& newStatus !== '販売停止') {
 
-		            return;
-		        }
+					return;
+				}
 
-		        // 販売状況変更フォーム
-		        const form = row.querySelector('.sales-form');
+				// 販売状況変更フォーム
+				const form = row.querySelector('.sales-form');
 
-		        if (!form) {
-		            return;
-		        }
+				if (!form) {
+					return;
+				}
 
-		        // スイッチ・入力値・表示文字を取得
-		        const button =
-		            form.querySelector('.sales-switch');
+				// スイッチ・入力値・表示文字を取得
+				const button =
+					form.querySelector('.sales-switch');
 
-		        const statusInput =
-		            form.querySelector('[name="salesStatus"]');
+				const statusInput =
+					form.querySelector('[name="salesStatus"]');
 
-		        const statusLabel =
-		            form.querySelector('span');
+				const statusLabel =
+					form.querySelector('span');
 
-		        // 販売中か確認
-		        const isSelling = newStatus === '販売中';
+				// 販売中か確認
+				const isSelling = newStatus === '販売中';
 
-		        // 商品行の販売ステータスを更新
-		        row.dataset.status = newStatus;
+				// 商品行の販売ステータスを更新
+				row.dataset.status = newStatus;
 
-		        // スイッチの表示を更新
-		        button.classList.toggle('on', isSelling);
+				// スイッチの表示を更新
+				button.classList.toggle('on', isSelling);
 
-		        button.setAttribute(
-		            'aria-checked',
-		            String(isSelling)
-		        );
+				button.setAttribute(
+					'aria-checked',
+					String(isSelling)
+				);
 
-		        // 販売状況の表示文字を更新
-		        statusLabel.textContent =
-		            isSelling ? '販売中' : '停止中';
+				// 販売状況の表示文字を更新
+				statusLabel.textContent =
+					isSelling ? '販売中' : '停止中';
 
-		        // 次回送信する販売ステータスを更新
-		        statusInput.value =
-		            isSelling ? '販売停止' : '販売中';
-		    });
+				// 次回送信する販売ステータスを更新
+				statusInput.value =
+					isSelling ? '販売停止' : '販売中';
+			});
 
-		    // 絞り込みと表示件数を更新
-		    filterProducts();
+			// 絞り込みと表示件数を更新
+			filterProducts();
 		}
 
 
 		// 販売状況変更フォーム
 		document.querySelectorAll('.sales-form')
-		    .forEach(form => {
+			.forEach(form => {
 
-		        form.addEventListener('submit', async event => {
+				form.addEventListener('submit', async event => {
 
-		            // 通常のフォーム送信を停止
-		            event.preventDefault();
+					// 通常のフォーム送信を停止
+					event.preventDefault();
 
-		            // 更新中の操作を防止
-		            if (salesUpdating) {
-		                return;
-		            }
+					// 更新中の操作を防止
+					if (salesUpdating) {
+						return;
+					}
 
-		            salesUpdating = true;
+					salesUpdating = true;
 
-		            // 更新中は全スイッチを無効化
-		            salesButtons.forEach(button => {
-		                button.disabled = true;
-		            });
+					// 更新中は全スイッチを無効化
+					salesButtons.forEach(button => {
+						button.disabled = true;
+					});
 
-		            try {
+					try {
 
-		                // 販売状況を非同期通信で更新
-		                const response = await fetch(form.action, {
+						// 販売状況を非同期通信で更新
+						const response = await fetch(form.action, {
 
-		                    method: 'POST',
+							method: 'POST',
 
-		                    headers: {
-		                        'X-Requested-With': 'XMLHttpRequest',
-		                        'Accept': 'application/json'
-		                    },
+							headers: {
+								'X-Requested-With': 'XMLHttpRequest',
+								'Accept': 'application/json'
+							},
 
-		                    body: new URLSearchParams(
-		                        new FormData(form)
-		                    ),
+							body: new URLSearchParams(
+								new FormData(form)
+							),
 
-		                    redirect: 'error'
-		                });
+							redirect: 'error'
+						});
 
-		                // ログイン状態・権限を確認
-		                if (response.status === 401
-		                        || response.status === 403) {
+						// ログイン状態・権限を確認
+						if (response.status === 401
+							|| response.status === 403) {
 
-		                    showStatusToast(
-		                        'ログイン状態または権限を確認してください。',
-		                        true
-		                    );
+							showStatusToast(
+								'ログイン状態または権限を確認してください。',
+								true
+							);
 
-		                    return;
-		                }
+							return;
+						}
 
-		                // 処理結果を取得
-		                const result = await response.json();
+						// 処理結果を取得
+						const result = await response.json();
 
-		                // 更新失敗
-		                if (!response.ok || !result.success) {
+						// 更新失敗
+						if (!response.ok || !result.success) {
 
-		                    showStatusToast(
-		                        result.message
-		                        || '販売状況を変更できませんでした。',
-		                        true
-		                    );
+							showStatusToast(
+								result.message
+								|| '販売状況を変更できませんでした。',
+								true
+							);
 
-		                    return;
-		                }
+							return;
+						}
 
-		                // 販売状況の応答を確認
-		                if (!result.salesStatuses) {
-		                    throw new Error(
-		                        '販売状況を取得できませんでした。'
-		                    );
-		                }
+						// 販売状況の応答を確認
+						if (!result.salesStatuses) {
+							throw new Error(
+								'販売状況を取得できませんでした。'
+							);
+						}
 
-		                // 全商品の販売状況を更新
-		                updateSalesStatuses(result.salesStatuses);
+						// 全商品の販売状況を更新
+						updateSalesStatuses(result.salesStatuses);
 
-		                // 更新完了トースト
-		                showStatusToast(result.message);
+						// 更新完了トースト
+						showStatusToast(result.message);
 
-		            } catch (error) {
+					} catch (error) {
 
-		                // 通信エラー
-		                showStatusToast(
-		                    '販売状況を確認できませんでした。再読み込みして確認してください。',
-		                    true
-		                );
+						// 通信エラー
+						showStatusToast(
+							'販売状況を確認できませんでした。再読み込みして確認してください。',
+							true
+						);
 
-		                console.error(error);
+						console.error(error);
 
-		            } finally {
+					} finally {
 
-		                // 更新中フラグを解除
-		                salesUpdating = false;
+						// 更新中フラグを解除
+						salesUpdating = false;
 
-		                // スイッチを操作可能にする
-		                salesButtons.forEach(button => {
-		                    button.disabled = false;
-		                });
-		            }
-		        });
-		    });
-
-
-	    // ========================================
-	    // 商品削除確認モーダル
-	    // ========================================
-
-	    const deleteDialog =
-	        document.getElementById('deleteDialog');
-
-	    const deleteDialogTitle =
-	        document.getElementById('deleteDialogTitle');
-
-	    const cancelDelete =
-	        document.getElementById('cancelDelete');
-
-	    const confirmDelete =
-	        document.getElementById('confirmDelete');
-
-	    // 削除対象の商品フォーム
-	    let selectedDeleteForm = null;
+						// スイッチを操作可能にする
+						salesButtons.forEach(button => {
+							button.disabled = false;
+						});
+					}
+				});
+			});
 
 
-	    // 削除ボタンを押したとき
-	    document.querySelectorAll('.delete-trigger')
-	        .forEach(button => {
+		// ========================================
+		// 商品削除確認モーダル
+		// ========================================
 
-	            button.addEventListener('click', () => {
+		const deleteDialog =
+			document.getElementById('deleteDialog');
 
-	                // 削除対象の商品を取得
-	                selectedDeleteForm =
-	                    button.closest('.delete-form');
+		const deleteDialogTitle =
+			document.getElementById('deleteDialogTitle');
 
-	                const productName =
-	                    selectedDeleteForm.dataset.productName;
+		const cancelDelete =
+			document.getElementById('cancelDelete');
 
-	                // 商品名を確認画面に表示
-	                deleteDialogTitle.textContent =
-	                    '商品「' + productName + '」を削除しますか？';
+		const confirmDelete =
+			document.getElementById('confirmDelete');
 
-	                // 確認画面を開く
-	                deleteDialog.showModal();
-	            });
-	        });
+		// 削除対象の商品フォーム
+		let selectedDeleteForm = null;
 
 
-	    // キャンセルボタンを押したとき
-	    cancelDelete.addEventListener('click', () => {
+		// 削除ボタンを押したとき
+		document.querySelectorAll('.delete-trigger')
+			.forEach(button => {
 
-	        selectedDeleteForm = null;
+				button.addEventListener('click', () => {
 
-	        deleteDialog.close();
-	    });
+					// 削除対象の商品を取得
+					selectedDeleteForm =
+						button.closest('.delete-form');
 
+					const productName =
+						selectedDeleteForm.dataset.productName;
 
-	    // 削除するボタンを押したとき
-	    confirmDelete.addEventListener('click', () => {
+					// 商品名を確認画面に表示
+					deleteDialogTitle.textContent =
+						'商品「' + productName + '」を削除しますか？';
 
-	        if (selectedDeleteForm !== null) {
-
-	            const form = selectedDeleteForm;
-
-	            selectedDeleteForm = null;
-
-	            deleteDialog.close();
-
-	            // 削除処理を実行
-	            form.requestSubmit();
-	        }
-	    });
+					// 確認画面を開く
+					deleteDialog.showModal();
+				});
+			});
 
 
-	    // 確認画面を閉じたとき
-	    deleteDialog.addEventListener('close', () => {
+		// キャンセルボタンを押したとき
+		cancelDelete.addEventListener('click', () => {
 
-	        selectedDeleteForm = null;
-	    });
+			selectedDeleteForm = null;
+
+			deleteDialog.close();
+		});
 
 
-	    // 初期表示
-	    filterProducts();
+		// 削除するボタンを押したとき
+		confirmDelete.addEventListener('click', () => {
+
+			if (selectedDeleteForm !== null) {
+
+				const form = selectedDeleteForm;
+
+				selectedDeleteForm = null;
+
+				deleteDialog.close();
+
+				// 削除処理を実行
+				form.requestSubmit();
+			}
+		});
+
+
+		// 確認画面を閉じたとき
+		deleteDialog.addEventListener('close', () => {
+
+			selectedDeleteForm = null;
+		});
+
+
+		// 初期表示
+		filterProducts();
 
 	</script>
 
