@@ -192,6 +192,28 @@
 
 						</div>
 
+						
+						<!-- お届け目安 -->
+						<div class="product-form-field product-form-wide"
+						     th:if="*{productId == null}">
+
+						    <label for="deliveryEstimate">お届け目安</label>
+
+						    <input type="text"
+						           th:field="*{deliveryEstimate}"
+						           maxlength="50"
+						           placeholder="例：ご注文から7〜10日"
+						           aria-describedby="estimateHelp">
+
+						    <small id="estimateHelp" class="product-form-help">
+						        50文字以内。空欄の場合は「未設定」と表示されます。
+						    </small>
+
+						    <p class="field-error" th:errors="*{deliveryEstimate}">
+						    </p>
+
+						</div>
+						
 
 						<!-- 商品説明 -->
 						<div class="product-form-field product-form-wide">
