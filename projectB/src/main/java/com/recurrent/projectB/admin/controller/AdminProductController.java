@@ -119,7 +119,10 @@ public class AdminProductController {
     @GetMapping("/new")
     public String showRegisterForm(Model model) {
 
-        model.addAttribute("productForm", new ProductForm());
+    		ProductForm form = new ProductForm();
+    		form.setDeliveryEstimate("ご注文から3〜5日");
+
+    		model.addAttribute("productForm", form);
 
         return "admin/product/form";
     }
@@ -140,7 +143,6 @@ public class AdminProductController {
 
         // 画面にない項目の初期値を設定
         form.setStorage(null);
-        form.setDeliveryEstimate("未設定");
         form.setSommelierComment(null);
         form.setFacilityNotice(null);
         form.setRecommended(false);
@@ -153,8 +155,16 @@ public class AdminProductController {
 
         try {
 
-            // 商品を登録
-            adminProductService.registerProduct(form);
+          // お届け目安が未入力の場合は「未設定」を登録
+          String estimate = form.getDeliveryEstimate();
+
+          form.setDeliveryEstimate(
+                  estimate == null || estimate.isBlank()
+                          ? "未設定"
+                          : estimate.strip());
+
+          // 商品を登録
+          adminProductService.registerProduct(form);
 
         } catch (IllegalArgumentException e) {
 
