@@ -36,8 +36,10 @@ public class CartController {
 
         Integer userId = getCurrentUserId();
 
+        int addedQuantity;
+
         try {
-            cartService.addCart(userId, productId, quantity);
+            addedQuantity = cartService.addCart(userId, productId, quantity);
 
         } catch (IllegalArgumentException | IllegalStateException e) {
 
@@ -47,6 +49,15 @@ public class CartController {
 
             return createErrorResponse(
                     "これ以上商品を追加できません。");
+        }
+
+        // 上限を超えた分を調整した場合は、そのことも知らせる
+        if (addedQuantity < quantity) {
+            return createCartResponse(
+                    userId,
+                    "1商品" + CartService.MAX_QUANTITY_PER_ITEM
+                            + "個までのため、カートに追加しました（"
+                            + addedQuantity + "点）");
         }
 
         return createCartResponse(
