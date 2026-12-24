@@ -70,7 +70,7 @@ INSERT INTO categories (category_id, name) VALUES
 (7, 'プリン・ゼリー'),
 (8, 'その他');
 
--- アレルギー品目（allergen_type　1：特定原材料8品目、2：特定原材料に準ずる20品目）
+-- アレルギー品目（allergen_type　1：特定原材料9品目、2：特定原材料に準ずる20品目）
 INSERT INTO allergens (allergen_id, name, code, allergen_type) VALUES
 (1, 'えび', 'shrimp', 1),
 (2, 'かに', 'crab', 1),
@@ -85,7 +85,7 @@ INSERT INTO allergens (allergen_id, name, code, allergen_type) VALUES
 (11, 'いか', 'squid', 2),
 (12, 'いくら', 'salmon_roe', 2),
 (13, 'オレンジ', 'orange', 2),
-(14, 'カシューナッツ', 'cashew_nut', 2);
+(14, 'カシューナッツ', 'cashew_nut', 1);
 
 INSERT INTO allergens (allergen_id, name, code, allergen_type) VALUES
 (15, 'キウイフルーツ', 'kiwifruit', 2),
@@ -101,4 +101,5 @@ INSERT INTO allergens (allergen_id, name, code, allergen_type) VALUES
 (25, 'もも', 'peach', 2),
 (26, 'やまいも', 'yam', 2),
 (27, 'りんご', 'apple', 2),
-(28, 'ゼラチン', 'gelatin', 2);
+(28, 'ゼラチン', 'gelatin', 2),
+(29, 'ピスタチオ', 'pistachio', 2);
