@@ -81,10 +81,11 @@
 }
 
 /* 読み取り専用の入力欄 */
-.inquiry-page .inquiry-fields .input[readonly] {
-    background: var(--surface);
+.inquiry-page .inquiry-fields .input[disabled] {
     color: var(--ink);
     cursor: default;
+    border: none;
+    box-shadow: none;
 }
 
 /* お問い合わせ内容 */
