@@ -55,6 +55,179 @@
 	<link rel="stylesheet" th:href="@{/common/css/common.css}" href="../../static/common/css/common.css">
 	<link rel="stylesheet" th:href="@{/shop/css/layout.css}" href="../../static/shop/css/layout.css">
 	<link rel="stylesheet" th:href="@{/shop/css/parts.css}" href="../../static/shop/css/parts.css">
+	<!-- 入力チェックのメッセージを「〇〇を入力してください」のように項目名つきにする（管理画面の fragments/admin.htmlと同じ処理）
+	     ブラウザの入力チェック（required・type="email"・min など）で送信が止まったとき、
+	     「このフィールドを入力してください。」の代わりに「氏名を入力してください」のように表示する。
+	     ・項目名は入力欄の label（「必須」「任意」の表示は除く）、なければ aria-label、ラジオは見出しから取る
+	     ・画面ごとに独自のメッセージを出している欄は、そちらを優先する
+	     ・th:inline="none" … Thymeleaf にこの中を書き換えさせない -->
+	<script th:inline="none">
+		(function () {
+
+			// この処理で設定したメッセージの目印
+			const MARK = "formMessage";
+
+			// 入力欄の項目名を取得
+			function fieldName(el) {
+
+				let label = null;
+
+				// ラジオボタンは、グループの見出しを項目名にする
+				if (el.type === "radio") {
+					const box = el.closest("fieldset, section, .field");
+					const heading = box && box.querySelector("legend, h2, h3");
+					return heading ? cleanText(heading) : "";
+				}
+
+				if (el.id) {
+					label = document.querySelector('label[for="' + CSS.escape(el.id) + '"]');
+				}
+
+				if (!label) {
+					label = el.closest("label");
+				}
+
+				if (label) {
+					return cleanText(label);
+				}
+
+				return el.getAttribute("aria-label") || "";
+			}
+
+			// 「必須」「任意」などの表示を除いた文字を取得
+			function cleanText(element) {
+
+				const copy = element.cloneNode(true);
+
+				copy.querySelectorAll(
+					".req, .required, .required-mark, .tag, input, select, textarea"
+				).forEach(function (child) {
+					child.remove();
+				});
+
+				return copy.textContent
+					.replace(/[（(]任意[）)]/g, "")
+					.replace(/\s+/g, "")
+					.trim();
+			}
+
+			// 入力チェックの結果に合わせたメッセージを作成
+			function messageFor(el) {
+
+				const name = fieldName(el);
+				const v = el.validity;
+
+				if (v.valueMissing) {
+
+					if (el.type === "checkbox") {
+						return name ? name + "にチェックしてください" : "チェックしてください";
+					}
+
+					if (el.tagName === "SELECT" || el.type === "radio" || el.type === "file") {
+						return name ? name + "を選択してください" : "いずれかを選択してください";
+					}
+
+					return name ? name + "を入力してください" : "入力してください";
+				}
+
+				if (v.typeMismatch && el.type === "email") {
+					return "メールアドレスの形式で入力してください";
+				}
+
+				if (v.badInput && el.type === "number") {
+					return name ? name + "は数値で入力してください" : "数値で入力してください";
+				}
+
+				if (v.rangeUnderflow) {
+					return (name ? name + "は" : "") + el.min + "以上で入力してください";
+				}
+
+				if (v.rangeOverflow) {
+					return (name ? name + "は" : "") + el.max + "以下で入力してください";
+				}
+
+				if (v.tooShort) {
+					return (name ? name + "は" : "") + el.minLength + "文字以上で入力してください";
+				}
+
+				if (v.patternMismatch) {
+					return el.title || (name ? name + "の形式が正しくありません" : "形式が正しくありません");
+				}
+
+				// それ以外はブラウザのメッセージのまま
+				return "";
+			}
+
+			// この処理で設定したメッセージを消す
+			function clear(el) {
+
+				if (el && el.dataset && el.dataset[MARK]) {
+					el.setCustomValidity("");
+					delete el.dataset[MARK];
+				}
+			}
+
+			// 送信が止まったとき（invalid は伝わらないイベントのため、捕捉段階で受け取る）
+			document.addEventListener("invalid", function (event) {
+
+				const el = event.target;
+
+				if (!el.setCustomValidity) {
+					return;
+				}
+
+				// 画面ごとの独自メッセージがある欄は、そちらを優先
+				if (el.validity.customError && !el.dataset[MARK]) {
+					return;
+				}
+
+				const message = messageFor(el);
+
+				if (message) {
+					el.setCustomValidity(message);
+					el.dataset[MARK] = "1";
+				}
+
+			}, true);
+
+			// 入力し直したらメッセージを消す
+			document.addEventListener("input", function (event) {
+				clear(event.target);
+			}, true);
+
+			document.addEventListener("change", function (event) {
+
+				const el = event.target;
+
+				clear(el);
+
+				// ラジオボタンは同じグループの全部を消す
+				if (el.type === "radio" && el.name && el.form) {
+					el.form.querySelectorAll('input[type="radio"]').forEach(function (radio) {
+						if (radio.name === el.name) {
+							clear(radio);
+						}
+					});
+				}
+
+			}, true);
+
+			// 送信ボタンを押したときは、前回のメッセージを消してからチェックし直す
+			// （＋－ボタンなどで値が変わった欄に、古いメッセージが残らないようにする）
+			document.addEventListener("click", function (event) {
+
+				const button = event.target.closest('button[type="submit"], button:not([type]), input[type="submit"]');
+
+				if (!button || !button.form) {
+					return;
+				}
+
+				Array.from(button.form.elements).forEach(clear);
+
+			}, true);
+
+		})();
+	</script>
 </th:block>
 
 <!-- ===== ヘッダー（お知らせ帯・ロゴ・検索・会員メニュー・グローバルナビ） ===== -->
