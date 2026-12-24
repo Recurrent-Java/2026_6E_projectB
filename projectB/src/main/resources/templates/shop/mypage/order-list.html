@@ -2,269 +2,238 @@
 <html lang="ja" xmlns:th="http://www.thymeleaf.org">
 
 <head>
-    <title>注文履歴</title>
-    <th:block th:replace="~{fragments/shop :: head}"></th:block>
-    <link rel="stylesheet" th:href="@{/shop/css/mypage-sidebar.css}">
-    <link rel="stylesheet" th:href="@{/shop/css/order.css}">
-    <script th:src="@{/shop/js/order-list.js}" defer></script>
+	<title>注文履歴</title>
+	<th:block th:replace="~{fragments/shop :: head}"></th:block>
+	<link rel="stylesheet" th:href="@{/shop/css/mypage-sidebar.css}">
+	<link rel="stylesheet" th:href="@{/shop/css/order.css}">
+	<script th:src="@{/shop/js/order-list.js}" defer></script>
 </head>
 
 <body>
 
-    <header th:replace="~{fragments/shop :: header('')}"></header>
+	<header th:replace="~{fragments/shop :: header('')}"></header>
 
-    <main class="wrap order-page">
+	<main class="wrap order-page">
 
-        <!-- パンくずリスト -->
-        <div th:replace="~{fragments/shop :: crumb1('マイページ')}"></div>
+		<!-- パンくずリスト -->
+		<div th:replace="~{fragments/shop :: crumb1('マイページ')}"></div>
 
-        <div class="mypage-layout">
+		<div class="mypage-layout">
 
-            <!-- マイページ共通サイドバー -->
-            <aside th:replace="~{fragments/mypage-sidebar :: sidebar('orders')}">
-            </aside>
+			<!-- マイページ共通サイドバー -->
+			<aside th:replace="~{fragments/mypage-sidebar :: sidebar('orders')}">
+			</aside>
 
-            <!-- 注文履歴コンテンツ -->
-            <section class="card pad order-history-panel">
+			<!-- 注文履歴コンテンツ -->
+			<section class="card pad order-history-panel">
 
-                <h1 class="order-history-title">注文履歴</h1>
+				<h1 class="order-history-title">注文履歴</h1>
 
-                <!-- エラーメッセージ -->
-                <div class="msg msg-ng mb-16"
-                     th:if="${errorMessage != null}"
-                     th:text="${errorMessage}"
-                     role="alert">
-                </div>
+				<!-- エラーメッセージ -->
+				<div class="msg msg-ng mb-16" th:if="${errorMessage != null}" th:text="${errorMessage}" role="alert">
+				</div>
 
-                <!-- 注文履歴がない場合 -->
-                <div class="order-history-empty"
-                     th:if="${#lists.isEmpty(orderList)}">
+				<!-- 注文履歴がない場合 -->
+				<div class="order-history-empty" th:if="${#lists.isEmpty(orderList)}">
 
-                    <h2>注文履歴がありません</h2>
+					<h2>注文履歴がありません</h2>
 
-                    <p>ご注文いただいた商品はこちらに表示されます。</p>
+					<p>ご注文いただいた商品はこちらに表示されます。</p>
 
-                    <a class="btn btn-main"
-                       th:href="@{/product}">
-                        商品を探す
-                    </a>
+					<a class="btn btn-main" th:href="@{/product}">
+						商品を探す
+					</a>
 
-                </div>
+				</div>
 
-                <!-- 注文履歴一覧 -->
-                <div class="order-history-list"
-                     th:unless="${#lists.isEmpty(orderList)}">
+				<!-- 注文履歴一覧 -->
+				<div class="order-history-list" th:unless="${#lists.isEmpty(orderList)}">
 
-                    <article class="order-history-card"
-                             th:each="order : ${orderList}"
-                             th:with="details=${orderDetailsMap[order.orderId]},
+					<article class="order-history-card" th:each="order : ${orderList}" th:with="details=${orderDetailsMap[order.orderId]},
                                       totalQuantity=${#aggregates.sum(details.![quantity])},
                                       cancellable=${order.cancelledAt == null
                                           and (order.shippingStatus == '注文受付'
                                           or order.shippingStatus == '発送準備中')}">
 
-                        <!-- 注文基本情報 -->
-                        <div class="order-history-header">
+						<!-- 注文基本情報 -->
+						<div class="order-history-header">
 
-                            <div class="order-history-field">
+							<div class="order-history-field">
 
-                                <span>注文日：</span>
+								<span>注文日：</span>
 
-                                <strong th:text="${#temporals.format(
+								<strong th:text="${#temporals.format(
                                     order.orderedAt, 'yyyy/MM/dd HH:mm')}">
-                                </strong>
+								</strong>
 
-                            </div>
+							</div>
 
-                            <div class="order-history-field">
+							<div class="order-history-field">
 
-                                <span>注文番号：</span>
+								<span>注文番号：</span>
 
-                                <strong th:text="${order.orderId}"></strong>
+								<strong th:text="${order.orderId}"></strong>
 
-                            </div>
+							</div>
 
-                            <div class="order-history-field">
+							<div class="order-history-field">
 
-                                <span>合計：</span>
+								<span>合計：</span>
 
-                                <strong th:text="|¥${#numbers.formatInteger(
+								<strong th:text="|¥${#numbers.formatInteger(
                                     order.totalAmount, 1, 'COMMA')}|">
-                                </strong>
+								</strong>
 
-                            </div>
+							</div>
 
-                            <!-- 発送ステータス -->
-                            <span class="order-status"
-                                  th:classappend="${order.cancelledAt != null
+							<!-- 発送ステータス -->
+							<span class="order-status" th:classappend="${order.cancelledAt != null
                                       ? 'status-cancelled'
                                       : (order.shippingStatus == '発送済み'
                                       ? 'status-shipped'
                                       : (order.shippingStatus == '発送準備中'
                                       ? 'status-preparing'
-                                      : 'status-received'))}"
-                                  th:text="${order.cancelledAt != null
+                                      : 'status-received'))}" th:text="${order.cancelledAt != null
                                       ? 'キャンセル済み'
                                       : order.shippingStatus}">
-                            </span>
+							</span>
 
-                        </div>
+						</div>
 
-                        <!-- 購入商品一覧 -->
-                        <div class="order-history-products">
+						<!-- 購入商品一覧 -->
+						<div class="order-history-products">
 
-                            <div class="order-history-product"
-                                 th:each="detail : ${details}">
+							<div class="order-history-product" th:each="detail : ${details}">
 
-                                <!-- 購入時の商品名 -->
-                                <strong class="order-history-product-name"
-                                        th:text="${detail.productName}">
-                                </strong>
+								<!-- 購入時の商品名（クリックで商品詳細ページへ移動） -->
+								<strong class="order-history-product-name">
+									<a class="order-history-product-link"
+										th:href="@{/product/{id}(id=${detail.product.productId})}"
+										th:text="${detail.productName}" href="#">
+									</a>
+								</strong>
 
-                                <!-- 購入時の単価と数量 -->
-                                <span class="order-history-product-meta"
-                                      th:text="|¥${#numbers.formatInteger(
+								<!-- 購入時の単価と数量 -->
+								<span class="order-history-product-meta" th:text="|¥${#numbers.formatInteger(
                                           detail.unitPrice, 1, 'COMMA')}
                                           × ${detail.quantity}|">
-                                </span>
+								</span>
 
-                            </div>
+							</div>
 
-                        </div>
+						</div>
 
-                        <!-- 注文操作 -->
-                        <div class="order-history-footer">
+						<!-- 注文操作 -->
+						<div class="order-history-footer">
 
-                            <!-- キャンセル可能な注文 -->
-                            <p class="order-history-note"
-                               th:if="${cancellable}">
-                                発送前のため、キャンセルできます
-                            </p>
+							<!-- キャンセル可能な注文 -->
+							<p class="order-history-note" th:if="${cancellable}">
+								発送前のため、キャンセルできます
+							</p>
 
-                            <!-- 発送済みの注文 -->
-                            <p class="order-history-note"
-                               th:if="${order.cancelledAt == null
+							<!-- 発送済みの注文 -->
+							<p class="order-history-note" th:if="${order.cancelledAt == null
                                    and order.shippingStatus == '発送済み'}">
-                                発送済みのため、キャンセルできません
-                            </p>
+								発送済みのため、キャンセルできません
+							</p>
 
-                            <!-- キャンセル済みの注文 -->
-                            <p class="order-history-note"
-                               th:if="${order.cancelledAt != null}">
+							<!-- キャンセル済みの注文 -->
+							<p class="order-history-note" th:if="${order.cancelledAt != null}">
 
-                                <span th:text="${#temporals.format(
+								<span th:text="${#temporals.format(
                                     order.cancelledAt, 'yyyy/MM/dd HH:mm')}">
-                                </span>
+								</span>
 
-                                にキャンセルしました
+								にキャンセルしました
 
-                            </p>
+							</p>
 
-                            <div class="order-history-actions">
+							<div class="order-history-actions">
 
-                                <!-- 注文詳細 -->
-                                <a class="btn btn-line btn-sm"
-                                   th:href="@{/mypage/order/{orderId}
+								<!-- 注文詳細 -->
+								<a class="btn btn-line btn-sm" th:href="@{/mypage/order/{orderId}
                                        (orderId=${order.orderId})}">
-                                    注文詳細
-                                </a>
+									注文詳細
+								</a>
 
-                                <!-- キャンセルボタン -->
-                                <button type="button"
-                                        class="btn btn-ng btn-sm order-cancel-button"
-                                        th:if="${cancellable}"
-                                        th:data-order-id="${order.orderId}"
-                                        th:data-ordered-at="${#temporals.format(
+								<!-- キャンセルボタン -->
+								<button type="button" class="btn btn-ng btn-sm order-cancel-button"
+									th:if="${cancellable}" th:data-order-id="${order.orderId}" th:data-ordered-at="${#temporals.format(
                                             order.orderedAt, 'yyyy/MM/dd HH:mm')}"
-                                        th:data-total-quantity="${totalQuantity}"
-                                        th:data-total-amount="${order.totalAmount}">
+									th:data-total-quantity="${totalQuantity}"
+									th:data-total-amount="${order.totalAmount}">
 
-                                    この注文をキャンセルする
+									この注文をキャンセルする
 
-                                </button>
+								</button>
 
-                            </div>
+							</div>
 
-                        </div>
+						</div>
 
-                    </article>
+					</article>
 
-                </div>
+				</div>
 
-            </section>
+			</section>
 
-        </div>
+		</div>
 
-    </main>
+	</main>
 
-    <!-- キャンセル確認モーダル -->
-    <dialog id="cancelModal"
-            class="order-cancel-modal"
-            aria-labelledby="cancelModalTitle">
+	<!-- キャンセル確認モーダル -->
+	<dialog id="cancelModal" class="order-cancel-modal" aria-labelledby="cancelModalTitle">
 
-        <h2 id="cancelModalTitle">
-            この注文をキャンセルしますか？
-        </h2>
+		<h2 id="cancelModalTitle">
+			この注文をキャンセルしますか？
+		</h2>
 
-        <!-- キャンセル対象の注文情報 -->
-        <div class="order-cancel-summary">
+		<!-- キャンセル対象の注文情報 -->
+		<div class="order-cancel-summary">
 
-            <span>
-                注文番号
-                <strong id="cancelOrderNumber"></strong>
-            </span>
+			<span>
+				注文番号
+				<strong id="cancelOrderNumber"></strong>
+			</span>
 
-            <span id="cancelOrderedAt"></span>
+			<span id="cancelOrderedAt"></span>
 
-            <span id="cancelOrderSummary"></span>
+			<span id="cancelOrderSummary"></span>
 
-        </div>
+		</div>
 
-        <!-- 投票券に関する注意事項 -->
-        <p>
-            キャンセルすると、この注文の投票券（<span
-                id="cancelTicketCount"></span>枚）は付与されません。
-        </p>
+		<!-- 投票券に関する注意事項 -->
+		<p>
+			キャンセルすると、この注文の投票券（<span id="cancelTicketCount"></span>枚）は付与されません。
+		</p>
 
-        <p>キャンセル後は元に戻せません。</p>
+		<p>キャンセル後は元に戻せません。</p>
 
-        <form id="cancelOrderForm"
-              th:action="@{/mypage/order/cancel}"
-              method="post">
+		<form id="cancelOrderForm" th:action="@{/mypage/order/cancel}" method="post">
 
-            <input type="hidden"
-                   name="orderId"
-                   id="cancelOrderId">
+			<input type="hidden" name="orderId" id="cancelOrderId">
 
-            <div class="order-cancel-modal-actions">
+			<div class="order-cancel-modal-actions">
 
-                <button type="button"
-                        id="cancelBackButton"
-                        class="btn btn-line">
-                    戻る
-                </button>
+				<button type="button" id="cancelBackButton" class="btn btn-line">
+					戻る
+				</button>
 
-                <button type="submit"
-                        id="cancelSubmitButton"
-                        class="btn btn-ng">
-                    キャンセルする
-                </button>
+				<button type="submit" id="cancelSubmitButton" class="btn btn-ng">
+					キャンセルする
+				</button>
 
-            </div>
+			</div>
 
-        </form>
+		</form>
 
-    </dialog>
+	</dialog>
 
-    <!-- キャンセル完了トースト -->
-    <div id="orderToast"
-         class="order-toast"
-         role="status"
-         aria-live="polite"
-         th:data-message="${successMessage}">
-    </div>
+	<!-- キャンセル完了トースト -->
+	<div id="orderToast" class="order-toast" role="status" aria-live="polite" th:data-message="${successMessage}">
+	</div>
 
-    <footer th:replace="~{fragments/shop :: footer}"></footer>
+	<footer th:replace="~{fragments/shop :: footer}"></footer>
 
 </body>
 
