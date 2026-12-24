@@ -2,284 +2,235 @@
 <html lang="ja" xmlns:th="http://www.thymeleaf.org">
 
 <head>
-    <title>カート</title>
+	<title>カート</title>
 
-    <th:block th:replace="~{fragments/shop :: head}"></th:block>
+	<th:block th:replace="~{fragments/shop :: head}"></th:block>
 
-    <link rel="stylesheet" th:href="@{/shop/css/cart.css}">
+	<link rel="stylesheet" th:href="@{/shop/css/cart.css}">
 
-    <!-- カート画面専用JavaScript -->
-    <script th:src="@{/shop/js/cart.js}" defer></script>
+	<!-- カート画面専用JavaScript -->
+	<script th:src="@{/shop/js/cart.js}" defer></script>
 </head>
 
 <body>
 
-    <header th:replace="~{fragments/shop :: header('')}"></header>
+	<header th:replace="~{fragments/shop :: header('')}"></header>
 
-    <main class="wrap cart-page">
+	<main class="wrap cart-page">
 
-        <!-- パンくずリスト -->
-        <nav th:replace="~{fragments/shop :: crumb1('カート')}"></nav>
+		<!-- パンくずリスト -->
+		<nav th:replace="~{fragments/shop :: crumb1('カート')}"></nav>
 
-        <!-- 購入ステップ -->
-        <div class="checkout-steps">
-            <div class="checkout-step active">1. カート</div>
-            <div class="checkout-step">2. ご注文内容の確認</div>
-            <div class="checkout-step">3. 完了</div>
-        </div>
+		<!-- 購入ステップ -->
+		<div class="checkout-steps">
+			<div class="checkout-step active">1. カート</div>
+			<div class="checkout-step">2. ご注文内容の確認</div>
+			<div class="checkout-step">3. 完了</div>
+		</div>
 
-        <!-- エラーメッセージ -->
-        <div id="cartErrorMessage"
-             th:text="${errorMessage}"
-             th:hidden="${errorMessage == null}"
-             class="msg msg-ng"
-             role="alert">
-        </div>
+		<!-- エラーメッセージ -->
+		<div id="cartErrorMessage" th:text="${errorMessage}" th:hidden="${errorMessage == null}" class="msg msg-ng"
+			role="alert">
+		</div>
 
-        <!-- カートが空の場合 -->
-        <div id="cartEmpty"
-             th:hidden="${!#lists.isEmpty(cartList)}"
-             class="card cart-empty">
+		<!-- カートが空の場合 -->
+		<div id="cartEmpty" th:hidden="${!#lists.isEmpty(cartList)}" class="card cart-empty">
 
-            <p>カートはまだ空です。</p>
-            <p>全国のスイーツを探しに行きましょう。</p>
+			<p>カートはまだ空です。</p>
+			<p>全国のスイーツを探しに行きましょう。</p>
 
-            <a th:href="@{/product}"
-               class="btn btn-main mt-16">
-                スイーツを探す
-            </a>
+			<a th:href="@{/product}" class="btn btn-main mt-16">
+				スイーツを探す
+			</a>
 
-        </div>
+		</div>
 
-        <!-- カートに商品がある場合 -->
-        <div id="cartLayout"
-             th:hidden="${#lists.isEmpty(cartList)}"
-             class="cart-layout">
+		<!-- カートに商品がある場合 -->
+		<div id="cartLayout" th:hidden="${#lists.isEmpty(cartList)}" class="cart-layout">
 
-            <!-- 商品一覧 -->
-            <section class="card pad cart-items">
+			<!-- 商品一覧 -->
+			<section class="card pad cart-items">
 
-                <h1>ショッピングカート</h1>
+				<h1>ショッピングカート</h1>
 
-                <div th:each="cart : ${cartList}"
-                     th:data-cart-id="${cart.cartId}"
-                     class="cart-item">
+				<!-- 購入数の上限の案内（上限の50は CartService.MAX_QUANTITY_PER_ITEM と同じ値） -->
+				<p class="note mb-16">同じ商品は、一度に50個までご購入いただけます</p>
 
-                    <!-- 商品画像 -->
-                    <a th:href="@{/product/{id}(id=${cart.product.productId})}">
+				<div th:each="cart : ${cartList}" th:data-cart-id="${cart.cartId}" class="cart-item">
 
-                        <img th:src="@{${cart.product.imageUrl}}"
-                             th:alt="${cart.product.name}"
-                             class="cart-image">
+					<!-- 商品画像 -->
+					<a th:href="@{/product/{id}(id=${cart.product.productId})}">
 
-                    </a>
+						<img th:src="@{${cart.product.imageUrl}}" th:alt="${cart.product.name}" class="cart-image">
 
-                    <!-- 商品情報 -->
-                    <div class="cart-product-info">
+					</a>
 
-                        <!-- 都道府県 -->
-                        <div class="cart-prefecture"
-                             th:text="${cart.product.prefecture.name}">
-                        </div>
+					<!-- 商品情報 -->
+					<div class="cart-product-info">
 
-                        <!-- 商品名 -->
-                        <a th:href="@{/product/{id}(id=${cart.product.productId})}"
-                           th:text="${cart.product.name}"
-                           class="cart-product-name">
-                        </a>
+						<!-- 都道府県 -->
+						<div class="cart-prefecture" th:text="${cart.product.prefecture.name}">
+						</div>
 
-                        <!-- 単価・発送方法 -->
-                        <div class="cart-product-meta">
+						<!-- 商品名 -->
+						<a th:href="@{/product/{id}(id=${cart.product.productId})}" th:text="${cart.product.name}"
+							class="cart-product-name">
+						</a>
 
-                            <span th:text="${'¥' + #numbers.formatInteger(
+						<!-- 単価・発送方法 -->
+						<div class="cart-product-meta">
+
+							<span th:text="${'¥' + #numbers.formatInteger(
                                 cart.product.price, 1, 'COMMA')}">
-                            </span>
+							</span>
 
-                            <span>（税込）／</span>
+							<span>（税込）／</span>
 
-                            <span th:text="${cart.product.shippingMethod}">
-                            </span>
+							<span th:text="${cart.product.shippingMethod}">
+							</span>
 
-                        </div>
+						</div>
 
-                    </div>
+					</div>
 
-                    <!-- 数量変更 -->
-                    <div class="cart-quantity">
+					<!-- 数量変更 -->
+					<div class="cart-quantity">
 
-                        <!-- 数量を減らす -->
-                        <form th:action="@{/cart/update/ajax}"
-                              method="post"
-                              class="cart-update-form cart-minus-form">
+						<!-- 数量を減らす -->
+						<form th:action="@{/cart/update/ajax}" method="post" class="cart-update-form cart-minus-form">
 
-                            <input type="hidden"
-                                   name="cartId"
-                                   th:value="${cart.cartId}">
+							<input type="hidden" name="cartId" th:value="${cart.cartId}">
 
-                            <input type="hidden"
-                                   name="quantity"
-                                   th:value="${cart.quantity - 1}">
+							<input type="hidden" name="quantity" th:value="${cart.quantity - 1}">
 
-                            <button type="submit"
-                                    th:disabled="${cart.quantity <= 1}"
-                                    aria-label="数量を減らす">
-                                −
-                            </button>
+							<button type="submit" th:disabled="${cart.quantity <= 1}" aria-label="数量を減らす">
+								−
+							</button>
 
-                        </form>
+						</form>
 
-                        <!-- 現在の数量 -->
-                        <span class="cart-quantity-value"
-                              th:text="${cart.quantity}">
-                        </span>
+						<!-- 現在の数量 -->
+						<span class="cart-quantity-value" th:text="${cart.quantity}">
+						</span>
 
-                        <!-- 数量を増やす -->
-                        <form th:action="@{/cart/update/ajax}"
-                              method="post"
-                              class="cart-update-form cart-plus-form">
+						<!-- 数量を増やす -->
+						<form th:action="@{/cart/update/ajax}" method="post" class="cart-update-form cart-plus-form">
 
-                            <input type="hidden"
-                                   name="cartId"
-                                   th:value="${cart.cartId}">
+							<input type="hidden" name="cartId" th:value="${cart.cartId}">
 
-                            <input type="hidden"
-                                   name="quantity"
-                                   th:value="${cart.quantity.longValue() + 1}">
+							<input type="hidden" name="quantity" th:value="${cart.quantity.longValue() + 1}">
 
-                            <button type="submit"
-                                    th:disabled="${cart.quantity == 2147483647}"
-                                    aria-label="数量を増やす">
-                                ＋
-                            </button>
+							<button type="submit" th:disabled="${cart.quantity >= 50}" aria-label="数量を増やす">
+								＋
+							</button>
 
-                        </form>
+						</form>
 
-                    </div>
+					</div>
 
-                    <!-- 商品ごとの小計 -->
-                    <div class="cart-item-price"
-                         th:text="${'¥' + #numbers.formatInteger(
+					<!-- 商品ごとの小計 -->
+					<div class="cart-item-price" th:text="${'¥' + #numbers.formatInteger(
                              cart.product.price.longValue()
                              * cart.quantity, 1, 'COMMA')}">
-                    </div>
+					</div>
 
-                    <!-- 削除ボタン -->
-                    <button type="button"
-                            class="btn btn-ng btn-sm cart-delete-button"
-                            th:data-cart-id="${cart.cartId}"
-                            th:data-product-name="${cart.product.name}">
-                        削除
-                    </button>
+					<!-- 削除ボタン -->
+					<button type="button" class="btn btn-ng btn-sm cart-delete-button" th:data-cart-id="${cart.cartId}"
+						th:data-product-name="${cart.product.name}">
+						削除
+					</button>
 
-                </div>
+				</div>
 
-            </section>
+			</section>
 
-            <!-- 合計金額 -->
-            <aside class="card pad cart-summary">
+			<!-- 合計金額 -->
+			<aside class="card pad cart-summary">
 
-                <!-- 送料案内 -->
-                <div class="cart-shipping-notice">
-                    送料込みの価格です！
-                </div>
+				<!-- 送料案内 -->
+				<div class="cart-shipping-notice">
+					送料込みの価格です！
+				</div>
 
-                <!-- 商品点数 -->
-                <div class="cart-summary-row">
+				<!-- 商品点数 -->
+				<div class="cart-summary-row">
 
-                    <span>商品点数</span>
+					<span>商品点数</span>
 
-                    <strong id="cartTotalQuantity"
-                            th:text="${totalQuantity + '点'}">
-                    </strong>
+					<strong id="cartTotalQuantity" th:text="${totalQuantity + '点'}">
+					</strong>
 
-                </div>
+				</div>
 
-                <!-- 小計 -->
-                <div class="cart-summary-row">
+				<!-- 小計 -->
+				<div class="cart-summary-row">
 
-                    <span>小計</span>
+					<span>小計</span>
 
-                    <strong id="cartSubtotal"
-                            th:text="${'¥' + #numbers.formatInteger(
+					<strong id="cartSubtotal" th:text="${'¥' + #numbers.formatInteger(
                                 totalPrice, 1, 'COMMA')}">
-                    </strong>
+					</strong>
 
-                </div>
+				</div>
 
-                <!-- 合計 -->
-                <div class="cart-summary-total">
+				<!-- 合計 -->
+				<div class="cart-summary-total">
 
-                    <span>合計</span>
+					<span>合計</span>
 
-                    <strong id="cartTotalPrice"
-                            th:text="${'¥' + #numbers.formatInteger(
+					<strong id="cartTotalPrice" th:text="${'¥' + #numbers.formatInteger(
                                 totalPrice, 1, 'COMMA')}">
-                    </strong>
+					</strong>
 
-                </div>
+				</div>
 
-                <!-- 注文手続き -->
-                <a id="cartCheckoutButton"
-                   th:href="@{/order/confirm}"
-                   class="btn btn-main btn-block">
-                    ご注文手続きへ
-                </a>
+				<!-- 注文手続き -->
+				<a id="cartCheckoutButton" th:href="@{/order/confirm}" class="btn btn-main btn-block">
+					ご注文手続きへ
+				</a>
 
-                <!-- 買い物を続ける -->
-                <a th:href="@{/product}"
-                   class="btn btn-line btn-block">
-                    買い物を続ける
-                </a>
+				<!-- 買い物を続ける -->
+				<a th:href="@{/product}" class="btn btn-line btn-block">
+					買い物を続ける
+				</a>
 
-            </aside>
+			</aside>
 
-        </div>
+		</div>
 
-    </main>
+	</main>
 
-    <!-- 商品削除確認モーダル -->
-    <dialog id="deleteModal"
-            class="cart-modal"
-            aria-labelledby="deleteMessage">
+	<!-- 商品削除確認モーダル -->
+	<dialog id="deleteModal" class="cart-modal" aria-labelledby="deleteMessage">
 
-        <p id="deleteMessage"></p>
+		<p id="deleteMessage"></p>
 
-        <div class="cart-modal-actions">
+		<div class="cart-modal-actions">
 
-            <button type="button"
-                    id="deleteCancelButton"
-                    class="btn btn-line">
-                キャンセル
-            </button>
+			<button type="button" id="deleteCancelButton" class="btn btn-line">
+				キャンセル
+			</button>
 
-			<form id="deleteCartForm"
-			      th:action="@{/cart/delete/ajax}"
-			      method="post">
+			<form id="deleteCartForm" th:action="@{/cart/delete/ajax}" method="post">
 
-                <input type="hidden"
-                       name="cartId"
-                       id="deleteCartId">
+				<input type="hidden" name="cartId" id="deleteCartId">
 
-                <button type="submit"
-                        id="deleteSubmitButton"
-                        class="btn btn-ng">
-                    削除する
-                </button>
+				<button type="submit" id="deleteSubmitButton" class="btn btn-ng">
+					削除する
+				</button>
 
-            </form>
+			</form>
 
-        </div>
+		</div>
 
-    </dialog>
+	</dialog>
 
-    <!-- カート操作結果のトースト通知 -->
-    <div id="cartToast"
-         class="cart-toast"
-         role="status"
-         aria-live="polite">
-    </div>
+	<!-- カート操作結果のトースト通知 -->
+	<div id="cartToast" class="cart-toast" role="status" aria-live="polite">
+	</div>
 
-    <footer th:replace="~{fragments/shop :: footer}"></footer>
+	<footer th:replace="~{fragments/shop :: footer}"></footer>
 
 </body>
+
 </html>

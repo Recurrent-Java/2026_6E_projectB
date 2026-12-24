@@ -23,9 +23,13 @@ public class CartService {
     private final ProductRepository productRepository;
     private final UserRepository userRepository;
 
+    /** 1商品あたりカートに入れられる上限数（超えた分は自動で上限数に調整する） */
+    public static final int MAX_QUANTITY_PER_ITEM = 50;
+
     // カート追加
+    // 戻り値：実際にカートへ追加した数量（上限で調整した場合は調整後の数）
     @Transactional
-    public void addCart(Integer userId, Integer productId,
+    public int addCart(Integer userId, Integer productId,
             Integer quantity) {
 
         // 数量チェック
@@ -53,14 +57,13 @@ public class CartService {
                 userId, productId);
 
         Cart cart;
+        int currentQuantity;
 
         if (existingCart.isPresent()) {
 
             // 既にカートに存在する場合は数量を加算
             cart = existingCart.get();
-
-            cart.setQuantity(
-                    Math.addExact(cart.getQuantity(), quantity));
+            currentQuantity = cart.getQuantity();
 
         } else {
 
@@ -69,11 +72,27 @@ public class CartService {
 
             cart.setUser(user);
             cart.setProduct(product);
-            cart.setQuantity(quantity);
+            currentQuantity = 0;
         }
+
+        // 加算後の数量（上限を超えた分は上限数に調整）
+        int newQuantity = (int) Math.min(
+                (long) currentQuantity + quantity, MAX_QUANTITY_PER_ITEM);
+
+        // すでに上限数入っている場合は追加しない
+        if (newQuantity <= currentQuantity) {
+            throw new IllegalStateException(
+                    "この商品はカートに上限の" + MAX_QUANTITY_PER_ITEM
+                            + "個が入っているため、これ以上追加できません。");
+        }
+
+        cart.setQuantity(newQuantity);
 
         // カート情報保存
         cartRepository.save(cart);
+
+        // 実際に追加した数量
+        return newQuantity - currentQuantity;
     }
 
     // カート一覧取得
@@ -103,8 +122,9 @@ public class CartService {
                 .orElseThrow(() -> new IllegalArgumentException(
                         "カート情報が見つかりません。"));
 
-        // 数量を変更
-        cart.setQuantity(quantity);
+        // 数量を変更（上限を超えた分は上限数に調整）
+        int newQuantity = Math.min(quantity, MAX_QUANTITY_PER_ITEM);
+        cart.setQuantity(newQuantity);
 
         // 保存
         cartRepository.save(cart);

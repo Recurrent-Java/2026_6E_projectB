@@ -81,8 +81,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
             minusButton.disabled = processing || quantity <= 1;
 
+            // 1商品50個まで（CartService.MAX_QUANTITY_PER_ITEM と同じ値）
             plusButton.disabled =
-                processing || quantity >= 2147483647;
+                processing || quantity >= 50;
 
             deleteButton.disabled = processing;
         });
@@ -162,46 +163,46 @@ document.addEventListener("DOMContentLoaded", () => {
         return data;
     }
 
-	// ヘッダーのカート点数を更新
-	function updateHeaderCartCount(cartCount) {
+    // ヘッダーのカート点数を更新
+    function updateHeaderCartCount(cartCount) {
 
-	    // 共通ヘッダーのカートリンクを取得
-	    const cartLink = document.querySelector(
-	        '.hd-actions a.ic-btn[href$="/cart"]'
-	    );
+        // 共通ヘッダーのカートリンクを取得
+        const cartLink = document.querySelector(
+            '.hd-actions a.ic-btn[href$="/cart"]'
+        );
 
-	    // カートリンクが存在しない場合は処理を終了
-	    if (!cartLink) {
+        // カートリンクが存在しない場合は処理を終了
+        if (!cartLink) {
 
-	        return;
-	    }
+            return;
+        }
 
-	    // カート点数のバッジを取得
-	    let cartBadge = cartLink.querySelector(".badge");
+        // カート点数のバッジを取得
+        let cartBadge = cartLink.querySelector(".badge");
 
-	    // カートが空の場合はバッジを削除
-	    if (cartCount === 0) {
+        // カートが空の場合はバッジを削除
+        if (cartCount === 0) {
 
-	        if (cartBadge) {
+            if (cartBadge) {
 
-	            cartBadge.remove();
-	        }
+                cartBadge.remove();
+            }
 
-	        return;
-	    }
+            return;
+        }
 
-	    // バッジが存在しない場合は新規作成
-	    if (!cartBadge) {
+        // バッジが存在しない場合は新規作成
+        if (!cartBadge) {
 
-	        cartBadge = document.createElement("span");
-	        cartBadge.className = "badge";
+            cartBadge = document.createElement("span");
+            cartBadge.className = "badge";
 
-	        cartLink.appendChild(cartBadge);
-	    }
+            cartLink.appendChild(cartBadge);
+        }
 
-	    // 最新の商品点数を反映
-	    cartBadge.textContent = cartCount;
-	}
+        // 最新の商品点数を反映
+        cartBadge.textContent = cartCount;
+    }
 
     // 最新のカート情報を画面に反映
     function updateCart(data) {
