@@ -2,169 +2,170 @@
 <html lang="ja" xmlns:th="https://www.thymeleaf.org">
 
 <head>
-   <th:block th:replace="~{fragments/shop :: head}"></th:block>
+	<th:block th:replace="~{fragments/shop :: head}"></th:block>
 
-   <title>お問い合わせ｜47 SWEETS MARKET</title>
+	<title>お問い合わせ｜47 Sweets</title>
 
-   <!-- マイページ共通サイドバー -->
-   <link rel="stylesheet" th:href="@{/shop/css/mypage-sidebar.css}">
+	<!-- マイページ共通サイドバー -->
+	<link rel="stylesheet" th:href="@{/shop/css/mypage-sidebar.css}">
 
-   <!-- お問い合わせ専用CSS -->
-   <link rel="stylesheet" th:href="@{/shop/css/inquiry.css}">
+	<!-- お問い合わせ専用CSS -->
+	<link rel="stylesheet" th:href="@{/shop/css/inquiry.css}">
 </head>
 
 <body class="inquiry-page">
 
-   <!-- 共通ヘッダー -->
-   <div th:replace="~{fragments/shop :: header('')}"></div>
+	<!-- 共通ヘッダー -->
+	<div th:replace="~{fragments/shop :: header('')}"></div>
 
-   <main>
-      <div class="wrap">
-         <!-- パンくずリスト -->
-         <nav th:replace="~{fragments/shop :: crumb2('マイページ', '/mypage', 'お問い合わせ')}"></nav>
+	<main>
+		<div class="wrap">
+			<!-- パンくずリスト -->
+			<nav th:replace="~{fragments/shop :: crumb2('マイページ', '/mypage', 'お問い合わせ')}"></nav>
 
-         <div class="mypage-layout">
+			<div class="mypage-layout">
 
-            <!-- マイページサイドバー -->
-            <aside th:replace="~{fragments/mypage-sidebar :: sidebar('inquiry')}"></aside>
+				<!-- マイページサイドバー -->
+				<aside th:replace="~{fragments/mypage-sidebar :: sidebar('inquiry')}"></aside>
 
 
-            <!-- お問い合わせフォーム -->
-            <section class="card pad inquiry-panel">
-               <h1>お問い合わせ</h1>
+				<!-- お問い合わせフォーム -->
+				<section class="card pad inquiry-panel">
+					<h1>お問い合わせ</h1>
 
-               <!-- お問い合わせ案内 -->
-               <div class="inquiry-notice">
-                  <p>商品や注文について、お気軽にお問い合わせください。</p>
-                  <p>
-                     よくあるご質問は
-                     <a th:href="@{/guide}">ご利用ガイド</a>
-                     にもまとめています。
-                  </p>
-               </div>
+					<!-- お問い合わせ案内 -->
+					<div class="inquiry-notice">
+						<p>商品や注文について、お気軽にお問い合わせください。</p>
+						<p>
+							よくあるご質問は
+							<a th:href="@{/guide}">ご利用ガイド</a>
+							にもまとめています。
+						</p>
+					</div>
 
-               <!-- お問い合わせ入力フォーム -->
-               <form th:action="@{/inquiry/register}" th:object="${inquiryForm}" method="post" novalidate>
+					<!-- お問い合わせ入力フォーム -->
+					<form th:action="@{/inquiry/register}" th:object="${inquiryForm}" method="post" novalidate>
 
-                  <!-- 全体エラーメッセージ -->
-                  <div class="msg msg-ng" th:if="${#fields.hasGlobalErrors()}">
+						<!-- 全体エラーメッセージ -->
+						<div class="msg msg-ng" th:if="${#fields.hasGlobalErrors()}">
 
-                     <p th:each="error : ${#fields.globalErrors()}" th:text="${error}">
-                     </p>
+							<p th:each="error : ${#fields.globalErrors()}" th:text="${error}">
+							</p>
 
-                  </div>
+						</div>
 
-                  <div class="inquiry-fields">
+						<div class="inquiry-fields">
 
-                     <!-- お名前 -->
-                     <div class="field">
-                        <label for="memberName">
-                           お名前
-                        </label>
+							<!-- お名前 -->
+							<div class="field">
+								<label for="memberName">
+									お名前
+								</label>
 
-                        <input type="text" id="memberName" class="input" th:value="${memberName}" disabled>
+								<input type="text" id="memberName" class="input" th:value="${memberName}" disabled>
 
-                     </div>
+							</div>
 
-                     <!-- メールアドレス -->
-                     <div class="field">
-                        <label for="memberEmail">
-                           メールアドレス
-                        </label>
+							<!-- メールアドレス -->
+							<div class="field">
+								<label for="memberEmail">
+									メールアドレス
+								</label>
 
-                        <input type="email" id="memberEmail" class="input" th:value="${memberEmail}" disabled>
-                     </div>
+								<input type="email" id="memberEmail" class="input" th:value="${memberEmail}" disabled>
+							</div>
 
-                     <!-- 電話番号 -->
-                     <div class="field">
-                        <label for="tel">
-                           電話番号<span class="opt">任意</span>
-                        </label>
+							<!-- 電話番号 -->
+							<div class="field">
+								<label for="tel">
+									電話番号<span class="opt">任意</span>
+								</label>
 
-                        <input type="tel" id="tel" class="input" th:field="*{tel}" th:errorclass="is-error"
-                           placeholder="090-1234-5678" maxlength="20">
+								<input type="tel" id="tel" class="input" th:field="*{tel}" th:errorclass="is-error"
+									placeholder="090-1234-5678" maxlength="20">
 
-                        <p class="err" th:if="${#fields.hasErrors('tel')}" th:errors="*{tel}"></p>
-                     </div>
+								<p class="err" th:if="${#fields.hasErrors('tel')}" th:errors="*{tel}"></p>
+							</div>
 
-                     <!-- お問い合わせ種別 -->
-                     <div class="field">
-                        <label for="type">
-                           お問い合わせ種別<span class="req">必須</span>
-                        </label>
+							<!-- お問い合わせ種別 -->
+							<div class="field">
+								<label for="type">
+									お問い合わせ種別<span class="req">必須</span>
+								</label>
 
-                        <select id="type" class="select" th:field="*{type}" th:errorclass="is-error">
-                           <option value="">選択してください</option>
+								<select id="type" class="select" th:field="*{type}" th:errorclass="is-error">
+									<option value="">選択してください</option>
 
-                           <option th:each="type : ${inquiryTypes}" th:value="${type}" th:text="${type}">
-                           </option>
-                        </select>
+									<option th:each="type : ${inquiryTypes}" th:value="${type}" th:text="${type}">
+									</option>
+								</select>
 
-                        <p class="err" th:if="${#fields.hasErrors('type')}" th:errors="*{type}"></p>
-                     </div>
+								<p class="err" th:if="${#fields.hasErrors('type')}" th:errors="*{type}"></p>
+							</div>
 
-                     <!-- 注文番号 -->
-                     <div class="field inquiry-full">
-                        <label for="orderId">
-                           注文番号<span class="opt">任意・ご注文についての場合</span>
-                        </label>
+							<!-- 注文番号 -->
+							<div class="field inquiry-full">
+								<label for="orderId">
+									注文番号<span class="opt">任意・ご注文についての場合</span>
+								</label>
 
-                        <select id="orderId" class="select" th:field="*{orderId}" th:errorclass="is-error">
-                           <option value="">選択しない</option>
+								<select id="orderId" class="select" th:field="*{orderId}" th:errorclass="is-error">
+									<option value="">選択しない</option>
 
-                           <option th:each="order : ${orders}" th:value="${order.orderId}"
-                              th:text="|注文番号：${order.orderId}（${#temporals.format(order.orderedAt, 'yyyy/MM/dd')}・${#numbers.formatInteger(order.totalAmount, 1, 'COMMA')}円）|">
-                           </option>
-                        </select>
+									<option th:each="order : ${orders}" th:value="${order.orderId}"
+										th:text="|注文番号：${order.orderId}（${#temporals.format(order.orderedAt, 'yyyy/MM/dd')}・${#numbers.formatInteger(order.totalAmount, 1, 'COMMA')}円）|">
+									</option>
+								</select>
 
-                        <p class="err" th:if="${#fields.hasErrors('orderId')}" th:errors="*{orderId}"></p>
-                     </div>
+								<p class="err" th:if="${#fields.hasErrors('orderId')}" th:errors="*{orderId}"></p>
+							</div>
 
-                     <!-- お問い合わせ内容 -->
-                     <div class="field inquiry-full">
-                        <label for="content">
-                           お問い合わせ内容<span class="req">必須</span>
-                        </label>
+							<!-- お問い合わせ内容 -->
+							<div class="field inquiry-full">
+								<label for="content">
+									お問い合わせ内容<span class="req">必須</span>
+								</label>
 
-                        <textarea id="content" class="textarea" th:field="*{content}" th:errorclass="is-error" rows="8"
-                           minlength="10" maxlength="1000" placeholder="できるだけ詳しくご記入ください"></textarea>
+								<textarea id="content" class="textarea" th:field="*{content}" th:errorclass="is-error"
+									rows="8" minlength="10" maxlength="1000" placeholder="できるだけ詳しくご記入ください"></textarea>
 
-                        <div class="inquiry-content-info">
+								<div class="inquiry-content-info">
 
-                           <div>
-                              <p class="field-help">
-                                 10文字以上1000文字以内で入力してください。
-                              </p>
+									<div>
+										<p class="field-help">
+											10文字以上1000文字以内で入力してください。
+										</p>
 
-                              <p class="err" th:if="${#fields.hasErrors('content')}" th:errors="*{content}"></p>
-                           </div>
+										<p class="err" th:if="${#fields.hasErrors('content')}" th:errors="*{content}">
+										</p>
+									</div>
 
-                           <span id="contentCount" class="inquiry-count">
-                              0 / 1000文字
-                           </span>
+									<span id="contentCount" class="inquiry-count">
+										0 / 1000文字
+									</span>
 
-                        </div>
-                     </div>
+								</div>
+							</div>
 
-                     <!-- inquiry-fieldsの閉じタグ -->
-                  </div>
+							<!-- inquiry-fieldsの閉じタグ -->
+						</div>
 
-                  <!-- 送信ボタン -->
-                  <div class="inquiry-actions">
-                     <button type="submit" class="btn btn-main">
-                        送信する
-                     </button>
-                  </div>
+						<!-- 送信ボタン -->
+						<div class="inquiry-actions">
+							<button type="submit" class="btn btn-main">
+								送信する
+							</button>
+						</div>
 
-               </form>
-            </section>
-         </div>
-      </div>
-   </main>
+					</form>
+				</section>
+			</div>
+		</div>
+	</main>
 
-   <!-- 共通フッター -->
-   <footer th:replace="~{fragments/shop :: footer}"></footer>
-   <script th:src="@{/shop/js/inquiry.js}"></script>
-   </body>
+	<!-- 共通フッター -->
+	<footer th:replace="~{fragments/shop :: footer}"></footer>
+	<script th:src="@{/shop/js/inquiry.js}"></script>
+</body>
 
 </html>

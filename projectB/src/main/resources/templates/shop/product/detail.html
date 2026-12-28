@@ -6,8 +6,8 @@
 	<!-- 共通head -->
 	<th:block th:replace="~{fragments/shop :: head}"></th:block>
 
-	<title th:text="|${product.name}｜47 SWEETS MARKET|">
-		商品詳細｜47 SWEETS MARKET
+	<title th:text="|${product.name}｜47 Sweets|">
+		商品詳細｜47 Sweets
 	</title>
 
 	<!-- 商品詳細画面専用CSS -->
@@ -344,7 +344,7 @@
 								<tr>
 									<th>製造設備について</th>
 									<td th:text="${product.facilityNotice
-                                                   ?: '情報未登録'}">
+                                                   ?: '詳しくは製造元へお問い合わせください。'}">
 									</td>
 								</tr>
 

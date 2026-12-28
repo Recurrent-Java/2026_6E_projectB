@@ -2,75 +2,75 @@
 <html lang="ja" xmlns:th="http://www.thymeleaf.org">
 
 <head>
-    <meta charset="UTF-8">
+	<meta charset="UTF-8">
 
-    <!-- 共通head -->
-    <th:block th:replace="~{fragments/shop :: head}"></th:block>
+	<!-- 共通head -->
+	<th:block th:replace="~{fragments/shop :: head}"></th:block>
 
-    <title>投票券｜47 SWEETS MARKET</title>
+	<title>投票券｜47 Sweets</title>
 
-    <!-- マイページ共通サイドバー -->
-    <link rel="stylesheet" th:href="@{/shop/css/mypage-sidebar.css}">
+	<!-- マイページ共通サイドバー -->
+	<link rel="stylesheet" th:href="@{/shop/css/mypage-sidebar.css}">
 
-    <!-- 投票券・ランキング専用CSS -->
-    <link rel="stylesheet" th:href="@{/shop/css/ranking.css}">
+	<!-- 投票券・ランキング専用CSS -->
+	<link rel="stylesheet" th:href="@{/shop/css/ranking.css}">
 </head>
 
 <body>
 
-    <!-- 共通ヘッダー -->
-    <div th:replace="~{fragments/shop :: header('mypage')}"></div>
+	<!-- 共通ヘッダー -->
+	<div th:replace="~{fragments/shop :: header('mypage')}"></div>
 
-    <main>
-        <div class="wrap">
+	<main>
+		<div class="wrap">
 
-            <!-- パンくずリスト -->
-            <nav th:replace="~{fragments/shop :: crumb1('マイページ')}">
-            </nav>
+			<!-- パンくずリスト -->
+			<nav th:replace="~{fragments/shop :: crumb1('マイページ')}">
+			</nav>
 
-            <div class="mypage-layout">
+			<div class="mypage-layout">
 
-                <!-- マイページ共通サイドバー -->
-                <aside th:replace="~{fragments/mypage-sidebar :: sidebar('ticket')}">
-                </aside>
+				<!-- マイページ共通サイドバー -->
+				<aside th:replace="~{fragments/mypage-sidebar :: sidebar('ticket')}">
+				</aside>
 
-                <!-- 投票券 -->
-                <section class="card ticket-content">
+				<!-- 投票券 -->
+				<section class="card ticket-content">
 
-                    <h1>投票券</h1>
+					<h1>投票券</h1>
 
-                    <!-- 投票券残枚数 -->
-                    <div class="ticket-balance">
+					<!-- 投票券残枚数 -->
+					<div class="ticket-balance">
 
-                        <p>現在の投票券</p>
+						<p>現在の投票券</p>
 
-                        <div class="ticket-count">
-                            <strong th:text="${votingTickets ?: 0}">3</strong>
-                            <span>枚</span>
-                        </div>
+						<div class="ticket-count">
+							<strong th:text="${votingTickets ?: 0}">3</strong>
+							<span>枚</span>
+						</div>
 
-                    </div>
+					</div>
 
-                    <!-- 投票券の説明 -->
-                    <div class="ticket-description">
-                        <p>商品を購入すると、購入した商品1つにつき投票券を1枚プレゼント（商品の発送後に付与）。</p>
-                        <p>投票すると投票券を1枚使います。</p>
-                    </div>
+					<!-- 投票券の説明 -->
+					<div class="ticket-description">
+						<p>商品を購入すると、購入した商品1つにつき投票券を1枚プレゼント（商品の発送後に付与）。</p>
+						<p>投票すると投票券を1枚使います。</p>
+					</div>
 
-                    <!-- ランキング画面へ -->
-                    <a th:href="@{/ranking}" class="btn btn-main ticket-link">
-                        ランキングで投票する
-                    </a>
+					<!-- ランキング画面へ -->
+					<a th:href="@{/ranking}" class="btn btn-main ticket-link">
+						ランキングで投票する
+					</a>
 
-                </section>
+				</section>
 
-            </div>
+			</div>
 
-        </div>
-    </main>
+		</div>
+	</main>
 
-    <!-- 共通フッター -->
-    <footer th:replace="~{fragments/shop :: footer}"></footer>
+	<!-- 共通フッター -->
+	<footer th:replace="~{fragments/shop :: footer}"></footer>
 
 </body>
 

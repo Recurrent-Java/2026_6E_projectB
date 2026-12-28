@@ -13,6 +13,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
+import com.recurrent.projectB.common.security.LoginUserDetails;
+
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -119,9 +121,14 @@ public class HeaderInfoAdvice {
         }
 
         // ショップ画面：ログイン中の会員（退会済みは除く）
+        // メールアドレスを変更しても表示できるように、会員IDで探す
+        if (!(auth.getPrincipal() instanceof LoginUserDetails loginUser)
+                || loginUser.getRole() != LoginUserDetails.Role.MEMBER) {
+            return;
+        }
         List<Map<String, Object>> rows = jdbcTemplate.queryForList(
-                "SELECT user_id, name, voting_tickets FROM users WHERE email = ? AND status = '有効'",
-                loginId);
+                "SELECT user_id, name, voting_tickets FROM users WHERE user_id = ? AND status = '有効'",
+                loginUser.getId());
         if (rows.isEmpty()) {
             return;
         }
