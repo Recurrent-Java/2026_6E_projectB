@@ -243,15 +243,19 @@
    トースト通知
 ======================================== */
 
+/* 共通レイアウトと同じ画面下部に表示 */
+
 .admin-register-page .adm-toasts {
-	top: 24px;
-	bottom: auto;
-	left: 50%;
+	top: auto;
+	bottom: 24px;
+	left: calc(50% + 115px);
 	z-index: 100;
 }
 
+/* 下から表示するアニメーション */
+
 .admin-register-page .adm-toast {
-	transform: translateY(-16px);
+	transform: translateY(16px);
 }
 
 .admin-register-page .adm-toast.show {

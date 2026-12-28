@@ -191,20 +191,20 @@
 
 /* ---------- 共通トーストの表示位置調整 ---------- */
 
-/* 会員一覧画面のみ上部中央に表示 */
+/* 共通レイアウトと同じ画面下部に表示 */
 
 .admin-user-page .adm-toasts {
-	top: 24px;
-	bottom: auto;
-	left: 50%;
+	top: auto;
+	bottom: 24px;
+	left: calc(50% + 115px);
 	z-index: 100;
 }
 
 
-/* 上から現れるアニメーション */
+/* 下から現れるアニメーション */
 
 .admin-user-page .adm-toast {
-	transform: translateY(-16px);
+	transform: translateY(16px);
 }
 
 .admin-user-page .adm-toast.show {
