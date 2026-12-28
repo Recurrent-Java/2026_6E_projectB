@@ -138,7 +138,7 @@ CREATE TABLE carts (
   UNIQUE (user_id, product_id),
   FOREIGN KEY (user_id) REFERENCES users (user_id) ON DELETE CASCADE,
   FOREIGN KEY (product_id) REFERENCES products (product_id) ON DELETE CASCADE,
-  CHECK (quantity > 0)
+  CHECK (quantity BETWEEN 1 AND 50)
 );
 
 -- 注文
