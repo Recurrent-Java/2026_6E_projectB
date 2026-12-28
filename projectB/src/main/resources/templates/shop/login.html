@@ -31,6 +31,9 @@
 				<!-- ログインエラー -->
 				<p class="msg msg-ng" th:if="${param.error}">メールアドレスまたはパスワードが違います</p>
 
+				<!-- 会員情報が無効になった（管理者に削除された）場合 -->
+				<p class="msg msg-ng" th:if="${param.sessionInvalid}">会員情報を確認できなかったため、ログアウトしました。</p>
+
 				<!-- ログアウト完了 -->
 				<p class="msg msg-ok" th:if="${param.logout}">ログアウトしました</p>
 

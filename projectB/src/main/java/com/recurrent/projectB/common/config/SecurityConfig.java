@@ -29,8 +29,10 @@ import org.springframework.web.servlet.support.SessionFlashMapManager;
 import com.recurrent.projectB.common.security.AdminSessionFilter;
 import com.recurrent.projectB.common.security.AdminUserDetailsService;
 import com.recurrent.projectB.common.security.LoginUserDetails;
+import com.recurrent.projectB.common.security.MemberSessionFilter;
 import com.recurrent.projectB.common.security.MemberUserDetailsService;
 import com.recurrent.projectB.repository.AdminRepository;
+import com.recurrent.projectB.repository.UserRepository;
 
 @Configuration
 @EnableWebSecurity
@@ -143,9 +145,14 @@ public class SecurityConfig {
     @Bean
     @Order(2)
     public SecurityFilterChain memberFilterChain(HttpSecurity http,
-            MemberUserDetailsService memberUds, PasswordEncoder encoder) throws Exception {
+            MemberUserDetailsService memberUds, PasswordEncoder encoder,
+            UserRepository userRepository) throws Exception {
         http
                 .authenticationManager(authenticationManager(memberUds, encoder))
+                // 会員のセッション有効性チェック（削除された会員はログアウト）
+                .addFilterBefore(
+                        new MemberSessionFilter(userRepository),
+                        AuthorizationFilter.class)
                 .authorizeHttpRequests(auth -> auth
                         // CSS・JavaScript・画像はログイン不要
                         .requestMatchers(
