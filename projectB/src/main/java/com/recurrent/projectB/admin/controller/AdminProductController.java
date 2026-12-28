@@ -38,11 +38,10 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class AdminProductController {
 
-  private static final String DEFAULT_DELIVERY_ESTIMATE =
-          "ご注文から3〜5日";
+    private static final String DEFAULT_DELIVERY_ESTIMATE = "ご注文から3〜5日";
 
-  private final AdminProductService adminProductService;
-  private final AreaService areaService;
+    private final AdminProductService adminProductService;
+    private final AreaService areaService;
 
     // 共通：ログイン中の管理者名を取得
     @ModelAttribute("adminName")
@@ -125,15 +124,15 @@ public class AdminProductController {
                 ? DEFAULT_DELIVERY_ESTIMATE
                 : value.strip();
     }
-    
+
     // 商品新規登録画面
     @GetMapping("/new")
     public String showRegisterForm(Model model) {
 
-      ProductForm form = new ProductForm();
-      form.setDeliveryEstimate(DEFAULT_DELIVERY_ESTIMATE);
+        ProductForm form = new ProductForm();
+        form.setDeliveryEstimate(DEFAULT_DELIVERY_ESTIMATE);
 
-      model.addAttribute("productForm", form);
+        model.addAttribute("productForm", form);
 
         return "admin/product/form";
     }
@@ -152,12 +151,6 @@ public class AdminProductController {
         form.setProductId(null);
         form.setImageUrl(null);
 
-        // 画面にない項目の初期値を設定
-        form.setStorage(null);
-        form.setSommelierComment(null);
-        form.setFacilityNotice(null);
-        form.setRecommended(false);
-
         // 入力エラーがある場合
         if (bindingResult.hasErrors()) {
 
@@ -166,12 +159,12 @@ public class AdminProductController {
 
         try {
 
-          // お届け目安が未入力の場合は初期値を設定
-          form.setDeliveryEstimate(
-                  normalizeEstimate(form.getDeliveryEstimate()));
+            // お届け目安が未入力の場合は初期値を設定
+            form.setDeliveryEstimate(
+                    normalizeEstimate(form.getDeliveryEstimate()));
 
-          // 商品を登録
-          adminProductService.registerProduct(form);
+            // 商品を登録
+            adminProductService.registerProduct(form);
 
         } catch (IllegalArgumentException e) {
 
@@ -245,12 +238,6 @@ public class AdminProductController {
         // 登録済みの商品画像を維持する
         form.setImageUrl(product.getImageUrl());
 
-        // 画面にない項目は既存の商品情報を引き継ぐ
-        form.setStorage(product.getStorage());
-        form.setSommelierComment(product.getSommelierComment());
-        form.setFacilityNotice(product.getFacilityNotice());
-        form.setRecommended(product.isRecommended());
-
         // 入力エラーがある場合
         if (bindingResult.hasErrors()) {
 
@@ -259,18 +246,18 @@ public class AdminProductController {
 
         try {
 
-          // お届け目安が空欄の場合は初期値を設定
-          // 項目自体が送信されなかった場合は既存値を維持
-          String estimate = form.getDeliveryEstimate();
+            // お届け目安が空欄の場合は初期値を設定
+            // 項目自体が送信されなかった場合は既存値を維持
+            String estimate = form.getDeliveryEstimate();
 
-          form.setDeliveryEstimate(
-                  estimate == null
-                          ? product.getDeliveryEstimate()
-                          : normalizeEstimate(estimate));
+            form.setDeliveryEstimate(
+                    estimate == null
+                            ? product.getDeliveryEstimate()
+                            : normalizeEstimate(estimate));
 
-          // 商品情報を更新
-          adminProductService.updateProduct(
-                  productId, form);
+            // 商品情報を更新
+            adminProductService.updateProduct(
+                    productId, form);
 
         } catch (IllegalArgumentException e) {
 

@@ -7,8 +7,8 @@
 	<th:block th:replace="~{fragments/admin :: head}"></th:block>
 
 	<title th:text="${productForm.productId == null}
-		? '商品新規登録｜47 SWEETS 管理画面'
-		: '商品編集｜47 SWEETS 管理画面'">
+		? '商品新規登録｜47 Sweets 管理画面'
+		: '商品編集｜47 Sweets 管理画面'">
 	</title>
 
 	<link rel="stylesheet" th:href="@{/admin/css/product.css}">
@@ -192,28 +192,38 @@
 
 						</div>
 
-						
+
+						<!-- 保存方法 -->
+						<div class="product-form-field product-form-wide">
+
+							<label for="storage">保存方法</label>
+
+							<input type="text" th:field="*{storage}" maxlength="255"
+								placeholder="例：要冷蔵（10℃以下）で保存してください。">
+
+							<p class="field-error" th:errors="*{storage}">
+							</p>
+
+						</div>
+
+
 						<!-- お届け目安 -->
 						<div class="product-form-field product-form-wide">
 
-						    <label for="deliveryEstimate">お届け目安</label>
+							<label for="deliveryEstimate">お届け目安</label>
 
-						    <input type="text"
-						           th:field="*{deliveryEstimate}"
-						           maxlength="50"
-						           placeholder="例：ご注文から7〜10日"
-						           aria-describedby="estimateHelp">
+							<input type="text" th:field="*{deliveryEstimate}" maxlength="50" placeholder="例：ご注文から7〜10日"
+								aria-describedby="estimateHelp">
 
-						    <small id="estimateHelp" class="product-form-help">
-						        50文字以内。空欄で保存すると「ご注文から3〜5日」になります。
-						    </small>
+							<small id="estimateHelp" class="product-form-help">
+								50文字以内。空欄で保存すると「ご注文から3〜5日」になります。
+							</small>
 
-						    <p class="field-error"
-						       th:errors="*{deliveryEstimate}">
-						    </p>
+							<p class="field-error" th:errors="*{deliveryEstimate}">
+							</p>
 
 						</div>
-						
+
 
 						<!-- 商品説明 -->
 						<div class="product-form-field product-form-wide">
@@ -225,6 +235,25 @@
 							<textarea th:field="*{description}" rows="4"></textarea>
 
 							<p class="field-error" th:errors="*{description}">
+							</p>
+
+						</div>
+
+
+						<!-- スイーツソムリエのひとこと -->
+						<div class="product-form-field product-form-wide">
+
+							<label for="sommelierComment">
+								スイーツソムリエのひとこと
+							</label>
+
+							<textarea th:field="*{sommelierComment}" rows="3"></textarea>
+
+							<small class="product-form-help">
+								空欄の場合、商品ページにひとことは表示されません。
+							</small>
+
+							<p class="field-error" th:errors="*{sommelierComment}">
 							</p>
 
 						</div>
@@ -242,7 +271,7 @@
 
 							<small class="product-form-help">
 								原材料の文字からアレルギー品目を判定するのは目安です。<br>
-								製造元の資料などで確認してから、下の「アレルギー情報」を「確認済み」にしてください。				
+								製造元の資料などで確認してから、下の「アレルギー情報」を「確認済み」にしてください。
 							</small>
 
 							<p class="field-error" th:errors="*{ingredients}">
@@ -351,6 +380,26 @@
 						</p>
 
 
+						<!-- 製造設備について -->
+						<div class="product-form-field product-form-wide">
+
+							<label for="facilityNotice">
+								製造設備について
+							</label>
+
+							<textarea th:field="*{facilityNotice}" rows="2"
+								placeholder="例：本品製造工場では、小麦・卵・乳を含む製品を製造しています。"></textarea>
+
+							<small class="product-form-help">
+								空欄の場合、商品ページには「詳しくは製造元へお問い合わせください。」と表示されます。
+							</small>
+
+							<p class="field-error" th:errors="*{facilityNotice}">
+							</p>
+
+						</div>
+
+
 						<!-- 商品画像 -->
 						<div class="product-form-field product-form-wide">
 
@@ -385,6 +434,20 @@
 								<img id="previewImage" alt="選択した商品画像">
 
 							</div>
+
+						</div>
+
+
+						<!-- おすすめ -->
+						<div class="product-form-field product-form-wide">
+
+							<label class="product-checkbox">
+
+								<input type="checkbox" th:field="*{recommended}">
+
+								おすすめに表示する
+
+							</label>
 
 						</div>
 
