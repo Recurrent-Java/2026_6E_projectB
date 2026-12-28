@@ -103,33 +103,41 @@ public class UserService {
         // 会員情報を更新
         user.setName(form.getName());
         user.setEmail(form.getEmail());
-        user.setPhoneNumber(form.getPhoneNumber());
+
+        // 電話番号：未入力の場合はnull（会員登録と同じ）
+        user.setPhoneNumber(
+                form.getPhoneNumber() == null
+                        || form.getPhoneNumber().isBlank()
+                                ? null
+                                : form.getPhoneNumber());
+
         user.setPostalCode(form.getPostalCode());
         user.setAddress(form.getAddress());
 
         // トランザクション終了時にDBへ反映
         userRepository.save(user);
     }
- // ========================================
- // 会員退会
- // ========================================
- @Transactional
- public void withdraw(Integer userId) {
 
-     // 有効な会員情報を取得
-     User user = getActiveUser(userId);
+    // ========================================
+    // 会員退会
+    // ========================================
+    @Transactional
+    public void withdraw(Integer userId) {
 
-     // 未発送注文がある場合は退会不可
-     if (orderService.hasUnshippedOrders(userId)) {
-         throw new IllegalStateException(
-                 "発送前の注文があるため、現在退会できません。");
-     }
+        // 有効な会員情報を取得
+        User user = getActiveUser(userId);
 
-     // 退会情報を更新
-     user.setStatus(User.STATUS_WITHDRAWN);
-     user.setWithdrawnAt(LocalDateTime.now());
-     user.setVotingTickets(0);
+        // 未発送注文がある場合は退会不可
+        if (orderService.hasUnshippedOrders(userId)) {
+            throw new IllegalStateException(
+                    "発送前の注文があるため、現在退会できません。");
+        }
 
-     userRepository.save(user);
- }
+        // 退会情報を更新
+        user.setStatus(User.STATUS_WITHDRAWN);
+        user.setWithdrawnAt(LocalDateTime.now());
+        user.setVotingTickets(0);
+
+        userRepository.save(user);
+    }
 }
