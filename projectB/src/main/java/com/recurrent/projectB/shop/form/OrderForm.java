@@ -35,5 +35,5 @@ public class OrderForm {
     // 支払い方法
     @NotBlank(message = "お支払い方法を選択してください")
     @Pattern(regexp = "クレジットカード|代金引換|コンビニ後払い", message = "正しいお支払い方法を選択してください")
-    private String paymentMethod = "クレジットカード";
+    private String paymentMethod;
 }
