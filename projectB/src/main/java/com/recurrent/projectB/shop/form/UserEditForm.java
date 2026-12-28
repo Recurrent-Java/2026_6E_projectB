@@ -24,10 +24,9 @@ public class UserEditForm {
     @Size(max = 255, message = "メールアドレスは255文字以内で入力してください")
     private String email;
 
-    // 電話番号
-    @NotBlank(message = "電話番号を入力してください")
+    // 電話番号（任意：新規会員登録と同じ）
     @Size(max = 20, message = "電話番号は20文字以内で入力してください")
-    @Pattern(regexp = "^[0-9]+(-[0-9]+)*$", message = "電話番号は半角数字とハイフンで入力してください")
+    @Pattern(regexp = "^([0-9]+(-[0-9]+)*)?$", message = "電話番号は半角数字とハイフンで入力してください")
     private String phoneNumber;
 
     // 郵便番号
