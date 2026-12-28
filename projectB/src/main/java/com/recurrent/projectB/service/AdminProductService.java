@@ -511,11 +511,83 @@ public class AdminProductService {
 					"削除済みの商品は更新できません。");
 		}
 
+		// 変更前の販売状況を取得
+		String oldStatus = product.getSalesStatus();
+
+		// 変更前の都道府県IDを取得
+		Integer oldPrefectureId = product.getPrefecture().getPrefectureId();
+
 		// Formの入力内容を既存のEntityにセット
 		applyFormToProduct(form, product);
 
+		// 変更後の都道府県IDを取得
+		Integer newPrefectureId = product.getPrefecture().getPrefectureId();
+
+		// 編集した商品を販売中にする場合
+		if ("販売中".equals(product.getSalesStatus())) {
+
+			// 同じ都道府県の販売中の商品を取得
+			List<Product> activeProducts = productRepository
+					.findByPrefecture_PrefectureIdAndSalesStatus(
+							newPrefectureId, "販売中");
+
+			// 編集対象の商品以外を販売停止にする
+			for (Product activeProduct : activeProducts) {
+
+				if (!productId.equals(activeProduct.getProductId())) {
+
+					activeProduct.setSalesStatus("販売停止");
+				}
+			}
+
+			// 既存商品の販売状況を保存
+			productRepository.saveAll(activeProducts);
+		}
+
 		// 商品情報を更新
 		Product updatedProduct = productRepository.save(product);
+
+		// 販売中の商品を販売停止にした場合
+		// または販売中の商品を別の都道府県に変更した場合
+		if ("販売中".equals(oldStatus)
+				&& ("販売停止".equals(product.getSalesStatus())
+						|| !oldPrefectureId.equals(newPrefectureId))) {
+
+			// 変更前の都道府県の販売中の商品を取得
+			List<Product> activeProducts = productRepository
+					.findByPrefecture_PrefectureIdAndSalesStatus(
+							oldPrefectureId, "販売中");
+
+			// 販売中の商品がなくなった場合
+			if (activeProducts.isEmpty()) {
+
+				// 同じ都道府県の販売停止中の商品を取得
+				List<Product> oldProducts = productRepository
+						.findByPrefecture_PrefectureIdAndSalesStatus(
+								oldPrefectureId, "販売停止");
+
+				// 編集対象より前に登録された商品のうち
+				// 最も新しい商品を販売再開する
+				oldProducts.stream()
+
+						// 編集対象より前の商品に限定
+						.filter(oldProduct -> oldProduct.getProductId() < productId)
+
+						// 最も新しい商品を取得
+						.max(Comparator.comparing(
+								Product::getProductId))
+
+						// 該当する商品が存在する場合
+						.ifPresent(oldProduct -> {
+
+							// 以前の商品を販売中に戻す
+							oldProduct.setSalesStatus("販売中");
+
+							// 販売状況を保存
+							productRepository.save(oldProduct);
+						});
+			}
+		}
 
 		// 既存の商品アレルギー情報を取得
 		List<ProductAllergen> oldAllergens = productAllergenRepository
